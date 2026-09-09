@@ -3,8 +3,11 @@ package com.aligna.health.presentation.screens
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Call
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Send
 import androidx.compose.material3.*
@@ -16,72 +19,102 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.aligna.health.R
-import com.aligna.health.data.repository.CloudRepository
 import com.aligna.health.presentation.components.SectionTitle
+import com.aligna.health.presentation.vm.CloudViewModel
 import com.aligna.health.presentation.vm.HistoryViewModel
 import com.aligna.health.presentation.vm.ProfileViewModel
-import kotlinx.coroutines.launch
+import java.text.SimpleDateFormat
+import java.util.*
 
 private const val SUPPORT_PHONE = "+5215500000000"
 private const val SUPPORT_EMAIL = "soporte@aligna.health"
 private const val SUPPORT_WA = "5215500000000"
 
-/** Contacto: navega a apps externas (WhatsApp, correo, llamada, SMS) + mensaje guardado local/nube. */
+/** Contacto: apps externas (WhatsApp, correo, llamada, SMS) + mensajes CRUD en la nube. */
 @Composable
-fun ContactScreen(cloud: CloudRepository = rememberCloud()) {
+fun ContactScreen(cloudVm: CloudViewModel = hiltViewModel()) {
     val ctx = LocalContext.current
     var msg by remember { mutableStateOf("") }
-    var sent by remember { mutableStateOf(false) }
-    val scope = rememberCoroutineScope()
+    var sentOk by remember { mutableStateOf<Boolean?>(null) }
+    val messages by cloudVm.messages.collectAsState()
+    val fmt = remember { SimpleDateFormat("dd/MM HH:mm", Locale.getDefault()) }
 
-    fun open(uri: String, mime: String? = null) {
+    LaunchedEffect(Unit) { cloudVm.refreshMessages() }
+
+    fun open(uri: String) {
         try {
-            val i = Intent(Intent.ACTION_VIEW, Uri.parse(uri))
-            if (mime != null) i.type = mime
-            ctx.startActivity(i)
+            ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(uri)))
         } catch (_: Exception) { }
     }
 
-    Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(stringResource(R.string.contact_title), style = MaterialTheme.typography.headlineMedium)
-        Text(stringResource(R.string.contact_body), style = MaterialTheme.typography.bodyMedium)
-        ContactRow(Icons.Filled.Send, stringResource(R.string.contact_whatsapp)) {
-            open("https://wa.me/$SUPPORT_WA?text=${Uri.encode("Hola Aligna, necesito ayuda")}")
+    LazyColumn(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        item {
+            Text(stringResource(R.string.contact_title), style = MaterialTheme.typography.headlineMedium)
+            Text(stringResource(R.string.contact_body), style = MaterialTheme.typography.bodyMedium)
         }
-        ContactRow(Icons.Filled.Email, stringResource(R.string.contact_email)) {
-            open("mailto:$SUPPORT_EMAIL?subject=${Uri.encode("Soporte Aligna")}")
+        item {
+            ContactRow(Icons.Filled.Send, stringResource(R.string.contact_whatsapp)) {
+                open("https://wa.me/$SUPPORT_WA?text=${Uri.encode("Hola Aligna, necesito ayuda")}")
+            }
         }
-        ContactRow(Icons.Filled.Call, stringResource(R.string.contact_call)) {
-            open("tel:$SUPPORT_PHONE")
+        item {
+            ContactRow(Icons.Filled.Email, stringResource(R.string.contact_email)) {
+                open("mailto:$SUPPORT_EMAIL?subject=${Uri.encode("Soporte Aligna")}")
+            }
         }
-        ContactRow(Icons.Filled.Email, stringResource(R.string.contact_sms)) {
-            open("smsto:$SUPPORT_PHONE")
+        item {
+            ContactRow(Icons.Filled.Call, stringResource(R.string.contact_call)) {
+                open("tel:$SUPPORT_PHONE")
+            }
         }
-        Card(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(16.dp)) {
-                SectionTitle(stringResource(R.string.contact_message))
-                OutlinedTextField(
-                    value = msg, onValueChange = { msg = it; sent = false },
-                    modifier = Modifier.fillMaxWidth(), minLines = 3,
-                    shape = MaterialTheme.shapes.medium
-                )
-                Spacer(Modifier.height(8.dp))
-                Button(
-                    onClick = {
-                        scope.launch {
-                            cloud.saveMessage(msg)
-                            sent = true
-                            msg = ""
+        item {
+            ContactRow(Icons.Filled.Email, stringResource(R.string.contact_sms)) {
+                open("smsto:$SUPPORT_PHONE")
+            }
+        }
+        item {
+            Card(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(16.dp)) {
+                    SectionTitle(stringResource(R.string.contact_message))
+                    OutlinedTextField(
+                        value = msg, onValueChange = { msg = it; sentOk = null },
+                        modifier = Modifier.fillMaxWidth(), minLines = 3,
+                        shape = MaterialTheme.shapes.medium
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Button(
+                        onClick = { cloudVm.sendMessage(msg) { ok -> sentOk = ok; if (ok) msg = "" } },
+                        enabled = msg.isNotBlank(),
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text(stringResource(R.string.action_send)) }
+                    sentOk?.let {
+                        Text(
+                            if (it) stringResource(R.string.contact_sent) else "Sin conexión: se reintentará al sincronizar.",
+                            color = if (it) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+                }
+            }
+        }
+        if (messages.isNotEmpty()) {
+            item { SectionTitle("Mis mensajes") }
+            items(messages) { m ->
+                Card(Modifier.fillMaxWidth()) {
+                    Row(Modifier.fillMaxWidth().padding(12.dp)) {
+                        Column(Modifier.weight(1f)) {
+                            Text(m.text, style = MaterialTheme.typography.bodyMedium)
+                            Text(
+                                fmt.format(Date(m.ts)),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         }
-                    },
-                    enabled = msg.isNotBlank(),
-                    modifier = Modifier.fillMaxWidth()
-                ) { Text(stringResource(R.string.action_send)) }
-                if (sent) Text(
-                    stringResource(R.string.contact_sent),
-                    color = MaterialTheme.colorScheme.primary,
-                    style = MaterialTheme.typography.bodySmall
-                )
+                        IconButton(onClick = { cloudVm.deleteMessage(m.id) }) {
+                            Icon(Icons.Filled.Delete, contentDescription = "eliminar")
+                        }
+                    }
+                }
             }
         }
     }
@@ -98,18 +131,11 @@ private fun ContactRow(icon: ImageVector, label: String, onClick: () -> Unit) {
     }
 }
 
+/** Valoración con estrellas: guardada en Firestore (un doc por usuario). */
 @Composable
-fun rememberCloud(): CloudRepository {
-    val ctx = LocalContext.current
-    return remember { CloudRepository(ctx.applicationContext) }
-}
-
-/** Valoración con estrellas: local + nube (Firestore cuando haya json). */
-@Composable
-fun RateScreen(cloud: CloudRepository = rememberCloud()) {
+fun RateScreen(cloudVm: CloudViewModel = hiltViewModel()) {
     var stars by remember { mutableIntStateOf(0) }
-    var done by remember { mutableStateOf(false) }
-    val scope = rememberCoroutineScope()
+    var done by remember { mutableStateOf<Boolean?>(null) }
     Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(stringResource(R.string.rate_title), style = MaterialTheme.typography.headlineMedium)
         Text(stringResource(R.string.rate_body))
@@ -127,27 +153,32 @@ fun RateScreen(cloud: CloudRepository = rememberCloud()) {
             }
         }
         Button(
-            onClick = {
-                scope.launch {
-                    cloud.saveRating(stars)
-                    done = true
-                }
-            },
-            enabled = stars > 0 && !done,
+            onClick = { cloudVm.sendRating(stars) { done = it } },
+            enabled = stars > 0 && done != true,
             modifier = Modifier.fillMaxWidth()
         ) { Text(stringResource(R.string.action_send)) }
-        if (done) Text(stringResource(R.string.rate_thanks), color = MaterialTheme.colorScheme.primary)
+        done?.let {
+            Text(
+                if (it) stringResource(R.string.rate_thanks) else "Sin conexión: se guardará al sincronizar.",
+                color = if (it) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
+            )
+        }
     }
 }
 
-/** Perfil del usuario (datos locales, nada sensible a la nube sin consentimiento). */
+/** Perfil del usuario + sincronización a la nube (opcional, no sensible). */
 @Composable
-fun ProfileScreen(vm: ProfileViewModel = hiltViewModel(), history: HistoryViewModel = hiltViewModel()) {
+fun ProfileScreen(
+    vm: ProfileViewModel = hiltViewModel(),
+    history: HistoryViewModel = hiltViewModel(),
+    cloudVm: CloudViewModel = hiltViewModel()
+) {
     val name by vm.username.collectAsState()
     val since by vm.memberSince.collectAsState()
     val sesiones by history.sesiones.collectAsState()
     var editing by remember { mutableStateOf(false) }
     var draft by remember(name) { mutableStateOf(name.orEmpty()) }
+    var synced by remember { mutableStateOf<Boolean?>(null) }
 
     Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(stringResource(R.string.profile_title), style = MaterialTheme.typography.headlineMedium)
@@ -181,6 +212,19 @@ fun ProfileScreen(vm: ProfileViewModel = hiltViewModel(), history: HistoryViewMo
                 Text("${stringResource(R.string.profile_member_since)}: ${since ?: "—"}")
                 Text("${stringResource(R.string.profile_sessions)}: ${sesiones.size}")
             }
+        }
+        OutlinedButton(
+            onClick = {
+                cloudVm.syncProfile(mapOf("mode" to "aligna", "sessions" to sesiones.size)) { synced = it }
+            },
+            modifier = Modifier.fillMaxWidth()
+        ) { Text("Sincronizar perfil en la nube") }
+        synced?.let {
+            Text(
+                if (it) "Perfil sincronizado ✓" else "Sin conexión: se sincronizará después.",
+                color = if (it) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodySmall
+            )
         }
     }
 }

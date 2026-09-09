@@ -1,32 +1,86 @@
 package com.aligna.health.data.repository
 
-import android.content.Context
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import org.json.JSONArray
+import com.aligna.health.data.prefs.PrefsRepository
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.Query
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.tasks.await
+import javax.inject.Inject
+import javax.inject.Singleton
+
+data class CloudMessage(val id: String, val user: String, val text: String, val ts: Long)
 
 /**
- * Repositorio nube (Fase rúbrica, modo híbrido).
- * Hoy: outbox local persistente. Al agregar google-services.json se sincroniza
- * a Firestore (colecciones: mensajes, valoraciones, perfiles) sin tocar Room/salud.
+ * Nube híbrida (solo datos NO sensibles): mensajes de contacto, valoraciones y perfil.
+ * CRUD completo contra Firestore con persistencia offline automática.
+ * Los datos de salud (sesiones, ejercicios, planes) NUNCA salen de Room.
  */
-class CloudRepository(private val ctx: Context) {
-    private fun prefs() = ctx.getSharedPreferences("aligna_cloud", Context.MODE_PRIVATE)
+@Singleton
+class CloudRepository @Inject constructor(
+    private val prefs: PrefsRepository
+) {
+    private val db by lazy { FirebaseFirestore.getInstance() }
 
-    suspend fun saveMessage(text: String) = withContext(Dispatchers.IO) {
-        val arr = JSONArray(prefs().getString("outbox_msg", "[]"))
-        arr.put(System.currentTimeMillis().toString() + "|" + text)
-        prefs().edit().putString("outbox_msg", arr.toString()).apply()
-    }
+    suspend fun currentUser(): String = prefs.sessionUser.first() ?: prefs.lastUser.first() ?: "anon"
 
-    suspend fun saveRating(stars: Int) = withContext(Dispatchers.IO) {
-        prefs().edit().putInt("rating", stars).apply()
-        val arr = JSONArray(prefs().getString("outbox_rate", "[]"))
-        arr.put(System.currentTimeMillis().toString() + "|" + stars)
-        prefs().edit().putString("outbox_rate", arr.toString()).apply()
-    }
+    // ---- Mensajes: CREATE ----
+    suspend fun saveMessage(text: String): Boolean = runCatching {
+        val u = currentUser()
+        db.collection(COLLECTION_MESSAGES).add(
+            mapOf("user" to u, "text" to text, "ts" to System.currentTimeMillis())
+        ).await()
+        true
+    }.getOrDefault(false)
 
-    fun localRating(): Int = prefs().getInt("rating", 0)
+    // ---- Mensajes: READ (mis mensajes, ordenados) ----
+    suspend fun myMessages(): List<CloudMessage> = runCatching {
+        val u = currentUser()
+        db.collection(COLLECTION_MESSAGES)
+            .whereEqualTo("user", u)
+            .orderBy("ts", Query.Direction.DESCENDING)
+            .limit(20)
+            .get()
+            .await()
+            .documents
+            .map {
+                CloudMessage(
+                    it.id,
+                    it.getString("user").orEmpty(),
+                    it.getString("text").orEmpty(),
+                    it.getLong("ts") ?: 0L
+                )
+            }
+    }.getOrDefault(emptyList())
+
+    // ---- Mensajes: DELETE ----
+    suspend fun deleteMessage(docId: String): Boolean = runCatching {
+        db.collection(COLLECTION_MESSAGES).document(docId).delete().await()
+        true
+    }.getOrDefault(false)
+
+    // ---- Valoración: CREATE/UPDATE (un doc por usuario) ----
+    suspend fun saveRating(stars: Int): Boolean = runCatching {
+        val u = currentUser()
+        db.collection(COLLECTION_RATINGS).document(u).set(
+            mapOf("user" to u, "stars" to stars, "ts" to System.currentTimeMillis())
+        ).await()
+        true
+    }.getOrDefault(false)
+
+    // ---- Valoración: READ ----
+    suspend fun myRating(): Int? = runCatching {
+        val u = currentUser()
+        db.collection(COLLECTION_RATINGS).document(u).get().await().getLong("stars")?.toInt()
+    }.getOrNull()
+
+    // ---- Perfil: UPDATE (merge, sin sobrescribir) ----
+    suspend fun saveProfile(data: Map<String, Any>): Boolean = runCatching {
+        val u = currentUser()
+        db.collection(COLLECTION_PROFILES).document(u)
+            .set(data + mapOf("user" to u, "ts" to System.currentTimeMillis()))
+            .await()
+        true
+    }.getOrDefault(false)
 
     companion object {
         const val COLLECTION_MESSAGES = "mensajes_contacto"

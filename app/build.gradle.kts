@@ -4,6 +4,7 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.hilt)
     alias(libs.plugins.ksp)
+    alias(libs.plugins.google.services)
 }
 
 android {
@@ -32,7 +33,7 @@ android {
             )
         }
         debug {
-            applicationIdSuffix = ".debug"
+            // Sin applicationIdSuffix: debug y release comparten package (exigido por google-services.json)
         }
     }
 
@@ -81,6 +82,9 @@ dependencies {
     implementation(libs.lifecycle.runtime.ktx)
     implementation(libs.lifecycle.runtime.compose)
     implementation(libs.lifecycle.viewmodel.compose)
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.firestore)
+    implementation(libs.coroutines.play.services)
     implementation(libs.coroutines.core)
     implementation(libs.coroutines.android)
     implementation(libs.biometric)

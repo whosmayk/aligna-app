@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "517661900873",
+    "project_id": "aligna-258c5",
+    "storage_bucket": "aligna-258c5.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:517661900873:android:5a27a391d6912a3ac23f98",
+        "android_client_info": {
+          "package_name": "com.aligna.health"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCRpALiEqz0vawoVCOK_gTPaBrfLEUDgj4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
