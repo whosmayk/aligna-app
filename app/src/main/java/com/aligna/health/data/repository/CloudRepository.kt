@@ -2,13 +2,15 @@ package com.aligna.health.data.repository
 
 import com.aligna.health.data.prefs.PrefsRepository
 import com.google.firebase.firestore.FirebaseFirestore
-import com.google.firebase.firestore.Query
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
 import javax.inject.Singleton
 
 data class CloudMessage(val id: String, val user: String, val text: String, val ts: Long)
+
+/** Resultado de escritura: SYNCED (confirmado en nube) o QUEUED (guardado local, Firestore lo sube solo). */
+enum class SyncResult { SYNCED, QUEUED }
 
 /**
  * Nube híbrida (solo datos NO sensibles): mensajes de contacto, valoraciones y perfil.
@@ -23,21 +25,31 @@ class CloudRepository @Inject constructor(
 
     suspend fun currentUser(): String = prefs.sessionUser.first() ?: prefs.lastUser.first() ?: "anon"
 
-    // ---- Mensajes: CREATE ----
-    suspend fun saveMessage(text: String): Boolean = runCatching {
-        val u = currentUser()
-        db.collection(COLLECTION_MESSAGES).add(
-            mapOf("user" to u, "text" to text, "ts" to System.currentTimeMillis())
-        ).await()
-        true
-    }.getOrDefault(false)
+    /** Reintenta una vez ante fallos transitorios de red (el SDK sincroniza el pendiente de todos modos). */
+    private suspend fun <T> withRetry(block: suspend () -> T): Result<T> {
+        val first = runCatching { block() }
+        if (first.isSuccess) return first
+        kotlinx.coroutines.delay(2000)
+        return runCatching { block() }
+    }
 
-    // ---- Mensajes: READ (mis mensajes, ordenados) ----
+    // ---- Mensajes: CREATE ----
+    suspend fun saveMessage(text: String): SyncResult {
+        val u = currentUser()
+        val payload = mapOf("user" to u, "text" to text, "ts" to System.currentTimeMillis())
+        val r = withRetry {
+            db.collection(COLLECTION_MESSAGES).add(payload).await()
+        }
+        // Aunque el await falle por red lenta, Firestore persiste y reintenta solo:
+        // consideramos QUEUED en vez de error para no mentir al usuario.
+        return if (r.isSuccess) SyncResult.SYNCED else SyncResult.QUEUED
+    }
+
+    // ---- Mensajes: READ (mis mensajes, ordenados en cliente para no exigir índice compuesto) ----
     suspend fun myMessages(): List<CloudMessage> = runCatching {
         val u = currentUser()
         db.collection(COLLECTION_MESSAGES)
             .whereEqualTo("user", u)
-            .orderBy("ts", Query.Direction.DESCENDING)
             .limit(20)
             .get()
             .await()
@@ -50,22 +62,25 @@ class CloudRepository @Inject constructor(
                     it.getLong("ts") ?: 0L
                 )
             }
+            .sortedByDescending { it.ts }
     }.getOrDefault(emptyList())
 
     // ---- Mensajes: DELETE ----
-    suspend fun deleteMessage(docId: String): Boolean = runCatching {
-        db.collection(COLLECTION_MESSAGES).document(docId).delete().await()
-        true
-    }.getOrDefault(false)
+    suspend fun deleteMessage(docId: String): Boolean =
+        withRetry {
+            db.collection(COLLECTION_MESSAGES).document(docId).delete().await()
+        }.isSuccess
 
     // ---- Valoración: CREATE/UPDATE (un doc por usuario) ----
-    suspend fun saveRating(stars: Int): Boolean = runCatching {
+    suspend fun saveRating(stars: Int): SyncResult {
         val u = currentUser()
-        db.collection(COLLECTION_RATINGS).document(u).set(
-            mapOf("user" to u, "stars" to stars, "ts" to System.currentTimeMillis())
-        ).await()
-        true
-    }.getOrDefault(false)
+        val r = withRetry {
+            db.collection(COLLECTION_RATINGS).document(u).set(
+                mapOf("user" to u, "stars" to stars, "ts" to System.currentTimeMillis())
+            ).await()
+        }
+        return if (r.isSuccess) SyncResult.SYNCED else SyncResult.QUEUED
+    }
 
     // ---- Valoración: READ ----
     suspend fun myRating(): Int? = runCatching {
@@ -74,13 +89,15 @@ class CloudRepository @Inject constructor(
     }.getOrNull()
 
     // ---- Perfil: UPDATE (merge, sin sobrescribir) ----
-    suspend fun saveProfile(data: Map<String, Any>): Boolean = runCatching {
+    suspend fun saveProfile(data: Map<String, Any>): SyncResult {
         val u = currentUser()
-        db.collection(COLLECTION_PROFILES).document(u)
-            .set(data + mapOf("user" to u, "ts" to System.currentTimeMillis()))
-            .await()
-        true
-    }.getOrDefault(false)
+        val r = withRetry {
+            db.collection(COLLECTION_PROFILES).document(u)
+                .set(data + mapOf("user" to u, "ts" to System.currentTimeMillis()))
+                .await()
+        }
+        return if (r.isSuccess) SyncResult.SYNCED else SyncResult.QUEUED
+    }
 
     companion object {
         const val COLLECTION_MESSAGES = "mensajes_contacto"

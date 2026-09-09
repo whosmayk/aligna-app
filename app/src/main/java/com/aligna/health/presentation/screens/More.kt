@@ -19,6 +19,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.aligna.health.R
+import com.aligna.health.data.repository.SyncResult
 import com.aligna.health.presentation.components.SectionTitle
 import com.aligna.health.presentation.vm.CloudViewModel
 import com.aligna.health.presentation.vm.HistoryViewModel
@@ -35,7 +36,7 @@ private const val SUPPORT_WA = "5215500000000"
 fun ContactScreen(cloudVm: CloudViewModel = hiltViewModel()) {
     val ctx = LocalContext.current
     var msg by remember { mutableStateOf("") }
-    var sentOk by remember { mutableStateOf<Boolean?>(null) }
+    var sentState by remember { mutableStateOf<SyncResult?>(null) }
     val messages by cloudVm.messages.collectAsState()
     val fmt = remember { SimpleDateFormat("dd/MM HH:mm", Locale.getDefault()) }
 
@@ -77,20 +78,22 @@ fun ContactScreen(cloudVm: CloudViewModel = hiltViewModel()) {
                 Column(Modifier.padding(16.dp)) {
                     SectionTitle(stringResource(R.string.contact_message))
                     OutlinedTextField(
-                        value = msg, onValueChange = { msg = it; sentOk = null },
+                        value = msg, onValueChange = { msg = it; sentState = null },
                         modifier = Modifier.fillMaxWidth(), minLines = 3,
                         shape = MaterialTheme.shapes.medium
                     )
                     Spacer(Modifier.height(8.dp))
                     Button(
-                        onClick = { cloudVm.sendMessage(msg) { ok -> sentOk = ok; if (ok) msg = "" } },
+                        onClick = { cloudVm.sendMessage(msg) { r -> sentState = r; if (r == SyncResult.SYNCED) msg = "" } },
                         enabled = msg.isNotBlank(),
                         modifier = Modifier.fillMaxWidth()
                     ) { Text(stringResource(R.string.action_send)) }
-                    sentOk?.let {
+                    sentState?.let {
+                        val queued = it == SyncResult.QUEUED
                         Text(
-                            if (it) stringResource(R.string.contact_sent) else "Sin conexión: se reintentará al sincronizar.",
-                            color = if (it) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                            if (!queued) stringResource(R.string.contact_sent)
+                            else "Guardado en el dispositivo, se sincronizará automáticamente.",
+                            color = if (!queued) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.tertiary,
                             style = MaterialTheme.typography.bodySmall
                         )
                     }
@@ -135,7 +138,7 @@ private fun ContactRow(icon: ImageVector, label: String, onClick: () -> Unit) {
 @Composable
 fun RateScreen(cloudVm: CloudViewModel = hiltViewModel()) {
     var stars by remember { mutableIntStateOf(0) }
-    var done by remember { mutableStateOf<Boolean?>(null) }
+    var done by remember { mutableStateOf<SyncResult?>(null) }
     Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(stringResource(R.string.rate_title), style = MaterialTheme.typography.headlineMedium)
         Text(stringResource(R.string.rate_body))
@@ -154,13 +157,15 @@ fun RateScreen(cloudVm: CloudViewModel = hiltViewModel()) {
         }
         Button(
             onClick = { cloudVm.sendRating(stars) { done = it } },
-            enabled = stars > 0 && done != true,
+            enabled = stars > 0 && done != SyncResult.SYNCED,
             modifier = Modifier.fillMaxWidth()
         ) { Text(stringResource(R.string.action_send)) }
         done?.let {
+            val queued = it == SyncResult.QUEUED
             Text(
-                if (it) stringResource(R.string.rate_thanks) else "Sin conexión: se guardará al sincronizar.",
-                color = if (it) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
+                if (!queued) stringResource(R.string.rate_thanks)
+                else "Guardado en el dispositivo, se sincronizará automáticamente.",
+                color = if (!queued) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.tertiary
             )
         }
     }
@@ -178,7 +183,7 @@ fun ProfileScreen(
     val sesiones by history.sesiones.collectAsState()
     var editing by remember { mutableStateOf(false) }
     var draft by remember(name) { mutableStateOf(name.orEmpty()) }
-    var synced by remember { mutableStateOf<Boolean?>(null) }
+    var synced by remember { mutableStateOf<SyncResult?>(null) }
 
     Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(stringResource(R.string.profile_title), style = MaterialTheme.typography.headlineMedium)
@@ -220,9 +225,11 @@ fun ProfileScreen(
             modifier = Modifier.fillMaxWidth()
         ) { Text("Sincronizar perfil en la nube") }
         synced?.let {
+            val queued = it == SyncResult.QUEUED
             Text(
-                if (it) "Perfil sincronizado ✓" else "Sin conexión: se sincronizará después.",
-                color = if (it) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                if (!queued) "Perfil sincronizado ✓"
+                else "Guardado en el dispositivo, se sincronizará automáticamente.",
+                color = if (!queued) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.tertiary,
                 style = MaterialTheme.typography.bodySmall
             )
         }
