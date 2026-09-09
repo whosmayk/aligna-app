@@ -9,6 +9,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.aligna.health.BuildConfig
 import com.aligna.health.R
 import com.aligna.health.presentation.components.SectionTitle
 import com.aligna.health.presentation.vm.SettingsViewModel
@@ -108,7 +109,7 @@ fun SettingsScreen(
         }
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp)) {
-                SectionTitle("Sesión")
+                SectionTitle(stringResource(R.string.settings_session))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text(
                         stringResource(R.string.settings_degraded),
@@ -120,14 +121,14 @@ fun SettingsScreen(
         }
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp)) {
-                SectionTitle("Aviso médico")
+                SectionTitle(stringResource(R.string.settings_medical))
                 Text(stringResource(R.string.medical_disclaimer), style = MaterialTheme.typography.bodySmall)
             }
         }
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp)) {
-                SectionTitle("Acerca de")
-                Text("Aligna v0.5.0 · on-device · offline-first", style = MaterialTheme.typography.bodySmall)
+                SectionTitle(stringResource(R.string.settings_about))
+                Text(stringResource(R.string.app_version, BuildConfig.VERSION_NAME), style = MaterialTheme.typography.bodySmall)
                 Text(
                     "Muévete bien. Move well.",
                     style = MaterialTheme.typography.bodySmall,

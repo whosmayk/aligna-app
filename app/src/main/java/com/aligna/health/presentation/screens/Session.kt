@@ -36,7 +36,7 @@ fun LiveSessionScreen(
             if (landscape) {
                 Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     HeroCard(Modifier.weight(1f)) {
-                        Text("Sesión manual", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                        Text(stringResource(R.string.session_manual), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                         Text(exerciseId, style = MaterialTheme.typography.titleLarge)
                         Spacer(Modifier.height(8.dp))
                         Text(
@@ -49,21 +49,21 @@ fun LiveSessionScreen(
             } else {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     HeroCard {
-                        Text("Sesión manual", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                        Text(stringResource(R.string.session_manual), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                         Text(exerciseId, style = MaterialTheme.typography.titleLarge)
                         Spacer(Modifier.height(8.dp))
                         Text(
                             String.format("%02d:%02d", seg / 60, seg % 60),
                             style = MaterialTheme.typography.displayMedium
                         )
-                        Text("Video + timer (la IA con cámara está en el botón de abajo).", style = MaterialTheme.typography.bodySmall)
+                        Text(stringResource(R.string.session_manual_hint), style = MaterialTheme.typography.bodySmall)
                     }
                     RepCard(reps = reps, onAdd = { vm.sumarRep() }, onSub = { vm.quitarRep() })
                 }
             }
         }
         Button(onClick = onOpenCamera, modifier = Modifier.fillMaxWidth()) {
-            Text("Usar cámara + IA")
+            Text(stringResource(R.string.session_camera_ai))
         }
         OutlinedButton(onClick = { onFinish(reps) }, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.action_finish))
@@ -81,7 +81,7 @@ private fun RepCard(reps: Int, onAdd: () -> Unit, onSub: () -> Unit, modifier: M
         ) {
             Column {
                 Text("$reps", style = MaterialTheme.typography.displaySmall)
-                Text("Reps correctas", style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.session_reps_ok), style = MaterialTheme.typography.bodyMedium)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilledTonalButton(onClick = onSub) { Text("−1") }
@@ -107,7 +107,7 @@ fun SummaryScreen(
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text("$reps", style = MaterialTheme.typography.displayMedium)
-                Text("repeticiones correctas · $exerciseId", style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.summary_reps, reps, exerciseId), style = MaterialTheme.typography.bodyMedium)
             }
         }
         Card(Modifier.fillMaxWidth()) {
@@ -128,6 +128,6 @@ fun SummaryScreen(
             },
             modifier = Modifier.fillMaxWidth(),
             enabled = !guardado
-        ) { Text(if (guardado) "Guardado ✓" else stringResource(R.string.action_save)) }
+        ) { Text(if (guardado) stringResource(R.string.saved_ok) else stringResource(R.string.action_save)) }
     }
 }

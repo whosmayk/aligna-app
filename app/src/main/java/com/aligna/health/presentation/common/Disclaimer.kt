@@ -15,8 +15,8 @@ import com.aligna.health.R
 fun MedicalDisclaimerDialog(onAccept: () -> Unit) {
     AlertDialog(
         onDismissRequest = {},
-        confirmButton = { TextButton(onClick = onAccept) { Text("Entiendo") } },
-        title = { Text("Aviso importante") },
+        confirmButton = { TextButton(onClick = onAccept) { Text(stringResource(R.string.disclaimer_ok)) } },
+        title = { Text(stringResource(R.string.disclaimer_title)) },
         text = { Text(stringResource(R.string.medical_disclaimer)) }
     )
 }

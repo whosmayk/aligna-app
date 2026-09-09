@@ -21,10 +21,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.aligna.health.R
 import com.aligna.health.analysis.*
 import com.aligna.health.presentation.player.VideoPlayer
 import com.aligna.health.presentation.vm.DetailViewModel
@@ -90,9 +92,9 @@ fun CameraSessionScreen(
         val newWarns = eval.issues.filter { it.status == FeedbackStatus.WARN && it.code !in prevCodes }
         prevCodes = codes
         eval.issues.firstOrNull { it.status == FeedbackStatus.BAD }?.let {
-            coach.say(it.messageEs, key = it.code, minIntervalMs = 12_000)
+            coach.say(it.text(ctx), key = it.code, minIntervalMs = 12_000)
         } ?: newWarns.firstOrNull()?.let {
-            coach.say(it.messageEs, key = it.code, minIntervalMs = 20_000)
+            coach.say(it.text(ctx), key = it.code, minIntervalMs = 20_000)
         }
         val progress = if (demo) {
             FakePoseProvider.progress(System.currentTimeMillis())
@@ -105,16 +107,16 @@ fun CameraSessionScreen(
     // Hito de voz cada 5 reps + primera rep
     LaunchedEffect(reps) {
         if (reps == 1) {
-            coach.say("¡Primera repetición! Sigue así", key = "first", minIntervalMs = 0)
+            coach.say(ctx.getString(R.string.voice_first), key = "first", minIntervalMs = 0)
         } else if (reps > 0 && reps % 5 == 0) {
-            coach.say("¡Bien! Llevas $reps repeticiones", key = "hit$reps", minIntervalMs = 0)
+            coach.say(ctx.getString(R.string.voice_milestone, reps), key = "hit$reps", minIntervalMs = 0)
         }
     }
 
     // Bienvenida al estar listo el motor de voz
     LaunchedEffect(engineOk) {
         if (engineOk == true) {
-            coach.say("Sesión iniciada. Colócate frente a la cámara.", key = "welcome", minIntervalMs = 0)
+            coach.say(ctx.getString(R.string.voice_welcome), key = "welcome", minIntervalMs = 0)
         }
     }
 
@@ -160,26 +162,26 @@ fun CameraSessionScreen(
 
     if (degraded) {
         Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center) {
-            Text("Modo sin IA activo", style = MaterialTheme.typography.headlineSmall)
-            Text("Desactívalo en Ajustes o usa el modo manual con video + timer.")
+            Text(stringResource(R.string.session_no_ai), style = MaterialTheme.typography.headlineSmall)
+            Text(stringResource(R.string.session_no_ai_hint))
             Spacer(Modifier.height(16.dp))
-            Button(onClick = onManualFallback, modifier = Modifier.fillMaxWidth()) { Text("Usar modo manual") }
+            Button(onClick = onManualFallback, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.session_manual_btn)) }
         }
         return
     }
 
     if (!demo && !hasPermission) {
         Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center) {
-            Text("Permiso de cámara", style = MaterialTheme.typography.headlineSmall)
-            Text("Aligna procesa todo en tu dispositivo. Sin la cámara no hay corrección con IA.")
+            Text(stringResource(R.string.cam_permission_title), style = MaterialTheme.typography.headlineSmall)
+            Text(stringResource(R.string.cam_permission_body))
             Spacer(Modifier.height(16.dp))
             Button(
                 onClick = { permissionLauncher.launch(Manifest.permission.CAMERA) },
                 modifier = Modifier.fillMaxWidth()
-            ) { Text("Conceder permiso") }
+            ) { Text(stringResource(R.string.cam_grant)) }
             Spacer(Modifier.height(8.dp))
             OutlinedButton(onClick = onManualFallback, modifier = Modifier.fillMaxWidth()) {
-                Text("Seguir sin cámara")
+                Text(stringResource(R.string.cam_continue_no_cam))
             }
         }
         return
@@ -231,7 +233,7 @@ fun CameraSessionScreen(
             ) {
                 Text(
                     (if (demo) "[DEMO] " else "") +
-                        (eval.issues.firstOrNull()?.messageEs ?: "¡Buena técnica! Sigue así"),
+                        (eval.issues.firstOrNull()?.localized() ?: stringResource(R.string.banner_ok)),
                     color = Color.White,
                     style = MaterialTheme.typography.titleSmall,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
@@ -247,34 +249,34 @@ fun CameraSessionScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column {
-                        Text("Reps IA: $reps", style = MaterialTheme.typography.headlineSmall)
+                        Text(stringResource(R.string.reps_ia_count, reps), style = MaterialTheme.typography.headlineSmall)
                         Text(
                             String.format("%02d:%02d", seg / 60, seg % 60),
                             style = MaterialTheme.typography.bodyMedium
                         )
                     }
-                    Button(onClick = { onFinish(reps) }) { Text("Terminar") }
+                    Button(onClick = { onFinish(reps) }) { Text(stringResource(R.string.action_finish)) }
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FilterChip(
                         selected = demo,
                         onClick = { demo = !demo; pose = null },
-                        label = { Text("Demo") }
+                        label = { Text(stringResource(R.string.chip_demo)) }
                     )
                     FilterChip(
                         selected = voiceOn,
                         enabled = engineOk != false,
                         onClick = { voiceOn = !voiceOn },
-                        label = { Text(if (engineOk == false) "Voz N/D" else "Voz") }
+                        label = { Text(stringResource(if (engineOk == false) R.string.voice_nd else R.string.chip_voice)) }
                     )
                     FilterChip(
                         selected = showMini,
                         onClick = { showMini = !showMini },
-                        label = { Text("Video") }
+                        label = { Text(stringResource(R.string.chip_video)) }
                     )
                     if (eval.issues.size > 1) {
                         Text(
-                            "${eval.issues.size} avisos",
+                            stringResource(R.string.issues_count, eval.issues.size),
                             style = MaterialTheme.typography.bodySmall,
                             modifier = Modifier.padding(start = 4.dp, top = 12.dp)
                         )

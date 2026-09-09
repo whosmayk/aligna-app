@@ -133,18 +133,18 @@ fun AlignaNavGraph() {
                         title = { Text("Aligna") },
                         navigationIcon = {
                             IconButton(onClick = { scope.launch { drawerState.open() } }) {
-                                Icon(Icons.Filled.Menu, contentDescription = "menu")
+                                Icon(Icons.Filled.Menu, contentDescription = stringResource(R.string.nav_cd_menu))
                             }
                         },
                         actions = {
                             if (current != Routes.PLANS) {
                                 IconButton(onClick = { goTab(nav, Routes.PLANS) }) {
-                                    Icon(Icons.Filled.DateRange, contentDescription = "plan")
+                                    Icon(Icons.Filled.DateRange, contentDescription = stringResource(R.string.nav_cd_plan))
                                 }
                             }
                             if (current != Routes.SETTINGS) {
                                 IconButton(onClick = { goTab(nav, Routes.SETTINGS) }) {
-                                    Icon(Icons.Filled.Settings, contentDescription = "settings")
+                                    Icon(Icons.Filled.Settings, contentDescription = stringResource(R.string.nav_cd_settings))
                                 }
                             }
                         }

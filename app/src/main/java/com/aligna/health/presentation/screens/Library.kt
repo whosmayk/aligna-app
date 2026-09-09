@@ -40,7 +40,7 @@ fun LibraryScreen(onOpen: (String) -> Unit, vm: LibraryViewModel = hiltViewModel
         OutlinedTextField(
             value = q,
             onValueChange = { q = it; vm.setQuery(it) },
-            label = { Text("Buscar ejercicio") },
+            label = { Text(stringResource(R.string.search_exercise)) },
             leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
             singleLine = true,
@@ -51,7 +51,7 @@ fun LibraryScreen(onOpen: (String) -> Unit, vm: LibraryViewModel = hiltViewModel
             contentPadding = PaddingValues(horizontal = 16.dp)
         ) {
             item {
-                FilterChip(selected = zonaSel == null, onClick = { zonaSel = null; vm.setZona(null) }, label = { Text("Todo") })
+                FilterChip(selected = zonaSel == null, onClick = { zonaSel = null; vm.setZona(null) }, label = { Text(stringResource(R.string.filter_all)) })
             }
             items(zonas) { z ->
                 FilterChip(selected = zonaSel == z, onClick = {
@@ -66,13 +66,13 @@ fun LibraryScreen(onOpen: (String) -> Unit, vm: LibraryViewModel = hiltViewModel
             contentPadding = PaddingValues(horizontal = 16.dp)
         ) {
             item {
-                FilterChip(selected = nivelSel == null, onClick = { nivelSel = null; vm.setNivel(null) }, label = { Text("Todos los niveles") })
+                FilterChip(selected = nivelSel == null, onClick = { nivelSel = null; vm.setNivel(null) }, label = { Text(stringResource(R.string.filter_all_levels)) })
             }
             items(listOf(1, 2, 3)) { n ->
                 FilterChip(
                     selected = nivelSel == n,
                     onClick = { nivelSel = if (nivelSel == n) null else n; vm.setNivel(nivelSel) },
-                    label = { Text("Nivel $n") }
+                    label = { Text(stringResource(R.string.level_n, n)) }
                 )
             }
         }

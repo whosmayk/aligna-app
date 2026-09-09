@@ -20,7 +20,11 @@ import com.aligna.health.R
 import com.aligna.health.presentation.components.SectionTitle
 import com.aligna.health.presentation.vm.PlansViewModel
 
-private val DIAS = listOf("Dom" to 1, "Lun" to 2, "Mar" to 3, "Mié" to 4, "Jue" to 5, "Vie" to 6, "Sáb" to 7)
+/** Días cortos localizados según el idioma de la app (Dom..Sáb / Sun..Sat / Dom..Sáb). */
+private fun dayLabels(): List<Pair<String, Int>> {
+    val short = java.text.DateFormatSymbols.getInstance().shortWeekdays
+    return (1..7).map { d -> short[d].replaceFirstChar { it.uppercase() } to d }
+}
 
 @Composable
 fun PlansScreen(vm: PlansViewModel = hiltViewModel()) {
@@ -54,7 +58,7 @@ fun PlansScreen(vm: PlansViewModel = hiltViewModel()) {
         item {
             Text(stringResource(R.string.plans_title), style = MaterialTheme.typography.headlineMedium)
             Text(
-                "Plan activo: ${planes.firstOrNull()?.nombre ?: "ninguno"}",
+                stringResource(R.string.plan_active, planes.firstOrNull()?.nombre ?: stringResource(R.string.plan_none)),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -62,7 +66,7 @@ fun PlansScreen(vm: PlansViewModel = hiltViewModel()) {
         item {
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp)) {
-                    SectionTitle("Ejercicios del plan")
+                    SectionTitle(stringResource(R.string.plan_exercises))
                     todos.forEach { e ->
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Text(e.nombre, modifier = Modifier.weight(1f).padding(vertical = 10.dp))
@@ -78,10 +82,10 @@ fun PlansScreen(vm: PlansViewModel = hiltViewModel()) {
         item {
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp)) {
-                    SectionTitle("Días de entrenamiento")
+                    SectionTitle(stringResource(R.string.plan_days))
                     @OptIn(ExperimentalLayoutApi::class)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        DIAS.forEach { (label, d) ->
+                        dayLabels().forEach { (label, d) ->
                             FilterChip(selected = d in dias, onClick = {
                                 dias = if (d in dias) dias - d else dias + d
                             }, label = { Text(label) })
@@ -92,17 +96,17 @@ fun PlansScreen(vm: PlansViewModel = hiltViewModel()) {
                         onClick = { vm.guardarPlan("Mi plan semanal", sel.toList(), dias.toList()) },
                         modifier = Modifier.fillMaxWidth(),
                         enabled = sel.isNotEmpty() && dias.isNotEmpty()
-                    ) { Text("Guardar plan") }
+                    ) { Text(stringResource(R.string.plan_save)) }
                 }
             }
         }
         item {
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp)) {
-                    SectionTitle("Recordatorio diario")
+                    SectionTitle(stringResource(R.string.reminder_title))
                     if (!notifGranted) {
                         Text(
-                            "Concede el permiso de notificaciones para recibir tu recordatorio.",
+                            stringResource(R.string.reminder_rationale),
                             style = MaterialTheme.typography.bodySmall
                         )
                         Spacer(Modifier.height(8.dp))
@@ -113,10 +117,10 @@ fun PlansScreen(vm: PlansViewModel = hiltViewModel()) {
                                 }
                             },
                             modifier = Modifier.fillMaxWidth()
-                        ) { Text("Conceder permiso") }
+                        ) { Text(stringResource(R.string.cam_grant)) }
                     }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text("Activar (${hour.toInt()}:00)", modifier = Modifier.padding(vertical = 12.dp))
+                        Text(stringResource(R.string.reminder_enable_at, hour.toInt()), modifier = Modifier.padding(vertical = 12.dp))
                         Switch(
                             checked = reminderOn,
                             enabled = notifGranted,

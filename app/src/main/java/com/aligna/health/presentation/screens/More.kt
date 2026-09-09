@@ -92,7 +92,7 @@ fun ContactScreen(cloudVm: CloudViewModel = hiltViewModel()) {
                         val queued = it == SyncResult.QUEUED
                         Text(
                             if (!queued) stringResource(R.string.contact_sent)
-                            else "Guardado en el dispositivo, se sincronizará automáticamente.",
+                            else stringResource(R.string.sync_queued),
                             color = if (!queued) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.tertiary,
                             style = MaterialTheme.typography.bodySmall
                         )
@@ -101,7 +101,7 @@ fun ContactScreen(cloudVm: CloudViewModel = hiltViewModel()) {
             }
         }
         if (messages.isNotEmpty()) {
-            item { SectionTitle("Mis mensajes") }
+            item { SectionTitle(stringResource(R.string.contact_mine)) }
             items(messages) { m ->
                 Card(Modifier.fillMaxWidth()) {
                     Row(Modifier.fillMaxWidth().padding(12.dp)) {
@@ -114,7 +114,7 @@ fun ContactScreen(cloudVm: CloudViewModel = hiltViewModel()) {
                             )
                         }
                         IconButton(onClick = { cloudVm.deleteMessage(m.id) }) {
-                            Icon(Icons.Filled.Delete, contentDescription = "eliminar")
+                            Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.contact_delete))
                         }
                     }
                 }
@@ -164,7 +164,7 @@ fun RateScreen(cloudVm: CloudViewModel = hiltViewModel()) {
             val queued = it == SyncResult.QUEUED
             Text(
                 if (!queued) stringResource(R.string.rate_thanks)
-                else "Guardado en el dispositivo, se sincronizará automáticamente.",
+                else stringResource(R.string.sync_queued),
                 color = if (!queued) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.tertiary
             )
         }
@@ -223,12 +223,12 @@ fun ProfileScreen(
                 cloudVm.syncProfile(mapOf("mode" to "aligna", "sessions" to sesiones.size)) { synced = it }
             },
             modifier = Modifier.fillMaxWidth()
-        ) { Text("Sincronizar perfil en la nube") }
+        ) { Text(stringResource(R.string.profile_sync)) }
         synced?.let {
             val queued = it == SyncResult.QUEUED
             Text(
-                if (!queued) "Perfil sincronizado ✓"
-                else "Guardado en el dispositivo, se sincronizará automáticamente.",
+                if (!queued) stringResource(R.string.profile_synced)
+                else stringResource(R.string.sync_queued),
                 color = if (!queued) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.tertiary,
                 style = MaterialTheme.typography.bodySmall
             )
@@ -243,20 +243,20 @@ fun TermsScreen() {
         Text(stringResource(R.string.terms_title), style = MaterialTheme.typography.headlineMedium)
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("1. Aligna da feedback de técnica, no diagnósticos.", style = MaterialTheme.typography.bodyMedium)
-                Text("2. Tus datos de salud (sesiones, dolor) viven solo en tu dispositivo (Room).", style = MaterialTheme.typography.bodyMedium)
-                Text("3. Solo perfil, mensajes y valoraciones pueden sincronizarse a la nube si lo aceptas.", style = MaterialTheme.typography.bodyMedium)
-                Text("4. La cámara se procesa on-device con MediaPipe; ninguna imagen sale del móvil.", style = MaterialTheme.typography.bodyMedium)
-                Text("5. Ante dolor o lesión, consulta a un profesional de la salud.", style = MaterialTheme.typography.bodyMedium)
-                Text("6. Licencia de uso: Aligna se entrega como proyecto académico; los videos demo son placeholders con fines educativos.", style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.terms_1), style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.terms_2), style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.terms_3), style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.terms_4), style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.terms_5), style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.terms_6), style = MaterialTheme.typography.bodyMedium)
             }
         }
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                SectionTitle("Ayuda rápida")
-                Text("• Coloca el móvil a 2–3 m con buena luz.", style = MaterialTheme.typography.bodyMedium)
-                Text("• Mantén el cuerpo completo visible.", style = MaterialTheme.typography.bodyMedium)
-                Text("• Si la IA no te ve, usa el modo manual.", style = MaterialTheme.typography.bodyMedium)
+                SectionTitle(stringResource(R.string.help_title))
+                Text(stringResource(R.string.help_1), style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.help_2), style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.help_3), style = MaterialTheme.typography.bodyMedium)
             }
         }
     }

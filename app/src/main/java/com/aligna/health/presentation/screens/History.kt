@@ -26,20 +26,20 @@ fun HistoryScreen(vm: HistoryViewModel = hiltViewModel()) {
     Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(stringResource(R.string.history_title), style = MaterialTheme.typography.headlineMedium)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            StatCard("$total", "Sesiones", Modifier.weight(1f))
+            StatCard("$total", stringResource(R.string.stat_sessions), Modifier.weight(1f))
             StatCard(
-                "$reps", "Reps OK", Modifier.weight(1f),
+                "$reps", stringResource(R.string.stat_reps), Modifier.weight(1f),
                 container = MaterialTheme.colorScheme.secondaryContainer,
                 content = MaterialTheme.colorScheme.onSecondaryContainer
             )
             StatCard(
-                "$semana", "Últimos 7 días", Modifier.weight(1f),
+                "$semana", stringResource(R.string.stat_week), Modifier.weight(1f),
                 container = MaterialTheme.colorScheme.tertiaryContainer,
                 content = MaterialTheme.colorScheme.onTertiaryContainer
             )
         }
         if (sesiones.isEmpty()) {
-            EmptyState("Aún no hay sesiones. Completa tu primer ejercicio y aparecerá aquí.")
+            EmptyState(stringResource(R.string.empty_history))
         } else {
             LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(sesiones) { s ->
@@ -58,11 +58,11 @@ fun HistoryScreen(vm: HistoryViewModel = hiltViewModel()) {
                             }
                             Column(horizontalAlignment = androidx.compose.ui.Alignment.End) {
                                 Text(
-                                    "${s.repsCorrectas}/${s.repsTotales}",
+                                    stringResource(R.string.reps_fraction, s.repsCorrectas, s.repsTotales),
                                     style = MaterialTheme.typography.titleMedium
                                 )
                                 s.dolorOuEsfuerzo?.let {
-                                    Text("dolor $it/10", style = MaterialTheme.typography.bodySmall)
+                                    Text(stringResource(R.string.pain_chip, it), style = MaterialTheme.typography.bodySmall)
                                 }
                             }
                         }

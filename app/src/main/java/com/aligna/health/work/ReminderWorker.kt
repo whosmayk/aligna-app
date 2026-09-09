@@ -22,8 +22,8 @@ class ReminderWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
             1,
             NotificationCompat.Builder(applicationContext, CHANNEL)
                 .setSmallIcon(android.R.drawable.ic_dialog_info)
-                .setContentTitle("Aligna — hora de moverte bien")
-                .setContentText("Toca para abrir tu plan de hoy. Muévete bien. Move well.")
+                .setContentTitle(applicationContext.getString(com.aligna.health.R.string.notif_title))
+                .setContentText(applicationContext.getString(com.aligna.health.R.string.notif_text))
                 .setAutoCancel(true)
                 .build()
         )

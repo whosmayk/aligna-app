@@ -45,7 +45,7 @@ fun ExerciseDetailScreen(
                         VideoPlayer(e.videoUrl, modifier = Modifier.fillMaxWidth().weight(1f).clip(MaterialTheme.shapes.medium))
                         Spacer(Modifier.height(8.dp))
                         Text(
-                            "Video demostrativo temporal (placeholder).",
+                            stringResource(R.string.video_placeholder_short),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -61,7 +61,7 @@ fun ExerciseDetailScreen(
                 ) {
                     VideoPlayer(e.videoUrl, modifier = Modifier.fillMaxWidth().height(220.dp).clip(MaterialTheme.shapes.medium))
                     Text(
-                        "Video demostrativo temporal (placeholder) — se reemplazará por el video propio del ejercicio.",
+                        stringResource(R.string.video_placeholder),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -91,7 +91,7 @@ private fun DetailInfo(e: com.aligna.health.domain.model.Ejercicio) {
         }
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp)) {
-                SectionTitle("Descripción")
+                SectionTitle(stringResource(R.string.detail_desc))
                 Text(e.descripcion, style = MaterialTheme.typography.bodyMedium)
             }
         }

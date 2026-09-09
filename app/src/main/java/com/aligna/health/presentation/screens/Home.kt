@@ -12,9 +12,12 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.aligna.health.R
 import com.aligna.health.presentation.components.EmptyState
@@ -54,7 +57,7 @@ fun HomeScreen(
                     Text("$racha", style = MaterialTheme.typography.displaySmall)
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        "días en racha",
+                        stringResource(R.string.racha_label),
                         style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier.padding(bottom = 6.dp)
                     )
@@ -69,7 +72,7 @@ fun HomeScreen(
         item { SectionTitle(stringResource(R.string.home_plan_today)) }
         if (plan.isEmpty()) {
             item {
-                EmptyState("Sin ejercicios hoy. Crea tu plan semanal o explora la biblioteca.")
+                EmptyState(stringResource(R.string.empty_plan))
             }
         } else {
             items(plan) { e ->
@@ -99,29 +102,46 @@ fun HomeScreen(
         }
         item {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilledTonalButton(onClick = onOpenHistory, modifier = Modifier.weight(1f)) {
-                    Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(4.dp))
-                    Text("Historial")
-                }
-                FilledTonalButton(onClick = onOpenPlans, modifier = Modifier.weight(1f)) {
-                    Icon(Icons.Filled.DateRange, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(4.dp))
-                    Text("Planes")
-                }
-                FilledTonalButton(onClick = onOpenSettings, modifier = Modifier.weight(1f)) {
-                    Icon(Icons.Filled.Settings, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(4.dp))
-                    Text("Ajustes")
-                }
+                HomeAction(
+                    onClick = onOpenHistory,
+                    icon = Icons.Filled.Refresh,
+                    label = stringResource(R.string.tab_history),
+                    modifier = Modifier.weight(1f)
+                )
+                HomeAction(
+                    onClick = onOpenPlans,
+                    icon = Icons.Filled.DateRange,
+                    label = stringResource(R.string.tab_plans),
+                    modifier = Modifier.weight(1f)
+                )
+                HomeAction(
+                    onClick = onOpenSettings,
+                    icon = Icons.Filled.Settings,
+                    label = stringResource(R.string.tab_settings),
+                    modifier = Modifier.weight(1f)
+                )
             }
         }
         item {
             Text(
-                "Feedback de técnica, no diagnósticos médicos.",
+                stringResource(R.string.footer_note),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
+    }
+}
+
+@Composable
+private fun HomeAction(
+    onClick: () -> Unit,
+    icon: ImageVector,
+    label: String,
+    modifier: Modifier = Modifier
+) {
+    FilledTonalButton(onClick = onClick, modifier = modifier) {
+        Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(4.dp))
+        Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 13.sp)
     }
 }

@@ -58,9 +58,9 @@ fun OnboardingScreen(onDone: () -> Unit, vm: OnboardingViewModel = hiltViewModel
         Spacer(Modifier.height(8.dp))
         Text(stringResource(R.string.onboarding_body), style = MaterialTheme.typography.bodyLarge)
         Spacer(Modifier.height(20.dp))
-        OnboardingBullet(Icons.Filled.PlayArrow, "Video demo de cada ejercicio")
-        OnboardingBullet(Icons.Filled.Person, "Corrección con IA en tu dispositivo")
-        OnboardingBullet(Icons.Filled.Lock, "Privado y offline — nada sale de tu móvil")
+        OnboardingBullet(Icons.Filled.PlayArrow, stringResource(R.string.ob_bullet_1))
+        OnboardingBullet(Icons.Filled.Person, stringResource(R.string.ob_bullet_2))
+        OnboardingBullet(Icons.Filled.Lock, stringResource(R.string.ob_bullet_3))
         Spacer(Modifier.height(8.dp))
         Text(
             stringResource(R.string.onboarding_camera_tip),
@@ -97,9 +97,9 @@ fun ModeSelectionScreen(onPick: () -> Unit, vm: OnboardingViewModel = hiltViewMo
     val modoSet by vm.modoSet.collectAsState()
     LaunchedEffect(modoSet) { if (modoSet != null) onPick() }
     Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center) {
-        Text("Elige tu modo", style = MaterialTheme.typography.headlineMedium)
+        Text(stringResource(R.string.mode_pick), style = MaterialTheme.typography.headlineMedium)
         Text(
-            "Puedes cambiarlo cuando quieras desde Ajustes.",
+            stringResource(R.string.mode_change_hint),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )

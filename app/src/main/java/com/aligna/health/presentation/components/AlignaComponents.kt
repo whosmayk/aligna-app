@@ -9,8 +9,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.aligna.health.R
 import com.aligna.health.domain.model.Modo
 import com.aligna.health.presentation.theme.AlignaAmber
 import com.aligna.health.presentation.theme.AlignaGreen
@@ -66,7 +68,7 @@ fun LevelChip(nivel: Int, modifier: Modifier = Modifier) {
         color = MaterialTheme.colorScheme.surfaceVariant,
         shape = MaterialTheme.shapes.extraSmall
     ) {
-        Text("N$nivel", style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
+        Text(stringResource(R.string.level_n, nivel), style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
     }
 }
 

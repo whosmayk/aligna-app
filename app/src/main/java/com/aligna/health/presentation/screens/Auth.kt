@@ -130,9 +130,16 @@ fun LoginScreen(
         Button(onClick = { vm.login(user, pin) }, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.action_login))
         }
-        if (bioOk && lastUser != null) {
-            OutlinedButton(onClick = { launchBio() }, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.auth_biometric))
+        if (lastUser != null) {
+            OutlinedButton(
+                onClick = { launchBio() },
+                enabled = bioOk,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    if (bioOk) stringResource(R.string.auth_biometric)
+                    else stringResource(R.string.bio_unavailable)
+                )
             }
         }
         TextButton(onClick = onRecovery) { Text(stringResource(R.string.auth_forgot)) }
