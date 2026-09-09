@@ -22,12 +22,14 @@ class PrefsRepository @Inject constructor(
         val REMINDER_HOUR = intPreferencesKey("reminder_hour")
         val REMINDER_ON = booleanPreferencesKey("reminder_on")
         val LANG = stringPreferencesKey("lang")
+        val THEME = stringPreferencesKey("theme")
         val SESSION_USER = stringPreferencesKey("session_user")
         val LAST_USER = stringPreferencesKey("last_user")
     }
 
     val modo: Flow<String?> = store.data.map { it[K.MODO] }
     val lang: Flow<String> = store.data.map { it[K.LANG] ?: "es" }
+    val theme: Flow<String> = store.data.map { it[K.THEME] ?: "system" }
     val sessionUser: Flow<String?> = store.data.map { it[K.SESSION_USER] }
     val lastUser: Flow<String?> = store.data.map { it[K.LAST_USER] }
     val disclaimerOk: Flow<Boolean> = store.data.map { it[K.DISCLAIMER] == true }
@@ -37,6 +39,7 @@ class PrefsRepository @Inject constructor(
 
     suspend fun setModo(m: String) = store.edit { it[K.MODO] = m }
     suspend fun setLang(l: String) = store.edit { it[K.LANG] = l }
+    suspend fun setTheme(t: String) = store.edit { it[K.THEME] = t }
     suspend fun setSession(user: String?) = store.edit {
         if (user == null) it.remove(K.SESSION_USER)
         else {

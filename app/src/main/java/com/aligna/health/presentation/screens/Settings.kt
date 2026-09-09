@@ -22,9 +22,11 @@ fun SettingsScreen(
 ) {
     val degraded by vm.degraded.collectAsState()
     val lang by vm.lang.collectAsState()
+    val theme by vm.theme.collectAsState()
     val scope = rememberCoroutineScope()
     val activity = LocalContext.current as? Activity
     var langMenu by remember { mutableStateOf(false) }
+    var themeMenu by remember { mutableStateOf(false) }
     val langName = when (lang) {
         "en" -> stringResource(R.string.lang_en)
         "pt" -> stringResource(R.string.lang_pt)
@@ -57,6 +59,44 @@ fun SettingsScreen(
                                     langMenu = false
                                     scope.launch {
                                         vm.setLang(code)
+                                        activity?.recreate()
+                                    }
+                                }
+                            )
+                        }
+                    }
+                }
+            }
+        }
+        Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp)) {
+                SectionTitle(stringResource(R.string.settings_theme))
+                ExposedDropdownMenuBox(expanded = themeMenu, onExpandedChange = { themeMenu = !themeMenu }) {
+                    val themeName = when (theme) {
+                        "light" -> stringResource(R.string.theme_light)
+                        "dark" -> stringResource(R.string.theme_dark)
+                        else -> stringResource(R.string.theme_system)
+                    }
+                    OutlinedTextField(
+                        value = themeName,
+                        onValueChange = {},
+                        readOnly = true,
+                        trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = themeMenu) },
+                        modifier = Modifier.fillMaxWidth().menuAnchor(),
+                        shape = MaterialTheme.shapes.medium
+                    )
+                    ExposedDropdownMenu(expanded = themeMenu, onDismissRequest = { themeMenu = false }) {
+                        listOf(
+                            "light" to stringResource(R.string.theme_light),
+                            "dark" to stringResource(R.string.theme_dark),
+                            "system" to stringResource(R.string.theme_system)
+                        ).forEach { (code, name) ->
+                            DropdownMenuItem(
+                                text = { Text(name) },
+                                onClick = {
+                                    themeMenu = false
+                                    scope.launch {
+                                        vm.setTheme(code)
                                         activity?.recreate()
                                     }
                                 }

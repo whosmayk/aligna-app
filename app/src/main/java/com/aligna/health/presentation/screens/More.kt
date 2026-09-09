@@ -241,6 +241,7 @@ fun TermsScreen() {
                 Text("3. Solo perfil, mensajes y valoraciones pueden sincronizarse a la nube si lo aceptas.", style = MaterialTheme.typography.bodyMedium)
                 Text("4. La cámara se procesa on-device con MediaPipe; ninguna imagen sale del móvil.", style = MaterialTheme.typography.bodyMedium)
                 Text("5. Ante dolor o lesión, consulta a un profesional de la salud.", style = MaterialTheme.typography.bodyMedium)
+                Text("6. Licencia de uso: Aligna se entrega como proyecto académico; los videos demo son placeholders con fines educativos.", style = MaterialTheme.typography.bodyMedium)
             }
         }
         Card(Modifier.fillMaxWidth()) {

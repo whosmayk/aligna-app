@@ -113,6 +113,8 @@ class SettingsViewModel @Inject constructor(
 ) : ViewModel() {
     val degraded = prefs.degraded.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
     val lang = prefs.lang.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "es")
+    val theme = prefs.theme.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "system")
     fun setDegraded(v: Boolean) = viewModelScope.launch { prefs.setDegraded(v) }
     suspend fun setLang(l: String) = prefs.setLang(l)
+    suspend fun setTheme(t: String) = prefs.setTheme(t)
 }

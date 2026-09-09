@@ -3,6 +3,7 @@ package com.aligna.health
 import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.fragment.app.FragmentActivity
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -23,11 +24,21 @@ class MainActivity : FragmentActivity() {
         (application as AlignaApp).prefsStore.data.map { it[stringPreferencesKey("lang")] ?: "es" }.first()
     }
 
+    private fun currentTheme(): String = runBlocking {
+        (application as AlignaApp).prefsStore.data.map { it[stringPreferencesKey("theme")] ?: "system" }.first()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         LocaleManager.applySaved(this) { currentLang() }
         super.onCreate(savedInstanceState)
         setContent {
-            AlignaTheme {
+            val systemDark = isSystemInDarkTheme()
+            val dark = when (currentTheme()) {
+                "light" -> false
+                "dark" -> true
+                else -> systemDark
+            }
+            AlignaTheme(darkTheme = dark) {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
