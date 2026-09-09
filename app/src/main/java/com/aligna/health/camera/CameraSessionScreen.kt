@@ -1,0 +1,345 @@
+package com.aligna.health.camera
+
+import android.Manifest
+import android.content.pm.PackageManager
+import android.util.Size
+import android.view.ViewGroup
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.camera.core.CameraSelector
+import androidx.camera.core.ImageAnalysis
+import androidx.camera.core.Preview
+import androidx.camera.lifecycle.ProcessCameraProvider
+import androidx.camera.view.PreviewView
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.content.ContextCompat
+import androidx.hilt.navigation.compose.hiltViewModel
+import com.aligna.health.analysis.*
+import com.aligna.health.presentation.player.VideoPlayer
+import com.aligna.health.presentation.vm.DetailViewModel
+import com.aligna.health.presentation.vm.SettingsViewModel
+import com.aligna.health.speech.VoiceCoach
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import java.util.concurrent.Executors
+
+/**
+ * Fase 2: sesión con cámara + IA.
+ * - Físico: CameraX + PoseLandmarkerHelper (modelo descargado una vez) + overlay + reglas + reps.
+ * - Emulador: FakePoseProvider (demo del flujo sin cámara real).
+ * - Sin permiso / sin modelo / modo degradado: indica volver al modo manual.
+ */
+@Composable
+fun CameraSessionScreen(
+    exerciseId: String,
+    onFinish: (reps: Int) -> Unit,
+    onManualFallback: () -> Unit,
+    settings: SettingsViewModel = hiltViewModel(),
+    detailVm: DetailViewModel = hiltViewModel()
+) {
+    val ctx = LocalContext.current
+    val lifecycle = LocalLifecycleOwner.current
+    val scope = rememberCoroutineScope()
+    val degraded by settings.degraded.collectAsState()
+    // Demo por defecto en emulador; conmutable manualmente para probar ambos caminos.
+    var demo by rememberSaveable { mutableStateOf(isEmulator()) }
+
+    var pose by remember { mutableStateOf<Pose?>(null) }
+    var eval by remember { mutableStateOf(Evaluation.ok()) }
+    var reps by remember { mutableIntStateOf(0) }
+    var seg by remember { mutableIntStateOf(0) }
+    var prevCodes by remember { mutableStateOf(setOf<String>()) }
+    var voiceOn by rememberSaveable { mutableStateOf(true) }
+    var showMini by rememberSaveable { mutableStateOf(true) }
+    val videoUrl by detailVm.ejercicio(exerciseId).collectAsState(initial = null)
+    val coach = remember { VoiceCoach(ctx) }
+    val engineOk by coach.engineOk.collectAsState()
+    var modelState by remember { mutableStateOf<ModelState>(ModelState.Idle) }
+    var iaError by remember { mutableStateOf<String?>(null) }
+    var hasPermission by remember {
+        mutableStateOf(
+            ContextCompat.checkSelfPermission(ctx, Manifest.permission.CAMERA) ==
+                PackageManager.PERMISSION_GRANTED
+        )
+    }
+    val permissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted -> hasPermission = granted }
+
+    val counter = remember { RepCounter() }
+    val helper = remember { PoseLandmarkerHelper(onPose = { pose = it }, onError = { iaError = it }) }
+    val modelManager = remember { ModelManager(ctx) }
+
+    // Evaluación + conteo + voz ante cada pose (real o simulada)
+    LaunchedEffect(pose, exerciseId) {
+        val p = pose
+        eval = evaluatePose(exerciseId, p)
+        val codes = eval.issues.map { it.code }.toSet()
+        val newWarns = eval.issues.filter { it.status == FeedbackStatus.WARN && it.code !in prevCodes }
+        prevCodes = codes
+        eval.issues.firstOrNull { it.status == FeedbackStatus.BAD }?.let {
+            coach.say(it.messageEs, key = it.code, minIntervalMs = 12_000)
+        } ?: newWarns.firstOrNull()?.let {
+            coach.say(it.messageEs, key = it.code, minIntervalMs = 20_000)
+        }
+        val progress = if (demo) {
+            FakePoseProvider.progress(System.currentTimeMillis())
+        } else {
+            p?.let { repProgress(exerciseId, it) }
+        }
+        reps = counter.update(progress)
+    }
+
+    // Hito de voz cada 5 reps + primera rep
+    LaunchedEffect(reps) {
+        if (reps == 1) {
+            coach.say("¡Primera repetición! Sigue así", key = "first", minIntervalMs = 0)
+        } else if (reps > 0 && reps % 5 == 0) {
+            coach.say("¡Bien! Llevas $reps repeticiones", key = "hit$reps", minIntervalMs = 0)
+        }
+    }
+
+    // Bienvenida al estar listo el motor de voz
+    LaunchedEffect(engineOk) {
+        if (engineOk == true) {
+            coach.say("Sesión iniciada. Colócate frente a la cámara.", key = "welcome", minIntervalMs = 0)
+        }
+    }
+
+    // Timer de sesión
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(1000)
+            seg++
+        }
+    }
+
+    // Bucle demo en emulador
+    LaunchedEffect(demo) {
+        if (demo) {
+            while (true) {
+                pose = FakePoseProvider.pose(System.currentTimeMillis())
+                delay(66)
+            }
+        }
+    }
+
+    // Cámara real solo en físico con permiso
+    LaunchedEffect(hasPermission, demo) {
+        if (!demo && hasPermission && !degraded) {
+            scope.launch(Dispatchers.IO) {
+                val file = modelManager.ensureModel()
+                if (file == null) return@launch
+                launch(Dispatchers.Main) {
+                    modelState = ModelState.Ready
+                    helper.init(ctx, file, useGpu = false)
+                }
+            }
+        }
+    }
+    DisposableEffect(Unit) {
+        coach.start()
+        onDispose {
+            coach.stop()
+            helper.close()
+        }
+    }
+    LaunchedEffect(voiceOn) { coach.enabled = voiceOn }
+
+    if (degraded) {
+        Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center) {
+            Text("Modo sin IA activo", style = MaterialTheme.typography.headlineSmall)
+            Text("Desactívalo en Ajustes o usa el modo manual con video + timer.")
+            Spacer(Modifier.height(16.dp))
+            Button(onClick = onManualFallback, modifier = Modifier.fillMaxWidth()) { Text("Usar modo manual") }
+        }
+        return
+    }
+
+    if (!demo && !hasPermission) {
+        Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center) {
+            Text("Permiso de cámara", style = MaterialTheme.typography.headlineSmall)
+            Text("Aligna procesa todo en tu dispositivo. Sin la cámara no hay corrección con IA.")
+            Spacer(Modifier.height(16.dp))
+            Button(
+                onClick = { permissionLauncher.launch(Manifest.permission.CAMERA) },
+                modifier = Modifier.fillMaxWidth()
+            ) { Text("Conceder permiso") }
+            Spacer(Modifier.height(8.dp))
+            OutlinedButton(onClick = onManualFallback, modifier = Modifier.fillMaxWidth()) {
+                Text("Seguir sin cámara")
+            }
+        }
+        return
+    }
+
+    val bannerColor = when (eval.status) {
+        FeedbackStatus.OK -> Color(0xFF1E8449)
+        FeedbackStatus.WARN -> Color(0xFFB7950B)
+        FeedbackStatus.BAD -> Color(0xFF922B21)
+    }
+
+    Column(Modifier.fillMaxSize()) {
+        Box(Modifier.weight(1f)) {
+            if (!demo) {
+                CameraPreview(
+                    modifier = Modifier.fillMaxSize(),
+                    onFrame = { bmp -> helper.detect(bmp) }
+                )
+            } else {
+                Box(Modifier.fillMaxSize().background(Color(0xFF1C1C1E)))
+            }
+            PoseOverlay(pose = pose, status = eval.status)
+            // Mini-video demo con borde
+            if (showMini && videoUrl?.videoUrl != null) {
+                Card(
+                    modifier = Modifier.align(Alignment.TopEnd).padding(10.dp).size(160.dp, 110.dp),
+                    elevation = CardDefaults.cardElevation(8.dp),
+                    shape = MaterialTheme.shapes.medium
+                ) {
+                    VideoPlayer(videoUrl!!.videoUrl, modifier = Modifier.fillMaxSize())
+                }
+            }
+            if (!demo) {
+                when (modelState) {
+                    is ModelState.Downloading -> CircularProgressIndicator(
+                        Modifier.align(Alignment.Center), color = Color.White
+                    )
+                    else -> Unit
+                }
+                iaError?.let {
+                    Text(it, color = Color.White, modifier = Modifier.align(Alignment.BottomCenter).padding(8.dp))
+                }
+            }
+            // Banner de estado redondeado abajo del visor
+            Surface(
+                modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(12.dp),
+                color = bannerColor,
+                shape = MaterialTheme.shapes.medium
+            ) {
+                Text(
+                    (if (demo) "[DEMO] " else "") +
+                        (eval.issues.firstOrNull()?.messageEs ?: "¡Buena técnica! Sigue así"),
+                    color = Color.White,
+                    style = MaterialTheme.typography.titleSmall,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
+                )
+            }
+        }
+
+        Surface(shadowElevation = 8.dp) {
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column {
+                        Text("Reps IA: $reps", style = MaterialTheme.typography.headlineSmall)
+                        Text(
+                            String.format("%02d:%02d", seg / 60, seg % 60),
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    }
+                    Button(onClick = { onFinish(reps) }) { Text("Terminar") }
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(
+                        selected = demo,
+                        onClick = { demo = !demo; pose = null },
+                        label = { Text("Demo") }
+                    )
+                    FilterChip(
+                        selected = voiceOn,
+                        enabled = engineOk != false,
+                        onClick = { voiceOn = !voiceOn },
+                        label = { Text(if (engineOk == false) "Voz N/D" else "Voz") }
+                    )
+                    FilterChip(
+                        selected = showMini,
+                        onClick = { showMini = !showMini },
+                        label = { Text("Video") }
+                    )
+                    if (eval.issues.size > 1) {
+                        Text(
+                            "${eval.issues.size} avisos",
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.padding(start = 4.dp, top = 12.dp)
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CameraPreview(
+    modifier: Modifier = Modifier,
+    onFrame: (android.graphics.Bitmap) -> Unit
+) {
+    val ctx = LocalContext.current
+    val lifecycle = LocalLifecycleOwner.current
+    val executor = remember { Executors.newSingleThreadExecutor() }
+    DisposableEffect(Unit) {
+        onDispose {
+            executor.shutdown()
+            try { ProcessCameraProvider.getInstance(ctx).get().unbindAll() } catch (_: Exception) { }
+        }
+    }
+
+    AndroidView(
+        factory = { c ->
+            PreviewView(c).apply {
+                layoutParams = ViewGroup.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.MATCH_PARENT
+                )
+                scaleType = PreviewView.ScaleType.FILL_CENTER
+            }
+        },
+        modifier = modifier,
+        update = { previewView ->
+            val future = ProcessCameraProvider.getInstance(ctx)
+            future.addListener({
+                val provider = future.get()
+                val preview = Preview.Builder().build().also {
+                    it.setSurfaceProvider(previewView.surfaceProvider)
+                }
+                val analysis = ImageAnalysis.Builder()
+                    .setTargetResolution(Size(640, 480))
+                    .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
+                    .build()
+                    .also { ia ->
+                        ia.setAnalyzer(executor) { image ->
+                            try {
+                                onFrame(image.toBitmap())
+                            } catch (_: Exception) {
+                            } finally {
+                                image.close()
+                            }
+                        }
+                    }
+                try {
+                    provider.unbindAll()
+                    provider.bindToLifecycle(
+                        lifecycle, CameraSelector.DEFAULT_FRONT_CAMERA, preview, analysis
+                    )
+                } catch (_: Exception) {
+                }
+            }, ContextCompat.getMainExecutor(ctx))
+        }
+    )
+}

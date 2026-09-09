@@ -1,0 +1,118 @@
+package com.aligna.health.presentation.vm
+
+import android.content.Context
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.work.*
+import com.aligna.health.data.prefs.PrefsRepository
+import com.aligna.health.data.repository.PlanRepositoryImpl
+import com.aligna.health.data.repository.SesionRepositoryImpl
+import com.aligna.health.domain.model.Plan
+import com.aligna.health.domain.model.Sesion
+import com.aligna.health.work.ReminderWorker
+import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.launch
+import java.util.Calendar
+import java.util.concurrent.TimeUnit
+import javax.inject.Inject
+
+@HiltViewModel
+class LiveSessionViewModel @Inject constructor() : ViewModel() {
+    private val _segundos = MutableStateFlow(0)
+    val segundos: StateFlow<Int> = _segundos
+    private val _reps = MutableStateFlow(0)
+    val reps: StateFlow<Int> = _reps
+    private var corriendo = false
+
+    fun iniciar() {
+        if (corriendo) return
+        corriendo = true
+        viewModelScope.launch {
+            while (corriendo) {
+                delay(1000)
+                _segundos.value += 1
+            }
+        }
+    }
+
+    fun sumarRep() { _reps.value += 1 }
+    fun quitarRep() { if (_reps.value > 0) _reps.value -= 1 }
+    fun detener() { corriendo = false }
+    override fun onCleared() { corriendo = false }
+}
+
+@HiltViewModel
+class SummaryViewModel @Inject constructor(
+    private val sesiones: SesionRepositoryImpl
+) : ViewModel() {
+    suspend fun guardar(ejercicioId: String, correctas: Int, totales: Int, dolor: Int?): Sesion =
+        sesiones.nueva(ejercicioId, correctas, totales, dolor)
+}
+
+@HiltViewModel
+class HistoryViewModel @Inject constructor(
+    sesiones: SesionRepositoryImpl
+) : ViewModel() {
+    val sesiones: StateFlow<List<Sesion>> =
+        sesiones.sesiones().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val stats: StateFlow<Triple<Int, Int, Int>> = sesiones.sesiones().map { list ->
+        val hace7d = System.currentTimeMillis() - 7L * 24 * 3600 * 1000
+        Triple(
+            list.size,
+            list.sumOf { it.repsCorrectas },
+            list.count { it.fechaEpochMs >= hace7d }
+        )
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), Triple(0, 0, 0))
+}
+
+@HiltViewModel
+class PlansViewModel @Inject constructor(
+    @ApplicationContext private val ctx: Context,
+    private val plans: PlanRepositoryImpl,
+    private val prefs: PrefsRepository,
+    private val ejercicios: com.aligna.health.data.repository.EjercicioRepositoryImpl
+) : ViewModel() {
+    val planes: StateFlow<List<Plan>> =
+        plans.planes().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    val reminderOn = prefs.reminderOn.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
+    val reminderHour = prefs.reminderHour.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 9)
+    val todos = ejercicios.ejercicios().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    fun guardarPlan(nombre: String, ids: List<String>, dias: List<Int>) = viewModelScope.launch {
+        plans.guardarActivo(nombre.ifBlank { "Mi plan" }, ids, dias)
+    }
+
+    fun setReminder(on: Boolean, hour: Int) = viewModelScope.launch {
+        prefs.setReminder(on, hour)
+        val wm = WorkManager.getInstance(ctx)
+        wm.cancelUniqueWork(ReminderWorker.NAME)
+        if (on) {
+            val now = Calendar.getInstance()
+            val target = Calendar.getInstance().apply {
+                set(Calendar.HOUR_OF_DAY, hour); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0)
+            }
+            if (target.before(now)) target.add(Calendar.DAY_OF_YEAR, 1)
+            val delayMin = (target.timeInMillis - now.timeInMillis) / 60000
+            wm.enqueueUniquePeriodicWork(
+                ReminderWorker.NAME, ExistingPeriodicWorkPolicy.UPDATE,
+                PeriodicWorkRequestBuilder<ReminderWorker>(24, TimeUnit.HOURS)
+                    .setInitialDelay(delayMin, TimeUnit.MINUTES)
+                    .build()
+            )
+        }
+    }
+}
+
+@HiltViewModel
+class SettingsViewModel @Inject constructor(
+    private val prefs: PrefsRepository
+) : ViewModel() {
+    val degraded = prefs.degraded.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
+    val lang = prefs.lang.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "es")
+    fun setDegraded(v: Boolean) = viewModelScope.launch { prefs.setDegraded(v) }
+    suspend fun setLang(l: String) = prefs.setLang(l)
+}

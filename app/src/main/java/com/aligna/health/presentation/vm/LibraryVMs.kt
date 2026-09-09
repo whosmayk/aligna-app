@@ -1,0 +1,88 @@
+package com.aligna.health.presentation.vm
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.aligna.health.data.prefs.PrefsRepository
+import com.aligna.health.data.repository.EjercicioRepositoryImpl
+import com.aligna.health.data.repository.PlanRepositoryImpl
+import com.aligna.health.domain.model.Ejercicio
+import com.aligna.health.domain.model.Plan
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.launch
+import java.util.Calendar
+import javax.inject.Inject
+
+@HiltViewModel
+class OnboardingViewModel @Inject constructor(
+    private val prefs: PrefsRepository
+) : ViewModel() {
+    val disclaimerOk = prefs.disclaimerOk.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
+    val modoSet = prefs.modo.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+    fun acceptDisclaimer() = viewModelScope.launch { prefs.setDisclaimerOk() }
+    fun setModo(m: String) = viewModelScope.launch { prefs.setModo(m) }
+}
+
+@HiltViewModel
+class LibraryViewModel @Inject constructor(
+    private val repo: EjercicioRepositoryImpl,
+    prefs: PrefsRepository
+) : ViewModel() {
+    val modo = prefs.modo.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+    private val zona = MutableStateFlow<String?>(null)
+    private val nivel = MutableStateFlow<Int?>(null)
+    private val query = MutableStateFlow("")
+
+    val ejercicios: StateFlow<List<Ejercicio>> = repo.ejercicios()
+        .combine(modo) { list, m -> if (m == null) list else list.filter { it.modo.name == m } }
+        .combine(zona) { list, z -> if (z == null) list else list.filter { it.zonaCuerpo == z } }
+        .combine(nivel) { list, n -> if (n == null) list else list.filter { it.nivel == n } }
+        .combine(query) { list, q -> if (q.isBlank()) list else list.filter { it.nombre.contains(q, true) } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val zonas: StateFlow<List<String>> = repo.ejercicios()
+        .map { list -> list.map { it.zonaCuerpo }.distinct().sorted() }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    init { viewModelScope.launch { repo.seedIfEmpty() } }
+
+    fun setZona(z: String?) { zona.value = z }
+    fun setNivel(n: Int?) { nivel.value = n }
+    fun setQuery(q: String) { query.value = q }
+}
+
+@HiltViewModel
+class DetailViewModel @Inject constructor(
+    private val repo: EjercicioRepositoryImpl
+) : ViewModel() {
+    fun ejercicio(id: String): Flow<Ejercicio?> = repo.ejercicios().map { list -> list.firstOrNull { it.id == id } }
+}
+
+@HiltViewModel
+class HomeViewModel @Inject constructor(
+    prefs: PrefsRepository,
+    private val plans: PlanRepositoryImpl,
+    private val ejercicios: EjercicioRepositoryImpl,
+    private val sesiones: com.aligna.health.data.repository.SesionRepositoryImpl
+) : ViewModel() {
+    val modo = prefs.modo.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+
+    private fun todayDow(): Int = Calendar.getInstance().get(Calendar.DAY_OF_WEEK) // 1=domingo
+
+    val planHoy: StateFlow<List<Ejercicio>> = combine(
+        plans.planes(), ejercicios.ejercicios()
+    ) { p, e ->
+        val activo = p.firstOrNull() ?: return@combine emptyList()
+        if (!activo.diasSemana.contains(todayDow())) return@combine emptyList()
+        activo.ejercicioIds.mapNotNull { id -> e.firstOrNull { it.id == id } }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val racha: StateFlow<Int> = sesiones.sesiones().map { list ->
+        list.map { s ->
+            val c = Calendar.getInstance().apply { timeInMillis = s.fechaEpochMs }
+            "${c.get(Calendar.YEAR)}-${c.get(Calendar.DAY_OF_YEAR)}"
+        }.distinct().size
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
+
+    init { viewModelScope.launch { ejercicios.seedIfEmpty() } }
+}

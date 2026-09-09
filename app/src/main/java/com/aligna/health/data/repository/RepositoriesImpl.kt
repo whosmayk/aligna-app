@@ -1,0 +1,83 @@
+package com.aligna.health.data.repository
+
+import com.aligna.health.data.local.dao.EjercicioDao
+import com.aligna.health.data.local.dao.PlanDao
+import com.aligna.health.data.local.dao.SesionDao
+import com.aligna.health.data.local.entity.EjercicioEntity
+import com.aligna.health.data.local.entity.PlanEntity
+import com.aligna.health.data.local.entity.SesionEntity
+import com.aligna.health.data.seed.ExerciseMeta
+import com.aligna.health.data.seed.ExerciseSeed
+import com.aligna.health.domain.model.Ejercicio
+import com.aligna.health.domain.model.Modo
+import com.aligna.health.domain.model.Plan
+import com.aligna.health.domain.model.Sesion
+import com.aligna.health.domain.repository.EjercicioRepository
+import com.aligna.health.domain.repository.PlanRepository
+import com.aligna.health.domain.repository.SesionRepository
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import java.util.UUID
+import javax.inject.Inject
+import javax.inject.Singleton
+
+fun EjercicioEntity.toDomain() = Ejercicio(
+    id = id,
+    nombre = nombre,
+    modo = if (modo == "REHABILITACION") Modo.REHABILITACION else Modo.ENTRENAMIENTO,
+    zonaCuerpo = zonaCuerpo,
+    nivel = nivel,
+    videoUrl = videoUrl,
+    descripcion = descripcion,
+    puntosClave = ExerciseMeta.keyPoints(id),
+    erroresDetectables = ExerciseMeta.aiErrors(id)
+)
+
+fun SesionEntity.toDomain() = Sesion(id, ejercicioId, fechaEpochMs, repsCorrectas, repsTotales, dolorOuEsfuerzo)
+fun PlanEntity.toDomain() = Plan(
+    id, nombre,
+    ejercicioIdsCsv.split(",").filter { it.isNotBlank() },
+    diasCsv.split(",").mapNotNull { it.toIntOrNull() }
+)
+
+@Singleton
+class EjercicioRepositoryImpl @Inject constructor(
+    private val dao: EjercicioDao
+) : EjercicioRepository {
+    override fun ejercicios(): Flow<List<Ejercicio>> = dao.observar().map { list -> list.map { it.toDomain() } }
+
+    suspend fun seedIfEmpty() {
+        if (dao.observar().first().isEmpty()) dao.insertar(ExerciseSeed.all)
+    }
+
+    suspend fun porId(id: String): Ejercicio? =
+        dao.observar().first().firstOrNull { it.id == id }?.toDomain()
+}
+
+@Singleton
+class SesionRepositoryImpl @Inject constructor(
+    private val dao: SesionDao
+) : SesionRepository {
+    override fun sesiones(): Flow<List<Sesion>> = dao.observar().map { list -> list.map { it.toDomain() } }
+    override suspend fun guardar(sesion: Sesion) {
+        dao.insertar(SesionEntity(sesion.id, sesion.ejercicioId, sesion.fechaEpochMs, sesion.repsCorrectas, sesion.repsTotales, sesion.dolorOuEsfuerzo))
+    }
+
+    suspend fun nueva(ejercicioId: String, correctas: Int, totales: Int, dolor: Int?): Sesion {
+        val s = Sesion(UUID.randomUUID().toString(), ejercicioId, System.currentTimeMillis(), correctas, totales, dolor)
+        guardar(s)
+        return s
+    }
+}
+
+@Singleton
+class PlanRepositoryImpl @Inject constructor(
+    private val dao: PlanDao
+) : PlanRepository {
+    override fun planes(): Flow<List<Plan>> = dao.observar().map { list -> list.map { it.toDomain() } }
+
+    suspend fun guardarActivo(nombre: String, ejercicioIds: List<String>, dias: List<Int>) {
+        dao.insertar(PlanEntity("activo", nombre, ejercicioIds.joinToString(","), dias.joinToString(",")))
+    }
+}
