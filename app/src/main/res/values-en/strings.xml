@@ -62,7 +62,7 @@
     <string name="contact_call">Call</string>
     <string name="contact_sms">Text message</string>
     <string name="contact_message">Your message</string>
-    <string name="contact_sent">Message saved. It will be sent when syncing.</string>
+    <string name="contact_sent">Message saved ✓</string>
     <string name="rate_title">Rate the app</string>
     <string name="rate_body">Does Aligna help you? Your rating makes us better.</string>
     <string name="rate_thanks">Thanks for your rating!</string>
