@@ -46,10 +46,10 @@ fun StatCard(
 
 @Composable
 fun ModeBadge(modo: Modo, modifier: Modifier = Modifier) {
-    val (bg, fg, txt) = if (modo == Modo.REHABILITACION) {
-        Triple(Color(0xFFD6E9FF), Color(0xFF174A7C), "Rehab")
+    val (bg, fg) = if (modo == Modo.REHABILITACION) {
+        Color(0xFFD6E9FF) to Color(0xFF174A7C)
     } else {
-        Triple(Color(0xFFFFE3C2), Color(0xFF8A4B12), "Entreno")
+        Color(0xFFFFE3C2) to Color(0xFF8A4B12)
     }
     Surface(
         modifier = modifier,
@@ -57,7 +57,11 @@ fun ModeBadge(modo: Modo, modifier: Modifier = Modifier) {
         contentColor = fg,
         shape = MaterialTheme.shapes.extraSmall
     ) {
-        Text(txt, style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
+        Text(
+            stringResource(if (modo == Modo.REHABILITACION) R.string.mode_short_rehab else R.string.mode_short_training),
+            style = MaterialTheme.typography.labelMedium,
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+        )
     }
 }
 

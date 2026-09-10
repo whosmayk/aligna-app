@@ -8,6 +8,9 @@ import com.aligna.health.data.local.entity.PlanEntity
 import com.aligna.health.data.local.entity.SesionEntity
 import com.aligna.health.data.seed.ExerciseMeta
 import com.aligna.health.data.seed.ExerciseSeed
+import com.aligna.health.data.seed.localizeContent
+import com.aligna.health.data.seed.localizeZone
+import com.aligna.health.data.prefs.PrefsRepository
 import com.aligna.health.domain.model.Ejercicio
 import com.aligna.health.domain.model.Modo
 import com.aligna.health.domain.model.Plan
@@ -16,23 +19,27 @@ import com.aligna.health.domain.repository.EjercicioRepository
 import com.aligna.health.domain.repository.PlanRepository
 import com.aligna.health.domain.repository.SesionRepository
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
 
-fun EjercicioEntity.toDomain() = Ejercicio(
-    id = id,
-    nombre = nombre,
-    modo = if (modo == "REHABILITACION") Modo.REHABILITACION else Modo.ENTRENAMIENTO,
-    zonaCuerpo = zonaCuerpo,
-    nivel = nivel,
-    videoUrl = videoUrl,
-    descripcion = descripcion,
-    puntosClave = ExerciseMeta.keyPoints(id),
-    erroresDetectables = ExerciseMeta.aiErrors(id)
-)
+fun EjercicioEntity.toDomain(lang: String = "es"): Ejercicio {
+    val overlay = localizeContent(id, lang)
+    return Ejercicio(
+        id = id,
+        nombre = overlay?.nombre ?: nombre,
+        modo = if (modo == "REHABILITACION") Modo.REHABILITACION else Modo.ENTRENAMIENTO,
+        zonaCuerpo = localizeZone(zonaCuerpo, lang),
+        nivel = nivel,
+        videoUrl = videoUrl,
+        descripcion = overlay?.descripcion ?: descripcion,
+        puntosClave = overlay?.puntos ?: ExerciseMeta.keyPoints(id),
+        erroresDetectables = overlay?.errores ?: ExerciseMeta.aiErrors(id)
+    )
+}
 
 fun SesionEntity.toDomain() = Sesion(id, ejercicioId, fechaEpochMs, repsCorrectas, repsTotales, dolorOuEsfuerzo)
 fun PlanEntity.toDomain() = Plan(
@@ -43,16 +50,20 @@ fun PlanEntity.toDomain() = Plan(
 
 @Singleton
 class EjercicioRepositoryImpl @Inject constructor(
-    private val dao: EjercicioDao
+    private val dao: EjercicioDao,
+    private val prefs: PrefsRepository
 ) : EjercicioRepository {
-    override fun ejercicios(): Flow<List<Ejercicio>> = dao.observar().map { list -> list.map { it.toDomain() } }
+    override fun ejercicios(): Flow<List<Ejercicio>> =
+        dao.observar().combine(prefs.lang) { list, lang -> list.map { it.toDomain(lang) } }
 
     suspend fun seedIfEmpty() {
         if (dao.observar().first().isEmpty()) dao.insertar(ExerciseSeed.all)
     }
 
-    suspend fun porId(id: String): Ejercicio? =
-        dao.observar().first().firstOrNull { it.id == id }?.toDomain()
+    suspend fun porId(id: String): Ejercicio? {
+        val lang = prefs.lang.first()
+        return dao.observar().first().firstOrNull { it.id == id }?.toDomain(lang)
+    }
 }
 
 @Singleton

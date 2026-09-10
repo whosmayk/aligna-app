@@ -170,4 +170,6 @@
     <string name="nav_cd_menu">menu</string>
     <string name="nav_cd_plan">plano</string>
     <string name="nav_cd_settings">ajustes</string>
+    <string name="mode_short_rehab">Reab</string>
+    <string name="mode_short_training">Treino</string>
 </resources>

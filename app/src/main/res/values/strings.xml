@@ -171,4 +171,6 @@
     <string name="nav_cd_menu">menú</string>
     <string name="nav_cd_plan">plan</string>
     <string name="nav_cd_settings">ajustes</string>
+    <string name="mode_short_rehab">Rehab</string>
+    <string name="mode_short_training">Entreno</string>
 </resources>
