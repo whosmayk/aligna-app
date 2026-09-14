@@ -14,6 +14,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.aligna.health.R
+import com.aligna.health.domain.model.Ejercicio
 import com.aligna.health.presentation.components.EmptyState
 import com.aligna.health.presentation.components.HeroCard
 import com.aligna.health.presentation.components.LevelChip
@@ -32,87 +33,127 @@ fun HomeScreen(
     val racha by vm.racha.collectAsState()
     val modo by vm.modo.collectAsState()
 
-    LazyColumn(
-        Modifier.fillMaxSize().padding(horizontal = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-        contentPadding = PaddingValues(vertical = 16.dp)
-    ) {
-        item {
-            HeroCard {
-                Text(
-                    stringResource(
-                        if (modo == "REHABILITACION") R.string.mode_rehab else R.string.mode_training
-                    ),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary
-                )
-                Spacer(Modifier.height(4.dp))
-                Row(verticalAlignment = Alignment.Bottom) {
-                    Text("$racha", style = MaterialTheme.typography.displaySmall)
-                    Spacer(Modifier.width(8.dp))
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        if (maxWidth > maxHeight) {
+            // Landscape: hero izq. + plan/CTA der.
+            Row(Modifier.fillMaxSize().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                Column(Modifier.weight(1f)) {
+                    HeroContent(modo = modo, racha = racha)
+                    Spacer(Modifier.height(12.dp))
                     Text(
-                        stringResource(R.string.racha_label),
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.padding(bottom = 6.dp)
+                        stringResource(R.string.footer_note),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                Text(
-                    stringResource(R.string.app_tagline),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = Color.White.copy(alpha = 0.75f)
-                )
-            }
-        }
-        item { SectionTitle(stringResource(R.string.home_plan_today)) }
-        if (plan.isEmpty()) {
-            item {
-                EmptyState(stringResource(R.string.empty_plan))
-            }
-            item {
-                Button(onClick = onOpenPlans, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.home_create_plan))
-                }
-            }
-        } else {
-            items(plan) { e ->
-                Card(onClick = { onOpenDetail(e.id) }, modifier = Modifier.fillMaxWidth()) {
-                    Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text(e.nombre, style = MaterialTheme.typography.titleMedium)
-                            Spacer(Modifier.height(4.dp))
-                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                ModeBadge(e.modo)
-                                LevelChip(e.nivel)
-                            }
+                LazyColumn(
+                    Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    item { SectionTitle(stringResource(R.string.home_plan_today)) }
+                    planContent(plan, onOpenDetail, onOpenPlans)
+                    item {
+                        OutlinedButton(onClick = onOpenLibrary, modifier = Modifier.fillMaxWidth()) {
+                            Text(stringResource(R.string.home_open_library))
                         }
-                        Icon(
-                            Icons.Filled.PlayArrow,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary
-                        )
                     }
                 }
             }
-            item {
-                Button(
-                    onClick = { plan.firstOrNull()?.let { onOpenDetail(it.id) } },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(stringResource(R.string.home_continue_plan))
+        } else {
+            LazyColumn(
+                Modifier.fillMaxSize().padding(horizontal = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                contentPadding = PaddingValues(vertical = 16.dp)
+            ) {
+                item { HeroContent(modo = modo, racha = racha) }
+                item { SectionTitle(stringResource(R.string.home_plan_today)) }
+                planContent(plan, onOpenDetail, onOpenPlans)
+                item {
+                    OutlinedButton(onClick = onOpenLibrary, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.home_open_library))
+                    }
+                }
+                item {
+                    Text(
+                        stringResource(R.string.footer_note),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        }
+    }
+}
+
+private fun androidx.compose.foundation.lazy.LazyListScope.planContent(
+    plan: List<Ejercicio>,
+    onOpenDetail: (String) -> Unit,
+    onOpenPlans: () -> Unit
+) {
+    if (plan.isEmpty()) {
+        item {
+            EmptyState(stringResource(R.string.empty_plan))
+        }
+        item {
+            Button(onClick = onOpenPlans, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.home_create_plan))
+            }
+        }
+    } else {
+        items(plan) { e ->
+            Card(onClick = { onOpenDetail(e.id) }, modifier = Modifier.fillMaxWidth()) {
+                Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(e.nombre, style = MaterialTheme.typography.titleMedium)
+                        Spacer(Modifier.height(4.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            ModeBadge(e.modo)
+                            LevelChip(e.nivel)
+                        }
+                    }
+                    Icon(
+                        Icons.Filled.PlayArrow,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary
+                    )
                 }
             }
         }
         item {
-            OutlinedButton(onClick = onOpenLibrary, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.home_open_library))
+            Button(
+                onClick = { plan.firstOrNull()?.let { onOpenDetail(it.id) } },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(stringResource(R.string.home_continue_plan))
             }
         }
-        item {
+    }
+}
+
+@Composable
+private fun HeroContent(modo: String?, racha: Int) {
+    HeroCard {
+        Text(
+            stringResource(
+                if (modo == "REHABILITACION") R.string.mode_rehab else R.string.mode_training
+            ),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.primary
+        )
+        Spacer(Modifier.height(4.dp))
+        Row(verticalAlignment = Alignment.Bottom) {
+            Text("$racha", style = MaterialTheme.typography.displaySmall)
+            Spacer(Modifier.width(8.dp))
             Text(
-                stringResource(R.string.footer_note),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                stringResource(R.string.racha_label),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(bottom = 6.dp)
             )
         }
+        Text(
+            stringResource(R.string.app_tagline),
+            style = MaterialTheme.typography.bodySmall,
+            color = Color.White.copy(alpha = 0.75f)
+        )
     }
 }

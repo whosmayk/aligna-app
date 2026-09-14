@@ -2,6 +2,8 @@ package com.aligna.health.presentation.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Person
@@ -36,40 +38,85 @@ fun OnboardingScreen(onDone: () -> Unit, vm: OnboardingViewModel = hiltViewModel
         showDisclaimer = false
     })
 
-    Column(
-        Modifier.fillMaxSize().padding(24.dp),
-        verticalArrangement = Arrangement.Center
-    ) {
-        Box(
-            modifier = Modifier.size(88.dp)
-                .clip(MaterialTheme.shapes.large)
-                .background(Brush.linearGradient(listOf(AlignaGreen, AlignaGreenDark))),
-            contentAlignment = Alignment.Center
-        ) {
-            Text("A", style = MaterialTheme.typography.displaySmall, color = Color.White)
-        }
-        Spacer(Modifier.height(20.dp))
-        Text("Aligna", style = MaterialTheme.typography.headlineLarge)
-        Text(
-            stringResource(R.string.app_tagline),
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.primary
-        )
-        Spacer(Modifier.height(8.dp))
-        Text(stringResource(R.string.onboarding_body), style = MaterialTheme.typography.bodyLarge)
-        Spacer(Modifier.height(20.dp))
-        OnboardingBullet(Icons.Filled.PlayArrow, stringResource(R.string.ob_bullet_1))
-        OnboardingBullet(Icons.Filled.Person, stringResource(R.string.ob_bullet_2))
-        OnboardingBullet(Icons.Filled.Lock, stringResource(R.string.ob_bullet_3))
-        Spacer(Modifier.height(8.dp))
-        Text(
-            stringResource(R.string.onboarding_camera_tip),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Spacer(Modifier.height(24.dp))
-        Button(onClick = { showDisclaimer = true }, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.action_continue))
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        if (maxWidth > maxHeight) {
+            // Landscape: marca + bullets izq. + CTA der.
+            Row(Modifier.fillMaxSize().padding(24.dp), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+                    Box(
+                        modifier = Modifier.size(88.dp)
+                            .clip(MaterialTheme.shapes.large)
+                            .background(Brush.linearGradient(listOf(AlignaGreen, AlignaGreenDark))),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text("A", style = MaterialTheme.typography.displaySmall, color = Color.White)
+                    }
+                    Spacer(Modifier.height(16.dp))
+                    Text("Aligna", style = MaterialTheme.typography.headlineLarge)
+                    Text(
+                        stringResource(R.string.app_tagline),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Text(stringResource(R.string.onboarding_body), style = MaterialTheme.typography.bodyMedium)
+                    Spacer(Modifier.height(12.dp))
+                    OnboardingBullet(Icons.Filled.PlayArrow, stringResource(R.string.ob_bullet_1))
+                    OnboardingBullet(Icons.Filled.Person, stringResource(R.string.ob_bullet_2))
+                    OnboardingBullet(Icons.Filled.Lock, stringResource(R.string.ob_bullet_3))
+                }
+                Column(
+                    Modifier.weight(1f).fillMaxHeight(),
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Text(
+                        stringResource(R.string.onboarding_camera_tip),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(Modifier.height(20.dp))
+                    Button(onClick = { showDisclaimer = true }, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.action_continue))
+                    }
+                }
+            }
+        } else {
+            Column(
+                Modifier.fillMaxSize().padding(24.dp),
+                verticalArrangement = Arrangement.Center
+            ) {
+                Box(
+                    modifier = Modifier.size(88.dp)
+                        .clip(MaterialTheme.shapes.large)
+                        .background(Brush.linearGradient(listOf(AlignaGreen, AlignaGreenDark))),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text("A", style = MaterialTheme.typography.displaySmall, color = Color.White)
+                }
+                Spacer(Modifier.height(20.dp))
+                Text("Aligna", style = MaterialTheme.typography.headlineLarge)
+                Text(
+                    stringResource(R.string.app_tagline),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                Spacer(Modifier.height(8.dp))
+                Text(stringResource(R.string.onboarding_body), style = MaterialTheme.typography.bodyLarge)
+                Spacer(Modifier.height(20.dp))
+                OnboardingBullet(Icons.Filled.PlayArrow, stringResource(R.string.ob_bullet_1))
+                OnboardingBullet(Icons.Filled.Person, stringResource(R.string.ob_bullet_2))
+                OnboardingBullet(Icons.Filled.Lock, stringResource(R.string.ob_bullet_3))
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    stringResource(R.string.onboarding_camera_tip),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(Modifier.height(24.dp))
+                Button(onClick = { showDisclaimer = true }, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.action_continue))
+                }
+            }
         }
     }
 }
@@ -96,27 +143,60 @@ private fun OnboardingBullet(icon: ImageVector, text: String) {
 fun ModeSelectionScreen(onPick: () -> Unit, vm: OnboardingViewModel = hiltViewModel()) {
     val modoSet by vm.modoSet.collectAsState()
     LaunchedEffect(modoSet) { if (modoSet != null) onPick() }
-    Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center) {
-        Text(stringResource(R.string.mode_pick), style = MaterialTheme.typography.headlineMedium)
-        Text(
-            stringResource(R.string.mode_change_hint),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Spacer(Modifier.height(20.dp))
-        ModeCard(
-            title = stringResource(R.string.mode_rehab),
-            desc = stringResource(R.string.mode_rehab_desc),
-            icon = Icons.Filled.Check,
-            onClick = { vm.setModo("REHABILITACION"); onPick() }
-        )
-        Spacer(Modifier.height(12.dp))
-        ModeCard(
-            title = stringResource(R.string.mode_training),
-            desc = stringResource(R.string.mode_training_desc),
-            icon = Icons.Filled.PlayArrow,
-            onClick = { vm.setModo("ENTRENAMIENTO"); onPick() }
-        )
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        if (maxWidth > maxHeight) {
+            // Landscape: tarjetas lado a lado.
+            Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center) {
+                Text(stringResource(R.string.mode_pick), style = MaterialTheme.typography.headlineMedium)
+                Text(
+                    stringResource(R.string.mode_change_hint),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(Modifier.height(20.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Box(Modifier.weight(1f)) {
+                        ModeCard(
+                            title = stringResource(R.string.mode_rehab),
+                            desc = stringResource(R.string.mode_rehab_desc),
+                            icon = Icons.Filled.Check,
+                            onClick = { vm.setModo("REHABILITACION"); onPick() }
+                        )
+                    }
+                    Box(Modifier.weight(1f)) {
+                        ModeCard(
+                            title = stringResource(R.string.mode_training),
+                            desc = stringResource(R.string.mode_training_desc),
+                            icon = Icons.Filled.PlayArrow,
+                            onClick = { vm.setModo("ENTRENAMIENTO"); onPick() }
+                        )
+                    }
+                }
+            }
+        } else {
+            Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center) {
+                Text(stringResource(R.string.mode_pick), style = MaterialTheme.typography.headlineMedium)
+                Text(
+                    stringResource(R.string.mode_change_hint),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(Modifier.height(20.dp))
+                ModeCard(
+                    title = stringResource(R.string.mode_rehab),
+                    desc = stringResource(R.string.mode_rehab_desc),
+                    icon = Icons.Filled.Check,
+                    onClick = { vm.setModo("REHABILITACION"); onPick() }
+                )
+                Spacer(Modifier.height(12.dp))
+                ModeCard(
+                    title = stringResource(R.string.mode_training),
+                    desc = stringResource(R.string.mode_training_desc),
+                    icon = Icons.Filled.PlayArrow,
+                    onClick = { vm.setModo("ENTRENAMIENTO"); onPick() }
+                )
+            }
+        }
     }
 }
 

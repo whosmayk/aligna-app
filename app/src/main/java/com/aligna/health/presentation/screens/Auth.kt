@@ -4,7 +4,9 @@ import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -47,21 +49,39 @@ fun SplashScreen(onLoggedIn: () -> Unit, onLogin: () -> Unit, vm: AuthViewModel 
             if (session != null) onLoggedIn() else onLogin()
         }
     }
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Box(
-                modifier = Modifier.size(96.dp)
-                    .clip(MaterialTheme.shapes.large)
-                    .background(Brush.linearGradient(listOf(AlignaGreen, AlignaGreenDark))),
-                contentAlignment = Alignment.Center
-            ) {
-                Text("A", style = MaterialTheme.typography.displaySmall, color = Color.White)
+    BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        val landscape = maxWidth > maxHeight
+        if (landscape) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                SplashLogo()
+                Spacer(Modifier.width(32.dp))
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text("Aligna", style = MaterialTheme.typography.headlineLarge)
+                    Spacer(Modifier.height(16.dp))
+                    CircularProgressIndicator()
+                }
             }
-            Spacer(Modifier.height(16.dp))
-            Text("Aligna", style = MaterialTheme.typography.headlineLarge)
-            Spacer(Modifier.height(16.dp))
-            CircularProgressIndicator()
+        } else {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                SplashLogo()
+                Spacer(Modifier.height(16.dp))
+                Text("Aligna", style = MaterialTheme.typography.headlineLarge)
+                Spacer(Modifier.height(16.dp))
+                CircularProgressIndicator()
+            }
         }
+    }
+}
+
+@Composable
+private fun SplashLogo() {
+    Box(
+        modifier = Modifier.size(96.dp)
+            .clip(MaterialTheme.shapes.large)
+            .background(Brush.linearGradient(listOf(AlignaGreen, AlignaGreenDark))),
+        contentAlignment = Alignment.Center
+    ) {
+        Text("A", style = MaterialTheme.typography.displaySmall, color = Color.White)
     }
 }
 
@@ -221,13 +241,53 @@ fun RecoveryScreen(onOk: () -> Unit, onLogin: () -> Unit, vm: AuthViewModel = hi
 
 @Composable
 private fun AuthScaffold(title: String, content: @Composable ColumnScope.() -> Unit) {
-    Column(
-        Modifier.fillMaxSize().padding(24.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        if (maxWidth > maxHeight) {
+            // Landscape: formulario con scroll izq. + marca der.
+            Row(Modifier.fillMaxSize().padding(24.dp), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                Column(
+                    Modifier.weight(1f).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.Center,
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(title, style = MaterialTheme.typography.headlineMedium)
+                    Spacer(Modifier.height(16.dp))
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp), content = content)
+                }
+                BrandPanel(Modifier.weight(1f))
+            }
+        } else {
+            Column(
+                Modifier.fillMaxSize().padding(24.dp).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(title, style = MaterialTheme.typography.headlineMedium)
+                Spacer(Modifier.height(20.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp), content = content)
+            }
+        }
+    }
+}
+
+@Composable
+private fun BrandPanel(modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .fillMaxHeight()
+            .clip(MaterialTheme.shapes.large)
+            .background(Brush.linearGradient(listOf(AlignaGreen, AlignaGreenDark))),
+        contentAlignment = Alignment.Center
     ) {
-        Text(title, style = MaterialTheme.typography.headlineMedium)
-        Spacer(Modifier.height(20.dp))
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp), content = content)
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text("A", style = MaterialTheme.typography.displaySmall, color = Color.White)
+            Spacer(Modifier.height(8.dp))
+            Text("Aligna", style = MaterialTheme.typography.headlineMedium, color = Color.White)
+            Text(
+                stringResource(R.string.app_tagline),
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color.White.copy(alpha = 0.8f)
+            )
+        }
     }
 }

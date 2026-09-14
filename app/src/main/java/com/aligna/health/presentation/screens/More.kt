@@ -5,6 +5,8 @@ import android.net.Uri
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.Delete
@@ -48,73 +50,156 @@ fun ContactScreen(cloudVm: CloudViewModel = hiltViewModel()) {
         } catch (_: Exception) { }
     }
 
-    LazyColumn(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        item {
-            Text(stringResource(R.string.contact_title), style = MaterialTheme.typography.headlineMedium)
-            Text(stringResource(R.string.contact_body), style = MaterialTheme.typography.bodyMedium)
-        }
-        item {
-            ContactRow(Icons.Filled.Send, stringResource(R.string.contact_whatsapp)) {
-                open("https://wa.me/$SUPPORT_WA?text=${Uri.encode("Hola Aligna, necesito ayuda")}")
-            }
-        }
-        item {
-            ContactRow(Icons.Filled.Email, stringResource(R.string.contact_email)) {
-                open("mailto:$SUPPORT_EMAIL?subject=${Uri.encode("Soporte Aligna")}")
-            }
-        }
-        item {
-            ContactRow(Icons.Filled.Call, stringResource(R.string.contact_call)) {
-                open("tel:$SUPPORT_PHONE")
-            }
-        }
-        item {
-            ContactRow(Icons.Filled.Email, stringResource(R.string.contact_sms)) {
-                open("smsto:$SUPPORT_PHONE")
-            }
-        }
-        item {
-            Card(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(16.dp)) {
-                    SectionTitle(stringResource(R.string.contact_message))
-                    OutlinedTextField(
-                        value = msg, onValueChange = { msg = it; sentState = null },
-                        modifier = Modifier.fillMaxWidth(), minLines = 3,
-                        shape = MaterialTheme.shapes.medium
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    Button(
-                        onClick = { cloudVm.sendMessage(msg) { r -> sentState = r; if (r == SyncResult.SYNCED) msg = "" } },
-                        enabled = msg.isNotBlank(),
-                        modifier = Modifier.fillMaxWidth()
-                    ) { Text(stringResource(R.string.action_send)) }
-                    sentState?.let {
-                        val queued = it == SyncResult.QUEUED
-                        Text(
-                            if (!queued) stringResource(R.string.contact_sent)
-                            else stringResource(R.string.sync_queued),
-                            color = if (!queued) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.tertiary,
-                            style = MaterialTheme.typography.bodySmall
-                        )
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        if (maxWidth > maxHeight) {
+            // Landscape: canales izq. + mensajes der.
+            Row(Modifier.fillMaxSize().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    item {
+                        Text(stringResource(R.string.contact_title), style = MaterialTheme.typography.headlineMedium)
+                        Text(stringResource(R.string.contact_body), style = MaterialTheme.typography.bodyMedium)
+                    }
+                    item {
+                        ContactRow(Icons.Filled.Send, stringResource(R.string.contact_whatsapp)) {
+                            open("https://wa.me/$SUPPORT_WA?text=${Uri.encode("Hola Aligna, necesito ayuda")}")
+                        }
+                    }
+                    item {
+                        ContactRow(Icons.Filled.Email, stringResource(R.string.contact_email)) {
+                            open("mailto:$SUPPORT_EMAIL?subject=${Uri.encode("Soporte Aligna")}")
+                        }
+                    }
+                    item {
+                        ContactRow(Icons.Filled.Call, stringResource(R.string.contact_call)) {
+                            open("tel:$SUPPORT_PHONE")
+                        }
+                    }
+                    item {
+                        ContactRow(Icons.Filled.Email, stringResource(R.string.contact_sms)) {
+                            open("smsto:$SUPPORT_PHONE")
+                        }
+                    }
+                    item {
+                        Card(Modifier.fillMaxWidth()) {
+                            Column(Modifier.padding(16.dp)) {
+                                SectionTitle(stringResource(R.string.contact_message))
+                                OutlinedTextField(
+                                    value = msg, onValueChange = { msg = it; sentState = null },
+                                    modifier = Modifier.fillMaxWidth(), minLines = 3,
+                                    shape = MaterialTheme.shapes.medium
+                                )
+                                Spacer(Modifier.height(8.dp))
+                                Button(
+                                    onClick = { cloudVm.sendMessage(msg) { r -> sentState = r; if (r == SyncResult.SYNCED) msg = "" } },
+                                    enabled = msg.isNotBlank(),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) { Text(stringResource(R.string.action_send)) }
+                                sentState?.let {
+                                    val queued = it == SyncResult.QUEUED
+                                    Text(
+                                        if (!queued) stringResource(R.string.contact_sent)
+                                        else stringResource(R.string.sync_queued),
+                                        color = if (!queued) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.tertiary,
+                                        style = MaterialTheme.typography.bodySmall
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+                if (messages.isNotEmpty()) {
+                    LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        item { SectionTitle(stringResource(R.string.contact_mine)) }
+                        items(messages) { m ->
+                            Card(Modifier.fillMaxWidth()) {
+                                Row(Modifier.fillMaxWidth().padding(12.dp)) {
+                                    Column(Modifier.weight(1f)) {
+                                        Text(m.text, style = MaterialTheme.typography.bodyMedium)
+                                        Text(
+                                            fmt.format(Date(m.ts)),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                    IconButton(onClick = { cloudVm.deleteMessage(m.id) }) {
+                                        Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.contact_delete))
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }
-        }
-        if (messages.isNotEmpty()) {
-            item { SectionTitle(stringResource(R.string.contact_mine)) }
-            items(messages) { m ->
-                Card(Modifier.fillMaxWidth()) {
-                    Row(Modifier.fillMaxWidth().padding(12.dp)) {
-                        Column(Modifier.weight(1f)) {
-                            Text(m.text, style = MaterialTheme.typography.bodyMedium)
-                            Text(
-                                fmt.format(Date(m.ts)),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+        } else {
+            LazyColumn(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                item {
+                    Text(stringResource(R.string.contact_title), style = MaterialTheme.typography.headlineMedium)
+                    Text(stringResource(R.string.contact_body), style = MaterialTheme.typography.bodyMedium)
+                }
+                item {
+                    ContactRow(Icons.Filled.Send, stringResource(R.string.contact_whatsapp)) {
+                        open("https://wa.me/$SUPPORT_WA?text=${Uri.encode("Hola Aligna, necesito ayuda")}")
+                    }
+                }
+                item {
+                    ContactRow(Icons.Filled.Email, stringResource(R.string.contact_email)) {
+                        open("mailto:$SUPPORT_EMAIL?subject=${Uri.encode("Soporte Aligna")}")
+                    }
+                }
+                item {
+                    ContactRow(Icons.Filled.Call, stringResource(R.string.contact_call)) {
+                        open("tel:$SUPPORT_PHONE")
+                    }
+                }
+                item {
+                    ContactRow(Icons.Filled.Email, stringResource(R.string.contact_sms)) {
+                        open("smsto:$SUPPORT_PHONE")
+                    }
+                }
+                item {
+                    Card(Modifier.fillMaxWidth()) {
+                        Column(Modifier.padding(16.dp)) {
+                            SectionTitle(stringResource(R.string.contact_message))
+                            OutlinedTextField(
+                                value = msg, onValueChange = { msg = it; sentState = null },
+                                modifier = Modifier.fillMaxWidth(), minLines = 3,
+                                shape = MaterialTheme.shapes.medium
                             )
+                            Spacer(Modifier.height(8.dp))
+                            Button(
+                                onClick = { cloudVm.sendMessage(msg) { r -> sentState = r; if (r == SyncResult.SYNCED) msg = "" } },
+                                enabled = msg.isNotBlank(),
+                                modifier = Modifier.fillMaxWidth()
+                            ) { Text(stringResource(R.string.action_send)) }
+                            sentState?.let {
+                                val queued = it == SyncResult.QUEUED
+                                Text(
+                                    if (!queued) stringResource(R.string.contact_sent)
+                                    else stringResource(R.string.sync_queued),
+                                    color = if (!queued) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.tertiary,
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                            }
                         }
-                        IconButton(onClick = { cloudVm.deleteMessage(m.id) }) {
-                            Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.contact_delete))
+                    }
+                }
+                if (messages.isNotEmpty()) {
+                    item { SectionTitle(stringResource(R.string.contact_mine)) }
+                    items(messages) { m ->
+                        Card(Modifier.fillMaxWidth()) {
+                            Row(Modifier.fillMaxWidth().padding(12.dp)) {
+                                Column(Modifier.weight(1f)) {
+                                    Text(m.text, style = MaterialTheme.typography.bodyMedium)
+                                    Text(
+                                        fmt.format(Date(m.ts)),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                                IconButton(onClick = { cloudVm.deleteMessage(m.id) }) {
+                                    Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.contact_delete))
+                                }
+                            }
                         }
                     }
                 }
@@ -139,34 +224,74 @@ private fun ContactRow(icon: ImageVector, label: String, onClick: () -> Unit) {
 fun RateScreen(cloudVm: CloudViewModel = hiltViewModel()) {
     var stars by remember { mutableIntStateOf(0) }
     var done by remember { mutableStateOf<SyncResult?>(null) }
-    Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(stringResource(R.string.rate_title), style = MaterialTheme.typography.headlineMedium)
-        Text(stringResource(R.string.rate_body))
-        Card(Modifier.fillMaxWidth()) {
-            Row(Modifier.fillMaxWidth().padding(20.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
-                (1..5).forEach { i ->
-                    FilledTonalButton(
-                        onClick = { stars = i },
-                        colors = ButtonDefaults.filledTonalButtonColors(
-                            containerColor = if (i <= stars) MaterialTheme.colorScheme.primary
-                            else MaterialTheme.colorScheme.surfaceVariant
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        if (maxWidth > maxHeight) {
+            // Landscape: estrellas izq. + acción der.
+            Row(Modifier.fillMaxSize().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(stringResource(R.string.rate_title), style = MaterialTheme.typography.headlineMedium)
+                    Text(stringResource(R.string.rate_body))
+                    Card(Modifier.fillMaxWidth()) {
+                        Row(Modifier.fillMaxWidth().padding(20.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
+                            (1..5).forEach { i ->
+                                FilledTonalButton(
+                                    onClick = { stars = i },
+                                    colors = ButtonDefaults.filledTonalButtonColors(
+                                        containerColor = if (i <= stars) MaterialTheme.colorScheme.primary
+                                        else MaterialTheme.colorScheme.surfaceVariant
+                                    )
+                                ) { Text("$i") }
+                            }
+                        }
+                    }
+                }
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
+                    Button(
+                        onClick = { cloudVm.sendRating(stars) { done = it } },
+                        enabled = stars > 0 && done != SyncResult.SYNCED,
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text(stringResource(R.string.action_send)) }
+                    done?.let {
+                        val queued = it == SyncResult.QUEUED
+                        Text(
+                            if (!queued) stringResource(R.string.rate_thanks)
+                            else stringResource(R.string.sync_queued),
+                            color = if (!queued) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.tertiary
                         )
-                    ) { Text("$i") }
+                    }
                 }
             }
-        }
-        Button(
-            onClick = { cloudVm.sendRating(stars) { done = it } },
-            enabled = stars > 0 && done != SyncResult.SYNCED,
-            modifier = Modifier.fillMaxWidth()
-        ) { Text(stringResource(R.string.action_send)) }
-        done?.let {
-            val queued = it == SyncResult.QUEUED
-            Text(
-                if (!queued) stringResource(R.string.rate_thanks)
-                else stringResource(R.string.sync_queued),
-                color = if (!queued) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.tertiary
-            )
+        } else {
+            Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(stringResource(R.string.rate_title), style = MaterialTheme.typography.headlineMedium)
+                Text(stringResource(R.string.rate_body))
+                Card(Modifier.fillMaxWidth()) {
+                    Row(Modifier.fillMaxWidth().padding(20.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
+                        (1..5).forEach { i ->
+                            FilledTonalButton(
+                                onClick = { stars = i },
+                                colors = ButtonDefaults.filledTonalButtonColors(
+                                    containerColor = if (i <= stars) MaterialTheme.colorScheme.primary
+                                    else MaterialTheme.colorScheme.surfaceVariant
+                                )
+                            ) { Text("$i") }
+                        }
+                    }
+                }
+                Button(
+                    onClick = { cloudVm.sendRating(stars) { done = it } },
+                    enabled = stars > 0 && done != SyncResult.SYNCED,
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text(stringResource(R.string.action_send)) }
+                done?.let {
+                    val queued = it == SyncResult.QUEUED
+                    Text(
+                        if (!queued) stringResource(R.string.rate_thanks)
+                        else stringResource(R.string.sync_queued),
+                        color = if (!queued) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.tertiary
+                    )
+                }
+            }
         }
     }
 }
@@ -185,78 +310,134 @@ fun ProfileScreen(
     var draft by remember(name) { mutableStateOf(name.orEmpty()) }
     var synced by remember { mutableStateOf<SyncResult?>(null) }
 
-    Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(stringResource(R.string.profile_title), style = MaterialTheme.typography.headlineMedium)
-        Card(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(20.dp)) {
-                Text(
-                    (name ?: "?").take(1).uppercase(),
-                    style = MaterialTheme.typography.displaySmall,
-                    color = MaterialTheme.colorScheme.primary
-                )
-                Spacer(Modifier.height(8.dp))
-                if (editing) {
-                    OutlinedTextField(
-                        value = draft, onValueChange = { draft = it },
-                        label = { Text(stringResource(R.string.profile_name)) },
-                        modifier = Modifier.fillMaxWidth(), singleLine = true,
-                        shape = MaterialTheme.shapes.medium
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    Button(onClick = { vm.rename(draft); editing = false }) {
-                        Text(stringResource(R.string.action_save))
-                    }
-                } else {
-                    Text(name ?: "—", style = MaterialTheme.typography.titleLarge)
-                    TextButton(onClick = { editing = true }) { Text(stringResource(R.string.profile_name)) }
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        if (maxWidth > maxHeight) {
+            // Landscape: usuario izq. + stats/sync der.
+            Row(Modifier.fillMaxSize().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(stringResource(R.string.profile_title), style = MaterialTheme.typography.headlineMedium)
+                    UserCard(name, since, sesiones, editing, draft, onDraft = { draft = it }, onEdit = { editing = it }, onSave = { vm.rename(draft); editing = false })
+                }
+                Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    StatsCard(since, sesiones)
+                    SyncCard(synced, onSync = {
+                        cloudVm.syncProfile(mapOf("mode" to "aligna", "sessions" to sesiones.size)) { synced = it }
+                    })
                 }
             }
-        }
-        Card(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(16.dp)) {
-                Text("${stringResource(R.string.profile_member_since)}: ${since ?: "—"}")
-                Text("${stringResource(R.string.profile_sessions)}: ${sesiones.size}")
+        } else {
+            Column(Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(stringResource(R.string.profile_title), style = MaterialTheme.typography.headlineMedium)
+                UserCard(name, since, sesiones, editing, draft, onDraft = { draft = it }, onEdit = { editing = it }, onSave = { vm.rename(draft); editing = false })
+                StatsCard(since, sesiones)
+                SyncCard(synced, onSync = {
+                    cloudVm.syncProfile(mapOf("mode" to "aligna", "sessions" to sesiones.size)) { synced = it }
+                })
             }
         }
-        OutlinedButton(
-            onClick = {
-                cloudVm.syncProfile(mapOf("mode" to "aligna", "sessions" to sesiones.size)) { synced = it }
-            },
-            modifier = Modifier.fillMaxWidth()
-        ) { Text(stringResource(R.string.profile_sync)) }
-        synced?.let {
-            val queued = it == SyncResult.QUEUED
+    }
+}
+
+@Composable
+private fun UserCard(name: String?, since: String?, sesiones: List<com.aligna.health.domain.model.Sesion>, editing: Boolean, draft: String, onDraft: (String) -> Unit, onEdit: (Boolean) -> Unit, onSave: () -> Unit) {
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(20.dp)) {
             Text(
-                if (!queued) stringResource(R.string.profile_synced)
-                else stringResource(R.string.sync_queued),
-                color = if (!queued) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.tertiary,
-                style = MaterialTheme.typography.bodySmall
+                (name ?: "?").take(1).uppercase(),
+                style = MaterialTheme.typography.displaySmall,
+                color = MaterialTheme.colorScheme.primary
             )
+            Spacer(Modifier.height(8.dp))
+            if (editing) {
+                OutlinedTextField(
+                    value = draft, onValueChange = onDraft,
+                    label = { Text(stringResource(R.string.profile_name)) },
+                    modifier = Modifier.fillMaxWidth(), singleLine = true,
+                    shape = MaterialTheme.shapes.medium
+                )
+                Spacer(Modifier.height(8.dp))
+                Button(onClick = onSave) {
+                    Text(stringResource(R.string.action_save))
+                }
+            } else {
+                Text(name ?: "—", style = MaterialTheme.typography.titleLarge)
+                TextButton(onClick = { onEdit(true) }) { Text(stringResource(R.string.profile_name)) }
+            }
         }
+    }
+}
+
+@Composable
+private fun StatsCard(since: String?, sesiones: List<com.aligna.health.domain.model.Sesion>) {
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp)) {
+            Text("${stringResource(R.string.profile_member_since)}: ${since ?: "—"}")
+            Text("${stringResource(R.string.profile_sessions)}: ${sesiones.size}")
+        }
+    }
+}
+
+@Composable
+private fun SyncCard(synced: SyncResult?, onSync: () -> Unit) {
+    OutlinedButton(onClick = onSync, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.profile_sync)) }
+    synced?.let {
+        val queued = it == SyncResult.QUEUED
+        Text(
+            if (!queued) stringResource(R.string.profile_synced)
+            else stringResource(R.string.sync_queued),
+            color = if (!queued) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.tertiary,
+            style = MaterialTheme.typography.bodySmall
+        )
     }
 }
 
 /** Términos, privacidad y ayuda. */
 @Composable
 fun TermsScreen() {
-    Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(stringResource(R.string.terms_title), style = MaterialTheme.typography.headlineMedium)
-        Card(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(R.string.terms_1), style = MaterialTheme.typography.bodyMedium)
-                Text(stringResource(R.string.terms_2), style = MaterialTheme.typography.bodyMedium)
-                Text(stringResource(R.string.terms_3), style = MaterialTheme.typography.bodyMedium)
-                Text(stringResource(R.string.terms_4), style = MaterialTheme.typography.bodyMedium)
-                Text(stringResource(R.string.terms_5), style = MaterialTheme.typography.bodyMedium)
-                Text(stringResource(R.string.terms_6), style = MaterialTheme.typography.bodyMedium)
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        if (maxWidth > maxHeight) {
+            // Landscape: términos izq. + ayuda der.
+            Row(Modifier.fillMaxSize().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Card(Modifier.weight(1f)) {
+                    Column(Modifier.padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(stringResource(R.string.terms_1), style = MaterialTheme.typography.bodyMedium)
+                        Text(stringResource(R.string.terms_2), style = MaterialTheme.typography.bodyMedium)
+                        Text(stringResource(R.string.terms_3), style = MaterialTheme.typography.bodyMedium)
+                        Text(stringResource(R.string.terms_4), style = MaterialTheme.typography.bodyMedium)
+                        Text(stringResource(R.string.terms_5), style = MaterialTheme.typography.bodyMedium)
+                        Text(stringResource(R.string.terms_6), style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+                Card(Modifier.weight(1f)) {
+                    Column(Modifier.padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        SectionTitle(stringResource(R.string.help_title))
+                        Text(stringResource(R.string.help_1), style = MaterialTheme.typography.bodyMedium)
+                        Text(stringResource(R.string.help_2), style = MaterialTheme.typography.bodyMedium)
+                        Text(stringResource(R.string.help_3), style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
             }
-        }
-        Card(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                SectionTitle(stringResource(R.string.help_title))
-                Text(stringResource(R.string.help_1), style = MaterialTheme.typography.bodyMedium)
-                Text(stringResource(R.string.help_2), style = MaterialTheme.typography.bodyMedium)
-                Text(stringResource(R.string.help_3), style = MaterialTheme.typography.bodyMedium)
+        } else {
+            Column(Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(stringResource(R.string.terms_title), style = MaterialTheme.typography.headlineMedium)
+                Card(Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(stringResource(R.string.terms_1), style = MaterialTheme.typography.bodyMedium)
+                        Text(stringResource(R.string.terms_2), style = MaterialTheme.typography.bodyMedium)
+                        Text(stringResource(R.string.terms_3), style = MaterialTheme.typography.bodyMedium)
+                        Text(stringResource(R.string.terms_4), style = MaterialTheme.typography.bodyMedium)
+                        Text(stringResource(R.string.terms_5), style = MaterialTheme.typography.bodyMedium)
+                        Text(stringResource(R.string.terms_6), style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+                Card(Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        SectionTitle(stringResource(R.string.help_title))
+                        Text(stringResource(R.string.help_1), style = MaterialTheme.typography.bodyMedium)
+                        Text(stringResource(R.string.help_2), style = MaterialTheme.typography.bodyMedium)
+                        Text(stringResource(R.string.help_3), style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
             }
         }
     }

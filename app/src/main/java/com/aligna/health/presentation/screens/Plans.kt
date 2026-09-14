@@ -6,8 +6,8 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -17,6 +17,8 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.aligna.health.R
+import com.aligna.health.domain.model.Ejercicio
+import com.aligna.health.domain.model.Plan
 import com.aligna.health.presentation.components.SectionTitle
 import com.aligna.health.presentation.vm.PlansViewModel
 
@@ -51,88 +53,146 @@ fun PlansScreen(vm: PlansViewModel = hiltViewModel()) {
         if (granted) vm.setReminder(true, hour.toInt())
     }
 
-    LazyColumn(
-        Modifier.fillMaxSize().padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        item {
-            Text(stringResource(R.string.plans_title), style = MaterialTheme.typography.headlineMedium)
-            Text(
-                stringResource(R.string.plan_active, planes.firstOrNull()?.nombre ?: stringResource(R.string.plan_none)),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-        item {
-            Card(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(16.dp)) {
-                    SectionTitle(stringResource(R.string.plan_exercises))
-                    todos.forEach { e ->
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text(e.nombre, modifier = Modifier.weight(1f).padding(vertical = 10.dp))
-                            Checkbox(checked = e.id in sel, onCheckedChange = {
-                                sel = if (it) sel + e.id else sel - e.id
-                            })
-                        }
-                        if (e != todos.last()) HorizontalDivider()
-                    }
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        if (maxWidth > maxHeight) {
+            // Landscape: plan izq. + recordatorio der.
+            Row(Modifier.fillMaxSize().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    PlansHeader(planes)
+                    ExercisesCard(todos, sel, onToggle = { id, on ->
+                        sel = if (on) sel + id else sel - id
+                    })
+                    DaysCard(
+                        dias = dias,
+                        onToggleDay = { d -> dias = if (d in dias) dias - d else dias + d },
+                        onSave = { vm.guardarPlan("Mi plan semanal", sel.toList(), dias.toList()) },
+                        saveEnabled = sel.isNotEmpty() && dias.isNotEmpty()
+                    )
+                }
+                Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    ReminderCard(
+                        reminderOn = reminderOn,
+                        hour = hour,
+                        onHour = {
+                            hour = it
+                            if (reminderOn) vm.setReminder(true, it.toInt())
+                        },
+                        notifGranted = notifGranted,
+                        onGrant = {
+                            if (Build.VERSION.SDK_INT >= 33) {
+                                notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                            }
+                        },
+                        onToggle = { vm.setReminder(it, hour.toInt()) }
+                    )
                 }
             }
-        }
-        item {
-            Card(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(16.dp)) {
-                    SectionTitle(stringResource(R.string.plan_days))
-                    @OptIn(ExperimentalLayoutApi::class)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        dayLabels().forEach { (label, d) ->
-                            FilterChip(selected = d in dias, onClick = {
-                                dias = if (d in dias) dias - d else dias + d
-                            }, label = { Text(label) })
-                        }
-                    }
-                    Spacer(Modifier.height(12.dp))
-                    Button(
-                        onClick = { vm.guardarPlan("Mi plan semanal", sel.toList(), dias.toList()) },
-                        modifier = Modifier.fillMaxWidth(),
-                        enabled = sel.isNotEmpty() && dias.isNotEmpty()
-                    ) { Text(stringResource(R.string.plan_save)) }
-                }
-            }
-        }
-        item {
-            Card(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(16.dp)) {
-                    SectionTitle(stringResource(R.string.reminder_title))
-                    if (!notifGranted) {
-                        Text(
-                            stringResource(R.string.reminder_rationale),
-                            style = MaterialTheme.typography.bodySmall
-                        )
-                        Spacer(Modifier.height(8.dp))
-                        Button(
-                            onClick = {
-                                if (Build.VERSION.SDK_INT >= 33) {
-                                    notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                                }
-                            },
-                            modifier = Modifier.fillMaxWidth()
-                        ) { Text(stringResource(R.string.cam_grant)) }
-                    }
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text(stringResource(R.string.reminder_enable_at, hour.toInt()), modifier = Modifier.padding(vertical = 12.dp))
-                        Switch(
-                            checked = reminderOn,
-                            enabled = notifGranted,
-                            onCheckedChange = { vm.setReminder(it, hour.toInt()) }
-                        )
-                    }
-                    Slider(value = hour, onValueChange = {
+        } else {
+            Column(Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                PlansHeader(planes)
+                ExercisesCard(todos, sel, onToggle = { id, on ->
+                    sel = if (on) sel + id else sel - id
+                })
+                DaysCard(
+                    dias = dias,
+                    onToggleDay = { d -> dias = if (d in dias) dias - d else dias + d },
+                    onSave = { vm.guardarPlan("Mi plan semanal", sel.toList(), dias.toList()) },
+                    saveEnabled = sel.isNotEmpty() && dias.isNotEmpty()
+                )
+                ReminderCard(
+                    reminderOn = reminderOn,
+                    hour = hour,
+                    onHour = {
                         hour = it
                         if (reminderOn) vm.setReminder(true, it.toInt())
-                    }, valueRange = 6f..22f, steps = 15)
+                    },
+                    notifGranted = notifGranted,
+                    onGrant = {
+                        if (Build.VERSION.SDK_INT >= 33) {
+                            notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        }
+                    },
+                    onToggle = { vm.setReminder(it, hour.toInt()) }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PlansHeader(planes: List<Plan>) {
+    Column {
+        Text(stringResource(R.string.plans_title), style = MaterialTheme.typography.headlineMedium)
+        Text(
+            stringResource(R.string.plan_active, planes.firstOrNull()?.nombre ?: stringResource(R.string.plan_none)),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+@Composable
+private fun ExercisesCard(todos: List<Ejercicio>, sel: Set<String>, onToggle: (String, Boolean) -> Unit) {
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp)) {
+            SectionTitle(stringResource(R.string.plan_exercises))
+            todos.forEach { e ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text(e.nombre, modifier = Modifier.weight(1f).padding(vertical = 10.dp))
+                    Checkbox(checked = e.id in sel, onCheckedChange = { onToggle(e.id, it) })
+                }
+                if (e != todos.last()) HorizontalDivider()
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun DaysCard(dias: Set<Int>, onToggleDay: (Int) -> Unit, onSave: () -> Unit, saveEnabled: Boolean) {
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp)) {
+            SectionTitle(stringResource(R.string.plan_days))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                dayLabels().forEach { (label, d) ->
+                    FilterChip(selected = d in dias, onClick = { onToggleDay(d) }, label = { Text(label) })
                 }
             }
+            Spacer(Modifier.height(12.dp))
+            Button(onClick = onSave, modifier = Modifier.fillMaxWidth(), enabled = saveEnabled) {
+                Text(stringResource(R.string.plan_save))
+            }
+        }
+    }
+}
+
+@Composable
+private fun ReminderCard(
+    reminderOn: Boolean,
+    hour: Float,
+    onHour: (Float) -> Unit,
+    notifGranted: Boolean,
+    onGrant: () -> Unit,
+    onToggle: (Boolean) -> Unit
+) {
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp)) {
+            SectionTitle(stringResource(R.string.reminder_title))
+            if (!notifGranted) {
+                Text(
+                    stringResource(R.string.reminder_rationale),
+                    style = MaterialTheme.typography.bodySmall
+                )
+                Spacer(Modifier.height(8.dp))
+                Button(onClick = onGrant, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.cam_grant))
+                }
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(stringResource(R.string.reminder_enable_at, hour.toInt()), modifier = Modifier.padding(vertical = 12.dp))
+                Switch(checked = reminderOn, enabled = notifGranted, onCheckedChange = onToggle)
+            }
+            Slider(value = hour, onValueChange = onHour, valueRange = 6f..22f, steps = 15)
         }
     }
 }

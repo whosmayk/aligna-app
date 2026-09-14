@@ -2,6 +2,8 @@ package com.aligna.health.presentation.screens
 
 import android.app.Activity
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -32,106 +34,156 @@ fun SettingsScreen(
         else -> stringResource(R.string.lang_es)
     }
 
-    Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(stringResource(R.string.settings_title), style = MaterialTheme.typography.headlineMedium)
-        Card(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(16.dp)) {
-                SectionTitle(stringResource(R.string.settings_language))
-                ExposedDropdownMenuBox(expanded = langMenu, onExpandedChange = { langMenu = !langMenu }) {
-                    OutlinedTextField(
-                        value = langName,
-                        onValueChange = {},
-                        readOnly = true,
-                        trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = langMenu) },
-                        modifier = Modifier.fillMaxWidth().menuAnchor(),
-                        shape = MaterialTheme.shapes.medium
-                    )
-                    ExposedDropdownMenu(expanded = langMenu, onDismissRequest = { langMenu = false }) {
-                        listOf(
-                            "es" to stringResource(R.string.lang_es),
-                            "en" to stringResource(R.string.lang_en),
-                            "pt" to stringResource(R.string.lang_pt)
-                        ).forEach { (code, name) ->
-                            DropdownMenuItem(
-                                text = { Text(name) },
-                                onClick = {
-                                    langMenu = false
-                                    vm.setLang(code)
-                                    activity?.recreate()
-                                }
-                            )
-                        }
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        if (maxWidth > maxHeight) {
+            // Landscape: prefs izq. + info/salir der.
+            Row(Modifier.fillMaxSize().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(stringResource(R.string.settings_title), style = MaterialTheme.typography.headlineMedium)
+                    LanguageCard(langName, langMenu, onLangMenu = { langMenu = it }, onPick = {
+                        langMenu = false
+                        vm.setLang(it)
+                        activity?.recreate()
+                    })
+                    ThemeCard(theme, themeMenu, onThemeMenu = { themeMenu = it }, onPick = {
+                        themeMenu = false
+                        vm.setTheme(it)
+                        activity?.recreate()
+                    })
+                    SessionCard(degraded, onDegraded = { vm.setDegraded(it) })
+                }
+                Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    MedicalCard()
+                    AboutCard()
+                    OutlinedButton(onClick = onLogout, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.action_logout))
                     }
                 }
             }
-        }
-        Card(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(16.dp)) {
-                SectionTitle(stringResource(R.string.settings_theme))
-                ExposedDropdownMenuBox(expanded = themeMenu, onExpandedChange = { themeMenu = !themeMenu }) {
-                    val themeName = when (theme) {
-                        "light" -> stringResource(R.string.theme_light)
-                        "dark" -> stringResource(R.string.theme_dark)
-                        else -> stringResource(R.string.theme_system)
-                    }
-                    OutlinedTextField(
-                        value = themeName,
-                        onValueChange = {},
-                        readOnly = true,
-                        trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = themeMenu) },
-                        modifier = Modifier.fillMaxWidth().menuAnchor(),
-                        shape = MaterialTheme.shapes.medium
-                    )
-                    ExposedDropdownMenu(expanded = themeMenu, onDismissRequest = { themeMenu = false }) {
-                        listOf(
-                            "light" to stringResource(R.string.theme_light),
-                            "dark" to stringResource(R.string.theme_dark),
-                            "system" to stringResource(R.string.theme_system)
-                        ).forEach { (code, name) ->
-                            DropdownMenuItem(
-                                text = { Text(name) },
-                                onClick = {
-                                    themeMenu = false
-                                    vm.setTheme(code)
-                                    activity?.recreate()
-                                }
-                            )
-                        }
-                    }
+        } else {
+            Column(Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(stringResource(R.string.settings_title), style = MaterialTheme.typography.headlineMedium)
+                LanguageCard(langName, langMenu, onLangMenu = { langMenu = it }, onPick = {
+                    langMenu = false
+                    vm.setLang(it)
+                    activity?.recreate()
+                })
+                ThemeCard(theme, themeMenu, onThemeMenu = { themeMenu = it }, onPick = {
+                    themeMenu = false
+                    vm.setTheme(it)
+                    activity?.recreate()
+                })
+                SessionCard(degraded, onDegraded = { vm.setDegraded(it) })
+                MedicalCard()
+                AboutCard()
+                OutlinedButton(onClick = onLogout, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.action_logout))
                 }
             }
         }
-        Card(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(16.dp)) {
-                SectionTitle(stringResource(R.string.settings_session))
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(
-                        stringResource(R.string.settings_degraded),
-                        modifier = Modifier.weight(1f).padding(end = 8.dp)
-                    )
-                    Switch(checked = degraded, onCheckedChange = { vm.setDegraded(it) })
-                }
-            }
-        }
-        Card(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(16.dp)) {
-                SectionTitle(stringResource(R.string.settings_medical))
-                Text(stringResource(R.string.medical_disclaimer), style = MaterialTheme.typography.bodySmall)
-            }
-        }
-        Card(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(16.dp)) {
-                SectionTitle(stringResource(R.string.settings_about))
-                Text(stringResource(R.string.app_version, BuildConfig.VERSION_NAME), style = MaterialTheme.typography.bodySmall)
-                Text(
-                    "Muévete bien. Move well.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.primary
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun LanguageCard(langName: String, expanded: Boolean, onLangMenu: (Boolean) -> Unit, onPick: (String) -> Unit) {
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp)) {
+            SectionTitle(stringResource(R.string.settings_language))
+            ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = onLangMenu) {
+                OutlinedTextField(
+                    value = langName,
+                    onValueChange = {},
+                    readOnly = true,
+                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+                    modifier = Modifier.fillMaxWidth().menuAnchor(),
+                    shape = MaterialTheme.shapes.medium
                 )
+                ExposedDropdownMenu(expanded = expanded, onDismissRequest = { onLangMenu(false) }) {
+                    listOf(
+                        "es" to stringResource(R.string.lang_es),
+                        "en" to stringResource(R.string.lang_en),
+                        "pt" to stringResource(R.string.lang_pt)
+                    ).forEach { (code, name) ->
+                        DropdownMenuItem(text = { Text(name) }, onClick = { onPick(code) })
+                    }
+                }
             }
         }
-        OutlinedButton(onClick = onLogout, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.action_logout))
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ThemeCard(theme: String, expanded: Boolean, onThemeMenu: (Boolean) -> Unit, onPick: (String) -> Unit) {
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp)) {
+            SectionTitle(stringResource(R.string.settings_theme))
+            val themeName = when (theme) {
+                "light" -> stringResource(R.string.theme_light)
+                "dark" -> stringResource(R.string.theme_dark)
+                else -> stringResource(R.string.theme_system)
+            }
+            ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = onThemeMenu) {
+                OutlinedTextField(
+                    value = themeName,
+                    onValueChange = {},
+                    readOnly = true,
+                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+                    modifier = Modifier.fillMaxWidth().menuAnchor(),
+                    shape = MaterialTheme.shapes.medium
+                )
+                ExposedDropdownMenu(expanded = expanded, onDismissRequest = { onThemeMenu(false) }) {
+                    listOf(
+                        "light" to stringResource(R.string.theme_light),
+                        "dark" to stringResource(R.string.theme_dark),
+                        "system" to stringResource(R.string.theme_system)
+                    ).forEach { (code, name) ->
+                        DropdownMenuItem(text = { Text(name) }, onClick = { onPick(code) })
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SessionCard(degraded: Boolean, onDegraded: (Boolean) -> Unit) {
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp)) {
+            SectionTitle(stringResource(R.string.settings_session))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(
+                    stringResource(R.string.settings_degraded),
+                    modifier = Modifier.weight(1f).padding(end = 8.dp)
+                )
+                Switch(checked = degraded, onCheckedChange = onDegraded)
+            }
+        }
+    }
+}
+
+@Composable
+private fun MedicalCard() {
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp)) {
+            SectionTitle(stringResource(R.string.settings_medical))
+            Text(stringResource(R.string.medical_disclaimer), style = MaterialTheme.typography.bodySmall)
+        }
+    }
+}
+
+@Composable
+private fun AboutCard() {
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp)) {
+            SectionTitle(stringResource(R.string.settings_about))
+            Text(stringResource(R.string.app_version, BuildConfig.VERSION_NAME), style = MaterialTheme.typography.bodySmall)
+            Text(
+                "Muévete bien. Move well.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.primary
+            )
         }
     }
 }

@@ -101,33 +101,65 @@ fun SummaryScreen(
     var dolor by remember { mutableFloatStateOf(5f) }
     var guardado by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+    fun save() {
+        scope.launch {
+            vm.guardar(exerciseId, reps, reps, dolor.toInt())
+            guardado = true
+            onDone()
+        }
+    }
 
-    Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(stringResource(R.string.summary_title), style = MaterialTheme.typography.headlineMedium)
-        Card(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("$reps", style = MaterialTheme.typography.displayMedium)
-                Text(stringResource(R.string.summary_reps, reps, exerciseId), style = MaterialTheme.typography.bodyMedium)
-            }
-        }
-        Card(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(20.dp)) {
-                Text("${stringResource(R.string.summary_pain)}: ${dolor.toInt()}/10")
-                Spacer(Modifier.height(8.dp))
-                Slider(value = dolor, onValueChange = { dolor = it }, valueRange = 1f..10f, steps = 8)
-            }
-        }
-        Spacer(Modifier.weight(1f))
-        Button(
-            onClick = {
-                scope.launch {
-                    vm.guardar(exerciseId, reps, reps, dolor.toInt())
-                    guardado = true
-                    onDone()
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        if (maxWidth > maxHeight) {
+            // Landscape: resultado izq. + dolor/guardar der.
+            Row(Modifier.fillMaxSize().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(stringResource(R.string.summary_title), style = MaterialTheme.typography.headlineMedium)
+                    Card(Modifier.fillMaxWidth()) {
+                        Column(Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text("$reps", style = MaterialTheme.typography.displayMedium)
+                            Text(stringResource(R.string.summary_reps, reps, exerciseId), style = MaterialTheme.typography.bodyMedium)
+                        }
+                    }
                 }
-            },
-            modifier = Modifier.fillMaxWidth(),
-            enabled = !guardado
-        ) { Text(if (guardado) stringResource(R.string.saved_ok) else stringResource(R.string.action_save)) }
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Spacer(Modifier.height(40.dp))
+                    Card(Modifier.fillMaxWidth()) {
+                        Column(Modifier.padding(20.dp)) {
+                            Text("${stringResource(R.string.summary_pain)}: ${dolor.toInt()}/10")
+                            Spacer(Modifier.height(8.dp))
+                            Slider(value = dolor, onValueChange = { dolor = it }, valueRange = 1f..10f, steps = 8)
+                        }
+                    }
+                    Spacer(Modifier.weight(1f))
+                    Button(onClick = ::save, modifier = Modifier.fillMaxWidth(), enabled = !guardado) {
+                        Text(if (guardado) stringResource(R.string.saved_ok) else stringResource(R.string.action_save))
+                    }
+                }
+            }
+        } else {
+            Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(stringResource(R.string.summary_title), style = MaterialTheme.typography.headlineMedium)
+                Card(Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text("$reps", style = MaterialTheme.typography.displayMedium)
+                        Text(stringResource(R.string.summary_reps, reps, exerciseId), style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+                Card(Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(20.dp)) {
+                        Text("${stringResource(R.string.summary_pain)}: ${dolor.toInt()}/10")
+                        Spacer(Modifier.height(8.dp))
+                        Slider(value = dolor, onValueChange = { dolor = it }, valueRange = 1f..10f, steps = 8)
+                    }
+                }
+                Spacer(Modifier.weight(1f))
+                Button(
+                    onClick = ::save,
+                    modifier = Modifier.fillMaxWidth(),
+                    enabled = !guardado
+                ) { Text(if (guardado) stringResource(R.string.saved_ok) else stringResource(R.string.action_save)) }
+            }
+        }
     }
 }

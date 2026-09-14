@@ -13,6 +13,8 @@ import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -193,97 +195,170 @@ fun CameraSessionScreen(
         FeedbackStatus.BAD -> Color(0xFF922B21)
     }
 
-    Column(Modifier.fillMaxSize()) {
-        Box(Modifier.weight(1f)) {
-            if (!demo) {
-                CameraPreview(
-                    modifier = Modifier.fillMaxSize(),
-                    onFrame = { bmp -> helper.detect(bmp) }
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        if (maxWidth > maxHeight) {
+            // Landscape: visor izq. + panel der. (ideal con trípode en físico).
+            Row(Modifier.fillMaxSize()) {
+                SessionViewer(
+                    demo = demo,
+                    helper = helper,
+                    pose = pose,
+                    eval = eval,
+                    videoUrl = videoUrl?.videoUrl,
+                    showMini = showMini,
+                    modelState = modelState,
+                    iaError = iaError,
+                    bannerColor = bannerColor,
+                    modifier = Modifier.weight(1.6f)
                 )
-            } else {
-                Box(Modifier.fillMaxSize().background(Color(0xFF1C1C1E)))
-            }
-            PoseOverlay(pose = pose, status = eval.status)
-            // Mini-video demo con borde
-            videoUrl?.videoUrl?.let { url ->
-                if (showMini) {
-                    Card(
-                        modifier = Modifier.align(Alignment.TopEnd).padding(10.dp).size(160.dp, 110.dp),
-                        elevation = CardDefaults.cardElevation(8.dp),
-                        shape = MaterialTheme.shapes.medium
-                    ) {
-                        VideoPlayer(url, modifier = Modifier.fillMaxSize())
-                    }
-                }
-            }
-            if (!demo) {
-                when (modelState) {
-                    is ModelState.Downloading -> CircularProgressIndicator(
-                        Modifier.align(Alignment.Center), color = Color.White
+                Surface(shadowElevation = 8.dp, modifier = Modifier.weight(1f).fillMaxHeight()) {
+                    SessionPanel(
+                        reps = reps, seg = seg, eval = eval,
+                        demo = demo, onDemo = { demo = !demo; pose = null },
+                        voiceOn = voiceOn, onVoice = { voiceOn = !voiceOn },
+                        engineOk = engineOk,
+                        showMini = showMini, onMini = { showMini = !showMini },
+                        onFinish = { onFinish(reps) },
+                        modifier = Modifier.verticalScroll(rememberScrollState())
                     )
-                    else -> Unit
-                }
-                iaError?.let {
-                    Text(it, color = Color.White, modifier = Modifier.align(Alignment.BottomCenter).padding(8.dp))
                 }
             }
-            // Banner de estado redondeado abajo del visor
-            Surface(
-                modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(12.dp),
-                color = bannerColor,
-                shape = MaterialTheme.shapes.medium
-            ) {
-                Text(
-                    (if (demo) "[DEMO] " else "") +
-                        (eval.issues.firstOrNull()?.localized() ?: stringResource(R.string.banner_ok)),
-                    color = Color.White,
-                    style = MaterialTheme.typography.titleSmall,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
+        } else {
+            Column(Modifier.fillMaxSize()) {
+                SessionViewer(
+                    demo = demo,
+                    helper = helper,
+                    pose = pose,
+                    eval = eval,
+                    videoUrl = videoUrl?.videoUrl,
+                    showMini = showMini,
+                    modelState = modelState,
+                    iaError = iaError,
+                    bannerColor = bannerColor,
+                    modifier = Modifier.weight(1f)
                 )
+                Surface(shadowElevation = 8.dp) {
+                    SessionPanel(
+                        reps = reps, seg = seg, eval = eval,
+                        demo = demo, onDemo = { demo = !demo; pose = null },
+                        voiceOn = voiceOn, onVoice = { voiceOn = !voiceOn },
+                        engineOk = engineOk,
+                        showMini = showMini, onMini = { showMini = !showMini },
+                        onFinish = { onFinish(reps) }
+                    )
+                }
             }
         }
+    }
+}
 
-        Surface(shadowElevation = 8.dp) {
-            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+@Composable
+private fun SessionViewer(
+    demo: Boolean,
+    helper: PoseLandmarkerHelper,
+    pose: Pose?,
+    eval: Evaluation,
+    videoUrl: String?,
+    showMini: Boolean,
+    modelState: ModelState,
+    iaError: String?,
+    bannerColor: Color,
+    modifier: Modifier = Modifier
+) {
+    Box(modifier) {
+        if (!demo) {
+            CameraPreview(
+                modifier = Modifier.fillMaxSize(),
+                onFrame = { bmp -> helper.detect(bmp) }
+            )
+        } else {
+            Box(Modifier.fillMaxSize().background(Color(0xFF1C1C1E)))
+        }
+        PoseOverlay(pose = pose, status = eval.status)
+        videoUrl?.let { url ->
+            if (showMini) {
+                Card(
+                    modifier = Modifier.align(Alignment.TopEnd).padding(10.dp).size(160.dp, 110.dp),
+                    elevation = CardDefaults.cardElevation(8.dp),
+                    shape = MaterialTheme.shapes.medium
                 ) {
-                    Column {
-                        Text(stringResource(R.string.reps_ia_count, reps), style = MaterialTheme.typography.headlineSmall)
-                        Text(
-                            String.format("%02d:%02d", seg / 60, seg % 60),
-                            style = MaterialTheme.typography.bodyMedium
-                        )
-                    }
-                    Button(onClick = { onFinish(reps) }) { Text(stringResource(R.string.action_finish)) }
+                    VideoPlayer(url, modifier = Modifier.fillMaxSize())
                 }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(
-                        selected = demo,
-                        onClick = { demo = !demo; pose = null },
-                        label = { Text(stringResource(R.string.chip_demo)) }
-                    )
-                    FilterChip(
-                        selected = voiceOn,
-                        enabled = engineOk != false,
-                        onClick = { voiceOn = !voiceOn },
-                        label = { Text(stringResource(if (engineOk == false) R.string.voice_nd else R.string.chip_voice)) }
-                    )
-                    FilterChip(
-                        selected = showMini,
-                        onClick = { showMini = !showMini },
-                        label = { Text(stringResource(R.string.chip_video)) }
-                    )
-                    if (eval.issues.size > 1) {
-                        Text(
-                            stringResource(R.string.issues_count, eval.issues.size),
-                            style = MaterialTheme.typography.bodySmall,
-                            modifier = Modifier.padding(start = 4.dp, top = 12.dp)
-                        )
-                    }
-                }
+            }
+        }
+        if (!demo) {
+            when (modelState) {
+                is ModelState.Downloading -> CircularProgressIndicator(
+                    Modifier.align(Alignment.Center), color = Color.White
+                )
+                else -> Unit
+            }
+            iaError?.let {
+                Text(it, color = Color.White, modifier = Modifier.align(Alignment.BottomCenter).padding(8.dp))
+            }
+        }
+        Surface(
+            modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(12.dp),
+            color = bannerColor,
+            shape = MaterialTheme.shapes.medium
+        ) {
+            Text(
+                (if (demo) "[DEMO] " else "") +
+                    (eval.issues.firstOrNull()?.localized() ?: stringResource(R.string.banner_ok)),
+                color = Color.White,
+                style = MaterialTheme.typography.titleSmall,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun SessionPanel(
+    reps: Int,
+    seg: Int,
+    eval: Evaluation,
+    demo: Boolean,
+    onDemo: () -> Unit,
+    voiceOn: Boolean,
+    onVoice: () -> Unit,
+    engineOk: Boolean?,
+    showMini: Boolean,
+    onMini: () -> Unit,
+    onFinish: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column {
+                Text(stringResource(R.string.reps_ia_count, reps), style = MaterialTheme.typography.headlineSmall)
+                Text(
+                    String.format("%02d:%02d", seg / 60, seg % 60),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
+            Button(onClick = onFinish) { Text(stringResource(R.string.action_finish)) }
+        }
+        @OptIn(ExperimentalLayoutApi::class)
+        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(selected = demo, onClick = onDemo, label = { Text(stringResource(R.string.chip_demo)) })
+            FilterChip(
+                selected = voiceOn,
+                enabled = engineOk != false,
+                onClick = onVoice,
+                label = { Text(stringResource(if (engineOk == false) R.string.voice_nd else R.string.chip_voice)) }
+            )
+            FilterChip(selected = showMini, onClick = onMini, label = { Text(stringResource(R.string.chip_video)) })
+            if (eval.issues.size > 1) {
+                Text(
+                    stringResource(R.string.issues_count, eval.issues.size),
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(start = 4.dp, top = 12.dp)
+                )
             }
         }
     }
