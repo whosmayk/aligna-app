@@ -10,7 +10,7 @@ import com.aligna.health.data.seed.ExerciseMeta
 import com.aligna.health.data.seed.ExerciseSeed
 import com.aligna.health.data.seed.localizeContent
 import com.aligna.health.data.seed.localizeZone
-import com.aligna.health.data.prefs.PrefsRepository
+import com.aligna.health.data.prefs.UiPrefs
 import com.aligna.health.domain.model.Ejercicio
 import com.aligna.health.domain.model.Modo
 import com.aligna.health.domain.model.Plan
@@ -51,18 +51,13 @@ fun PlanEntity.toDomain() = Plan(
 @Singleton
 class EjercicioRepositoryImpl @Inject constructor(
     private val dao: EjercicioDao,
-    private val prefs: PrefsRepository
+    private val ui: UiPrefs
 ) : EjercicioRepository {
     override fun ejercicios(): Flow<List<Ejercicio>> =
-        dao.observar().combine(prefs.lang) { list, lang -> list.map { it.toDomain(lang) } }
+        dao.observar().combine(ui.lang) { list, lang -> list.map { it.toDomain(lang) } }
 
     suspend fun seedIfEmpty() {
         if (dao.observar().first().isEmpty()) dao.insertar(ExerciseSeed.all)
-    }
-
-    suspend fun porId(id: String): Ejercicio? {
-        val lang = prefs.lang.first()
-        return dao.observar().first().firstOrNull { it.id == id }?.toDomain(lang)
     }
 }
 

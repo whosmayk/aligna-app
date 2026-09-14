@@ -4,10 +4,9 @@
     <!-- Fase 1: INTERNET para videos placeholder (Fase 4+: descarga on-demand + caché offline) -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <!-- Fase 2: cámara + notificaciones Fase 4 -->
+    <!-- Cámara (Fase 2) + notificaciones (Fase 4). Sin servicios foreground: permiso FGS no necesario. -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
 
     <uses-feature
         android:name="android.hardware.camera"

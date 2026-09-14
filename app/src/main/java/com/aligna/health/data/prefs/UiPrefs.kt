@@ -1,0 +1,50 @@
+package com.aligna.health.data.prefs
+
+import android.content.Context
+import android.content.SharedPreferences
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import javax.inject.Inject
+import javax.inject.Singleton
+
+/**
+ * Prefs UI síncronas (idioma/tema): SharedPreferences en memoria, sin runBlocking
+ * en el hilo principal al arrancar (DataStore queda para el resto).
+ */
+@Singleton
+class UiPrefs @Inject constructor(
+    @ApplicationContext context: Context
+) {
+    private val sp: SharedPreferences =
+        context.getSharedPreferences("aligna_ui", Context.MODE_PRIVATE)
+
+    private val _lang = MutableStateFlow(sp.getString("lang", "es") ?: "es")
+    val lang: StateFlow<String> = _lang
+
+    private val _theme = MutableStateFlow(sp.getString("theme", "system") ?: "system")
+    val theme: StateFlow<String> = _theme
+
+    private val listener =
+        SharedPreferences.OnSharedPreferenceChangeListener { p, key ->
+            when (key) {
+                "lang" -> _lang.value = p.getString("lang", "es") ?: "es"
+                "theme" -> _theme.value = p.getString("theme", "system") ?: "system"
+            }
+        }
+
+    init {
+        sp.registerOnSharedPreferenceChangeListener(listener)
+    }
+
+    fun getLang(): String = sp.getString("lang", "es") ?: "es"
+    fun getTheme(): String = sp.getString("theme", "system") ?: "system"
+
+    fun setLang(l: String) {
+        sp.edit().putString("lang", l).apply()
+    }
+
+    fun setTheme(t: String) {
+        sp.edit().putString("theme", t).apply()
+    }
+}

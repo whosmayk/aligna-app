@@ -77,12 +77,32 @@ class HomeViewModel @Inject constructor(
         activo.ejercicioIds.mapNotNull { id -> e.firstOrNull { it.id == id } }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
+    /** Racha real: días consecutivos con sesión, contando hacia atrás desde hoy. */
     val racha: StateFlow<Int> = sesiones.sesiones().map { list ->
-        list.map { s ->
-            val c = Calendar.getInstance().apply { timeInMillis = s.fechaEpochMs }
-            "${c.get(Calendar.YEAR)}-${c.get(Calendar.DAY_OF_YEAR)}"
-        }.distinct().size
+        val days = list.map { dayKey(it.fechaEpochMs) }.toSet()
+        // Si hoy aún no hay sesión, la racha puede seguir viva desde ayer.
+        var cursorMs = dayStart(System.currentTimeMillis())
+        if (dayKey(cursorMs) !in days) cursorMs -= 86_400_000L
+        var streak = 0
+        while (dayKey(cursorMs) in days) {
+            streak++
+            cursorMs -= 86_400_000L
+        }
+        streak
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
+
+    private fun dayStart(ms: Long): Long {
+        val c = Calendar.getInstance().apply {
+            timeInMillis = ms
+            set(Calendar.HOUR_OF_DAY, 0)
+            set(Calendar.MINUTE, 0)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+        }
+        return c.timeInMillis
+    }
+
+    private fun dayKey(ms: Long): Long = dayStart(ms)
 
     init { viewModelScope.launch { ejercicios.seedIfEmpty() } }
 }

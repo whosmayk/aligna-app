@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.work.*
 import com.aligna.health.data.prefs.PrefsRepository
+import com.aligna.health.data.prefs.UiPrefs
 import com.aligna.health.data.repository.PlanRepositoryImpl
 import com.aligna.health.data.repository.SesionRepositoryImpl
 import com.aligna.health.domain.model.Plan
@@ -109,12 +110,13 @@ class PlansViewModel @Inject constructor(
 
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
-    private val prefs: PrefsRepository
+    private val prefs: PrefsRepository,
+    private val ui: UiPrefs
 ) : ViewModel() {
     val degraded = prefs.degraded.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
-    val lang = prefs.lang.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "es")
-    val theme = prefs.theme.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "system")
+    val lang: StateFlow<String> = ui.lang
+    val theme: StateFlow<String> = ui.theme
     fun setDegraded(v: Boolean) = viewModelScope.launch { prefs.setDegraded(v) }
-    suspend fun setLang(l: String) = prefs.setLang(l)
-    suspend fun setTheme(t: String) = prefs.setTheme(t)
+    fun setLang(l: String) = ui.setLang(l)
+    fun setTheme(t: String) = ui.setTheme(t)
 }

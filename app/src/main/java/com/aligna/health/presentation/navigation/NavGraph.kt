@@ -6,7 +6,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Menu
@@ -43,15 +43,16 @@ private val TABS = listOf(
     Tab(Routes.HOME, R.string.tab_home, Icons.Filled.Home),
     Tab(Routes.LIBRARY, R.string.tab_library, Icons.Filled.Search),
     Tab(Routes.HISTORY, R.string.tab_history, Icons.Filled.Refresh),
-    Tab(Routes.PLANS, R.string.tab_plans, Icons.Filled.DateRange),
-    Tab(Routes.SETTINGS, R.string.tab_settings, Icons.Filled.Settings)
+    Tab(Routes.PLANS, R.string.tab_plans, Icons.Filled.DateRange)
 )
 
-private val DRAWER_EXTRA = listOf(
+/** Drawer solo secundarios (Material 3: no duplica la barra inferior). */
+private val DRAWER_ITEMS = listOf(
     Tab(Routes.PROFILE, R.string.profile_title, Icons.Filled.Person),
     Tab(Routes.CONTACT, R.string.contact_title, Icons.Filled.Call),
     Tab(Routes.RATE, R.string.rate_title, Icons.Filled.Star),
-    Tab(Routes.TERMS, R.string.terms_title, Icons.Filled.Info)
+    Tab(Routes.TERMS, R.string.terms_title, Icons.Filled.Info),
+    Tab(Routes.SETTINGS, R.string.tab_settings, Icons.Filled.Settings)
 )
 
 private val NO_CHROME = setOf(
@@ -96,7 +97,7 @@ fun AlignaNavGraph() {
                     modifier = Modifier.padding(horizontal = 16.dp)
                 )
                 Spacer(Modifier.height(12.dp))
-                (TABS + DRAWER_EXTRA).forEach { tab ->
+                DRAWER_ITEMS.forEach { tab ->
                     NavigationDrawerItem(
                         selected = current == tab.route,
                         onClick = {
@@ -119,7 +120,7 @@ fun AlignaNavGraph() {
                             popUpTo(nav.graph.findStartDestination().id) { inclusive = true }
                         }
                     },
-                    icon = { Icon(Icons.Filled.Email, contentDescription = null) },
+                    icon = { Icon(Icons.Filled.Close, contentDescription = null) },
                     label = { Text(stringResource(R.string.action_logout)) },
                     modifier = Modifier.padding(horizontal = 8.dp)
                 )
@@ -187,7 +188,11 @@ fun AlignaNavGraph() {
                 }
                 composable(Routes.LOGIN) {
                     LoginScreen(
-                        onOk = { nav.navigate(Routes.MODE_SELECTION) },
+                        onOk = {
+                            nav.navigate(Routes.MODE_SELECTION) {
+                                popUpTo(Routes.LOGIN) { inclusive = true }
+                            }
+                        },
                         onRegister = { nav.navigate(Routes.REGISTER) },
                         onRecovery = { nav.navigate(Routes.RECOVERY) }
                     )
@@ -212,15 +217,13 @@ fun AlignaNavGraph() {
                 composable(Routes.MODE_SELECTION) { ModeSelectionScreen(onPick = {
                     nav.navigate(Routes.HOME) { popUpTo(Routes.MODE_SELECTION) { inclusive = true } }
                 }) }
-                composable(Routes.HOME) {
-                    HomeScreen(
-                        onOpenLibrary = { nav.navigate(Routes.LIBRARY) },
-                        onOpenHistory = { nav.navigate(Routes.HISTORY) },
-                        onOpenPlans = { nav.navigate(Routes.PLANS) },
-                        onOpenSettings = { nav.navigate(Routes.SETTINGS) },
-                        onOpenDetail = { id -> nav.navigate(Routes.exerciseDetail(id)) }
-                    )
-                }
+            composable(Routes.HOME) {
+                HomeScreen(
+                    onOpenLibrary = { nav.navigate(Routes.LIBRARY) },
+                    onOpenPlans = { nav.navigate(Routes.PLANS) },
+                    onOpenDetail = { id -> nav.navigate(Routes.exerciseDetail(id)) }
+                )
+            }
                 composable(Routes.LIBRARY) { LibraryScreen(onOpen = { id -> nav.navigate(Routes.exerciseDetail(id)) }) }
                 composable(
                     Routes.EXERCISE_DETAIL,

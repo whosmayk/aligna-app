@@ -19,9 +19,3 @@ object AngleCalculator {
         return Math.toDegrees(kotlin.math.acos(cos).toDouble())
     }
 }
-
-data class RuleThresholds(
-    val kneeMinDeg: Double = 80.0,
-    val kneeMaxDeg: Double = 100.0,
-    val torsoLeanMaxDeg: Double = 45.0
-)

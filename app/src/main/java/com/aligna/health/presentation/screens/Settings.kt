@@ -13,7 +13,6 @@ import com.aligna.health.BuildConfig
 import com.aligna.health.R
 import com.aligna.health.presentation.components.SectionTitle
 import com.aligna.health.presentation.vm.SettingsViewModel
-import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -24,7 +23,6 @@ fun SettingsScreen(
     val degraded by vm.degraded.collectAsState()
     val lang by vm.lang.collectAsState()
     val theme by vm.theme.collectAsState()
-    val scope = rememberCoroutineScope()
     val activity = LocalContext.current as? Activity
     var langMenu by remember { mutableStateOf(false) }
     var themeMenu by remember { mutableStateOf(false) }
@@ -58,10 +56,8 @@ fun SettingsScreen(
                                 text = { Text(name) },
                                 onClick = {
                                     langMenu = false
-                                    scope.launch {
-                                        vm.setLang(code)
-                                        activity?.recreate()
-                                    }
+                                    vm.setLang(code)
+                                    activity?.recreate()
                                 }
                             )
                         }
@@ -96,10 +92,8 @@ fun SettingsScreen(
                                 text = { Text(name) },
                                 onClick = {
                                     themeMenu = false
-                                    scope.launch {
-                                        vm.setTheme(code)
-                                        activity?.recreate()
-                                    }
+                                    vm.setTheme(code)
+                                    activity?.recreate()
                                 }
                             )
                         }

@@ -35,7 +35,7 @@ fun PlansScreen(vm: PlansViewModel = hiltViewModel()) {
     val reminderHour by vm.reminderHour.collectAsState()
     var sel by remember { mutableStateOf(setOf<String>()) }
     var dias by remember { mutableStateOf(setOf<Int>()) }
-    var hour by remember { mutableFloatStateOf(reminderHour.toFloat()) }
+    var hour by remember(reminderHour) { mutableFloatStateOf(reminderHour.toFloat()) }
 
     var notifGranted by remember {
         mutableStateOf(

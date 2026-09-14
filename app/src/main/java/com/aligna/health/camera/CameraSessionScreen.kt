@@ -205,13 +205,15 @@ fun CameraSessionScreen(
             }
             PoseOverlay(pose = pose, status = eval.status)
             // Mini-video demo con borde
-            if (showMini && videoUrl?.videoUrl != null) {
-                Card(
-                    modifier = Modifier.align(Alignment.TopEnd).padding(10.dp).size(160.dp, 110.dp),
-                    elevation = CardDefaults.cardElevation(8.dp),
-                    shape = MaterialTheme.shapes.medium
-                ) {
-                    VideoPlayer(videoUrl!!.videoUrl, modifier = Modifier.fillMaxSize())
+            videoUrl?.videoUrl?.let { url ->
+                if (showMini) {
+                    Card(
+                        modifier = Modifier.align(Alignment.TopEnd).padding(10.dp).size(160.dp, 110.dp),
+                        elevation = CardDefaults.cardElevation(8.dp),
+                        shape = MaterialTheme.shapes.medium
+                    ) {
+                        VideoPlayer(url, modifier = Modifier.fillMaxSize())
+                    }
                 }
             }
             if (!demo) {

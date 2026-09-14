@@ -4,20 +4,14 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.aligna.health.R
 import com.aligna.health.presentation.components.EmptyState
@@ -30,9 +24,7 @@ import com.aligna.health.presentation.vm.HomeViewModel
 @Composable
 fun HomeScreen(
     onOpenLibrary: () -> Unit,
-    onOpenHistory: () -> Unit,
     onOpenPlans: () -> Unit,
-    onOpenSettings: () -> Unit,
     onOpenDetail: (String) -> Unit,
     vm: HomeViewModel = hiltViewModel()
 ) {
@@ -48,7 +40,9 @@ fun HomeScreen(
         item {
             HeroCard {
                 Text(
-                    if (modo == "REHABILITACION") "Rehabilitación" else "Entrenamiento",
+                    stringResource(
+                        if (modo == "REHABILITACION") R.string.mode_rehab else R.string.mode_training
+                    ),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.primary
                 )
@@ -74,6 +68,11 @@ fun HomeScreen(
             item {
                 EmptyState(stringResource(R.string.empty_plan))
             }
+            item {
+                Button(onClick = onOpenPlans, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.home_create_plan))
+                }
+            }
         } else {
             items(plan) { e ->
                 Card(onClick = { onOpenDetail(e.id) }, modifier = Modifier.fillMaxWidth()) {
@@ -94,32 +93,18 @@ fun HomeScreen(
                     }
                 }
             }
-        }
-        item {
-            Button(onClick = onOpenLibrary, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.home_open_library))
+            item {
+                Button(
+                    onClick = { plan.firstOrNull()?.let { onOpenDetail(it.id) } },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(stringResource(R.string.home_continue_plan))
+                }
             }
         }
         item {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                HomeAction(
-                    onClick = onOpenHistory,
-                    icon = Icons.Filled.Refresh,
-                    label = stringResource(R.string.tab_history),
-                    modifier = Modifier.weight(1f)
-                )
-                HomeAction(
-                    onClick = onOpenPlans,
-                    icon = Icons.Filled.DateRange,
-                    label = stringResource(R.string.tab_plans),
-                    modifier = Modifier.weight(1f)
-                )
-                HomeAction(
-                    onClick = onOpenSettings,
-                    icon = Icons.Filled.Settings,
-                    label = stringResource(R.string.tab_settings),
-                    modifier = Modifier.weight(1f)
-                )
+            OutlinedButton(onClick = onOpenLibrary, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.home_open_library))
             }
         }
         item {
@@ -129,19 +114,5 @@ fun HomeScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
-    }
-}
-
-@Composable
-private fun HomeAction(
-    onClick: () -> Unit,
-    icon: ImageVector,
-    label: String,
-    modifier: Modifier = Modifier
-) {
-    FilledTonalButton(onClick = onClick, modifier = modifier) {
-        Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
-        Spacer(Modifier.width(4.dp))
-        Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 13.sp)
     }
 }

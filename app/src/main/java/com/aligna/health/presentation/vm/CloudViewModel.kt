@@ -18,16 +18,12 @@ class CloudViewModel @Inject constructor(
     private val _messages = MutableStateFlow<List<CloudMessage>>(emptyList())
     val messages: StateFlow<List<CloudMessage>> = _messages
 
-    private val _lastOpOk = MutableStateFlow<SyncResult?>(null)
-    val lastOpOk: StateFlow<SyncResult?> = _lastOpOk
-
     fun refreshMessages() = viewModelScope.launch {
         _messages.value = cloud.myMessages()
     }
 
     fun sendMessage(text: String, onDone: (SyncResult) -> Unit = {}) = viewModelScope.launch {
         val r = cloud.saveMessage(text)
-        _lastOpOk.value = r
         refreshMessages()
         onDone(r)
     }
@@ -37,9 +33,7 @@ class CloudViewModel @Inject constructor(
     }
 
     fun sendRating(stars: Int, onDone: (SyncResult) -> Unit = {}) = viewModelScope.launch {
-        val r = cloud.saveRating(stars)
-        _lastOpOk.value = r
-        onDone(r)
+        onDone(cloud.saveRating(stars))
     }
 
     fun syncProfile(data: Map<String, Any>, onDone: (SyncResult) -> Unit = {}) = viewModelScope.launch {

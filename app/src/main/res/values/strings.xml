@@ -173,4 +173,6 @@
     <string name="nav_cd_settings">ajustes</string>
     <string name="mode_short_rehab">Rehab</string>
     <string name="mode_short_training">Entreno</string>
+    <string name="home_continue_plan">Continuar plan</string>
+    <string name="home_create_plan">Crear mi plan</string>
 </resources>
