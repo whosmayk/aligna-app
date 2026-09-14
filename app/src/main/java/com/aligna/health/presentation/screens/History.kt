@@ -3,6 +3,8 @@ package com.aligna.health.presentation.screens
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -27,9 +29,12 @@ fun HistoryScreen(vm: HistoryViewModel = hiltViewModel()) {
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         if (maxWidth > maxHeight) {
-            // Landscape: stats fijas izq. + lista der.
+            // Landscape: stats + lista lado a lado, cada lado scrolleable; no hay header fijo fuera del scroll.
             Row(Modifier.fillMaxSize().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(
+                    Modifier.weight(1f).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                     Text(stringResource(R.string.history_title), style = MaterialTheme.typography.headlineMedium)
                     StatCard("$total", stringResource(R.string.stat_sessions), Modifier.fillMaxWidth())
                     StatCard(
@@ -54,27 +59,33 @@ fun HistoryScreen(vm: HistoryViewModel = hiltViewModel()) {
                 }
             }
         } else {
-            Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(stringResource(R.string.history_title), style = MaterialTheme.typography.headlineMedium)
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    StatCard("$total", stringResource(R.string.stat_sessions), Modifier.weight(1f))
-                    StatCard(
-                        "$reps", stringResource(R.string.stat_reps), Modifier.weight(1f),
-                        container = MaterialTheme.colorScheme.secondaryContainer,
-                        content = MaterialTheme.colorScheme.onSecondaryContainer
-                    )
-                    StatCard(
-                        "$semana", stringResource(R.string.stat_week), Modifier.weight(1f),
-                        container = MaterialTheme.colorScheme.tertiaryContainer,
-                        content = MaterialTheme.colorScheme.onTertiaryContainer
-                    )
+            // Portrait: stats dentro del mismo LazyColumn para que todo scrollee junto.
+            LazyColumn(
+                Modifier.fillMaxSize().padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                item {
+                    Text(stringResource(R.string.history_title), style = MaterialTheme.typography.headlineMedium)
+                }
+                item {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        StatCard("$total", stringResource(R.string.stat_sessions), Modifier.weight(1f))
+                        StatCard(
+                            "$reps", stringResource(R.string.stat_reps), Modifier.weight(1f),
+                            container = MaterialTheme.colorScheme.secondaryContainer,
+                            content = MaterialTheme.colorScheme.onSecondaryContainer
+                        )
+                        StatCard(
+                            "$semana", stringResource(R.string.stat_week), Modifier.weight(1f),
+                            container = MaterialTheme.colorScheme.tertiaryContainer,
+                            content = MaterialTheme.colorScheme.onTertiaryContainer
+                        )
+                    }
                 }
                 if (sesiones.isEmpty()) {
-                    EmptyState(stringResource(R.string.empty_history))
+                    item { EmptyState(stringResource(R.string.empty_history)) }
                 } else {
-                    LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        items(sesiones) { s -> SessionRow(s, fmt) }
-                    }
+                    items(sesiones) { s -> SessionRow(s, fmt) }
                 }
             }
         }

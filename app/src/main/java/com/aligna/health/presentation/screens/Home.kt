@@ -3,6 +3,8 @@ package com.aligna.health.presentation.screens
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.*
@@ -35,9 +37,9 @@ fun HomeScreen(
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         if (maxWidth > maxHeight) {
-            // Landscape: hero izq. + plan/CTA der.
+            // Landscape: hero izq. scrolleable + plan/CTA der. scrolleable; no header fijo fuera del scroll.
             Row(Modifier.fillMaxSize().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                Column(Modifier.weight(1f)) {
+                Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
                     HeroContent(modo = modo, racha = racha)
                     Spacer(Modifier.height(12.dp))
                     Text(
