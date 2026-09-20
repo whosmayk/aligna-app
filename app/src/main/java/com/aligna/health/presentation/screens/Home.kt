@@ -17,10 +17,12 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.aligna.health.R
 import com.aligna.health.domain.model.Ejercicio
+import com.aligna.health.presentation.components.EmptyState
 import com.aligna.health.presentation.components.HeroCard
 import com.aligna.health.presentation.components.LevelChip
 import com.aligna.health.presentation.components.ModeBadge
 import com.aligna.health.presentation.components.SectionTitle
+import com.aligna.health.presentation.theme.AlignaLime
 import com.aligna.health.presentation.vm.HomeViewModel
 
 @Composable
@@ -80,6 +82,9 @@ private fun androidx.compose.foundation.lazy.LazyListScope.planContent(
 ) {
     if (plan.isEmpty()) {
         item {
+            EmptyState(stringResource(R.string.empty_plan_today))
+        }
+        item {
             HowItWorksCard()
         }
     } else {
@@ -138,7 +143,7 @@ private fun HeroContent(modo: String?, racha: Int) {
                 if (modo == "REHABILITACION") R.string.mode_rehab else R.string.mode_training
             ),
             style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.primary
+            color = AlignaLime
         )
         Spacer(Modifier.height(4.dp))
         Row(verticalAlignment = Alignment.Bottom) {

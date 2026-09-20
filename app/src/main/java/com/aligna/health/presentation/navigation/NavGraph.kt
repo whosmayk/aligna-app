@@ -33,6 +33,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.aligna.health.BuildConfig
 import com.aligna.health.R
 import com.aligna.health.presentation.screens.*
 import com.aligna.health.presentation.vm.AuthViewModel
@@ -133,6 +134,13 @@ fun AlignaNavGraph() {
                     icon = { Icon(Icons.Filled.Close, contentDescription = null) },
                     label = { Text(stringResource(R.string.action_logout)) },
                     modifier = Modifier.padding(horizontal = 8.dp)
+                )
+                Spacer(Modifier.weight(1f))
+                Text(
+                    stringResource(R.string.app_version, BuildConfig.VERSION_NAME),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
                 )
             }
         }

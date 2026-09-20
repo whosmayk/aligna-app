@@ -28,6 +28,7 @@
     <string name="settings_title">Settings</string>
     <string name="settings_degraded">No-AI mode (video + timer only)</string>
     <string name="home_plan_today">Today\'s plan</string>
+    <string name="empty_plan_today">You don\'t have a plan for today yet.</string>
     <string name="home_how_title">How it works</string>
     <string name="home_how_1">1. Watch the exercise demo video</string>
     <string name="home_how_2">2. Perform it in front of the camera</string>
