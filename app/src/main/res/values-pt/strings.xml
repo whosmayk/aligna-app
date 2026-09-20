@@ -151,7 +151,7 @@
     <string name="settings_session">Sessão</string>
     <string name="settings_medical">Aviso médico</string>
     <string name="settings_about">Sobre</string>
-    <string name="app_version">Aligna v%s · on-device · offline-first</string>
+    <string name="app_version">Aligna v%s</string>
     <string name="contact_mine">Minhas mensagens</string>
     <string name="contact_delete">excluir</string>
     <string name="sync_queued">Salvo no dispositivo, será sincronizado automaticamente.</string>
