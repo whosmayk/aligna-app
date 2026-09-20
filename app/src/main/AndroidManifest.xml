@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Fase 1: INTERNET para videos placeholder (Fase 4+: descarga on-demand + caché offline) -->
+    <!-- INTERNET para videos demo en streaming (Wikimedia Commons, nada empaquetado) -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- Cámara (Fase 2) + notificaciones (Fase 4). Sin servicios foreground: permiso FGS no necesario. -->

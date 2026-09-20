@@ -35,6 +35,7 @@ fun errorText(code: String): Int = when (code) {
     "exists" -> R.string.auth_error_user_exists
     "invalid" -> R.string.auth_error_invalid
     "recovery" -> R.string.auth_error_recovery
+    "bio" -> R.string.auth_bio_error
     else -> R.string.auth_error_empty
 }
 
@@ -96,6 +97,7 @@ fun LoginScreen(
     val ctx = LocalContext.current
     val activity = ctx as? FragmentActivity
     val result by vm.result.collectAsState()
+    val busy by vm.isBusy.collectAsState()
     val lastUser by vm.lastUser.collectAsState()
     var user by remember { mutableStateOf("") }
     var pin by remember { mutableStateOf("") }
@@ -117,6 +119,12 @@ fun LoginScreen(
             object : BiometricPrompt.AuthenticationCallback() {
                 override fun onAuthenticationSucceeded(r: BiometricPrompt.AuthenticationResult) {
                     vm.biometricLogin()
+                }
+                override fun onAuthenticationError(code: Int, err: CharSequence) {
+                    vm.bioError()
+                }
+                override fun onAuthenticationFailed() {
+                    vm.bioError()
                 }
             }
         )
@@ -147,8 +155,19 @@ fun LoginScreen(
         (result as? AuthResult.Error)?.let {
             Text(stringResource(errorText(it.code)), color = MaterialTheme.colorScheme.error)
         }
-        Button(onClick = { vm.login(user, pin) }, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.action_login))
+        Button(
+            onClick = { vm.login(user, pin) },
+            enabled = !busy,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            if (busy) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(20.dp),
+                    strokeWidth = 2.dp
+                )
+            } else {
+                Text(stringResource(R.string.action_login))
+            }
         }
         if (lastUser != null) {
             OutlinedButton(
@@ -170,6 +189,7 @@ fun LoginScreen(
 @Composable
 fun RegisterScreen(onOk: () -> Unit, onLogin: () -> Unit, vm: AuthViewModel = hiltViewModel()) {
     val result by vm.result.collectAsState()
+    val busy by vm.isBusy.collectAsState()
     var user by remember { mutableStateOf("") }
     var pin by remember { mutableStateOf("") }
     var pin2 by remember { mutableStateOf("") }
@@ -199,8 +219,19 @@ fun RegisterScreen(onOk: () -> Unit, onLogin: () -> Unit, vm: AuthViewModel = hi
         (result as? AuthResult.Error)?.let {
             Text(stringResource(errorText(it.code)), color = MaterialTheme.colorScheme.error)
         }
-        Button(onClick = { vm.register(user, pin, pin2, recovery) }, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.action_register))
+        Button(
+            onClick = { vm.register(user, pin, pin2, recovery) },
+            enabled = !busy,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            if (busy) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(20.dp),
+                    strokeWidth = 2.dp
+                )
+            } else {
+                Text(stringResource(R.string.action_register))
+            }
         }
         TextButton(onClick = onLogin) { Text(stringResource(R.string.auth_have_account)) }
     }
@@ -209,11 +240,20 @@ fun RegisterScreen(onOk: () -> Unit, onLogin: () -> Unit, vm: AuthViewModel = hi
 @Composable
 fun RecoveryScreen(onOk: () -> Unit, onLogin: () -> Unit, vm: AuthViewModel = hiltViewModel()) {
     val result by vm.result.collectAsState()
+    val busy by vm.isBusy.collectAsState()
     var user by remember { mutableStateOf("") }
     var word by remember { mutableStateOf("") }
     var pin by remember { mutableStateOf("") }
+    var recovered by remember { mutableStateOf(false) }
 
-    LaunchedEffect(result) { if (result is AuthResult.Ok) { vm.clearResult(); onOk() } }
+    LaunchedEffect(result) {
+        if (result is AuthResult.Ok && !recovered) {
+            recovered = true
+            vm.clearResult()
+            delay(1400)
+            onOk()
+        }
+    }
 
     AuthScaffold(title = stringResource(R.string.auth_recovery_title)) {
         Text(stringResource(R.string.auth_recovery_hint), style = MaterialTheme.typography.bodyMedium)
@@ -232,8 +272,25 @@ fun RecoveryScreen(onOk: () -> Unit, onLogin: () -> Unit, vm: AuthViewModel = hi
         (result as? AuthResult.Error)?.let {
             Text(stringResource(errorText(it.code)), color = MaterialTheme.colorScheme.error)
         }
-        Button(onClick = { vm.recover(user, word, pin) }, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.action_save))
+        if (recovered) {
+            Text(
+                stringResource(R.string.auth_recovered_ok),
+                color = MaterialTheme.colorScheme.primary
+            )
+        }
+        Button(
+            onClick = { vm.recover(user, word, pin) },
+            enabled = !busy && !recovered,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            if (busy) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(20.dp),
+                    strokeWidth = 2.dp
+                )
+            } else {
+                Text(stringResource(R.string.action_save))
+            }
         }
         TextButton(onClick = onLogin) { Text(stringResource(R.string.auth_have_account)) }
     }

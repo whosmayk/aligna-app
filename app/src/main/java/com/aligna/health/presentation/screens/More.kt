@@ -14,6 +14,7 @@ import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Send
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -21,6 +22,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.aligna.health.R
+import com.aligna.health.data.repository.CloudMessage
 import com.aligna.health.data.repository.SyncResult
 import com.aligna.health.presentation.components.SectionTitle
 import com.aligna.health.presentation.vm.CloudViewModel
@@ -28,6 +30,7 @@ import com.aligna.health.presentation.vm.HistoryViewModel
 import com.aligna.health.presentation.vm.ProfileViewModel
 import java.text.SimpleDateFormat
 import java.util.*
+import kotlinx.coroutines.launch
 
 private const val SUPPORT_PHONE = "+5215500000000"
 private const val SUPPORT_EMAIL = "soporte@aligna.health"
@@ -41,15 +44,22 @@ fun ContactScreen(cloudVm: CloudViewModel = hiltViewModel()) {
     var sentState by remember { mutableStateOf<SyncResult?>(null) }
     val messages by cloudVm.messages.collectAsState()
     val fmt = remember { SimpleDateFormat("dd/MM HH:mm", Locale.getDefault()) }
+    val snackbar = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    var pendingDelete by remember { mutableStateOf<CloudMessage?>(null) }
+    val noAppMsg = stringResource(R.string.contact_no_app)
 
     LaunchedEffect(Unit) { cloudVm.refreshMessages() }
 
     fun open(uri: String) {
         try {
             ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(uri)))
-        } catch (_: Exception) { }
+        } catch (_: Exception) {
+            scope.launch { snackbar.showSnackbar(noAppMsg) }
+        }
     }
 
+    Box(Modifier.fillMaxSize()) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         if (maxWidth > maxHeight) {
             // Landscape: canales izq. + mensajes der.
@@ -121,7 +131,7 @@ fun ContactScreen(cloudVm: CloudViewModel = hiltViewModel()) {
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
-                                    IconButton(onClick = { cloudVm.deleteMessage(m.id) }) {
+                                    IconButton(onClick = { pendingDelete = m }) {
                                         Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.contact_delete))
                                     }
                                 }
@@ -196,7 +206,7 @@ fun ContactScreen(cloudVm: CloudViewModel = hiltViewModel()) {
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
-                                IconButton(onClick = { cloudVm.deleteMessage(m.id) }) {
+                                IconButton(onClick = { pendingDelete = m }) {
                                     Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.contact_delete))
                                 }
                             }
@@ -205,6 +215,26 @@ fun ContactScreen(cloudVm: CloudViewModel = hiltViewModel()) {
                 }
             }
         }
+    }
+    SnackbarHost(snackbar, modifier = Modifier.align(Alignment.BottomCenter))
+    pendingDelete?.let { m ->
+        AlertDialog(
+            onDismissRequest = { pendingDelete = null },
+            title = { Text(stringResource(R.string.delete_confirm_title)) },
+            text = { Text(stringResource(R.string.delete_confirm_body)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    cloudVm.deleteMessage(m.id)
+                    pendingDelete = null
+                }) { Text(stringResource(R.string.action_delete)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingDelete = null }) {
+                    Text(stringResource(R.string.action_cancel))
+                }
+            }
+        )
+    }
     }
 }
 
@@ -226,8 +256,8 @@ fun RateScreen(cloudVm: CloudViewModel = hiltViewModel()) {
     var done by remember { mutableStateOf<SyncResult?>(null) }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         if (maxWidth > maxHeight) {
-            // Landscape: estrellas izq. + acción der.
-            Row(Modifier.fillMaxSize().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            // Landscape: estrellas izq. + acción der. (ambos scrolleables)
+            Row(Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(stringResource(R.string.rate_title), style = MaterialTheme.typography.headlineMedium)
                     Text(stringResource(R.string.rate_body))
@@ -262,7 +292,10 @@ fun RateScreen(cloudVm: CloudViewModel = hiltViewModel()) {
                 }
             }
         } else {
-            Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(
+                Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
                 Text(stringResource(R.string.rate_title), style = MaterialTheme.typography.headlineMedium)
                 Text(stringResource(R.string.rate_body))
                 Card(Modifier.fillMaxWidth()) {
@@ -309,6 +342,7 @@ fun ProfileScreen(
     var editing by remember { mutableStateOf(false) }
     var draft by remember(name) { mutableStateOf(name.orEmpty()) }
     var synced by remember { mutableStateOf<SyncResult?>(null) }
+    var justSaved by remember { mutableStateOf(false) }
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         if (maxWidth > maxHeight) {
@@ -316,7 +350,7 @@ fun ProfileScreen(
             Row(Modifier.fillMaxSize().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(stringResource(R.string.profile_title), style = MaterialTheme.typography.headlineMedium)
-                    UserCard(name, since, sesiones, editing, draft, onDraft = { draft = it }, onEdit = { editing = it }, onSave = { vm.rename(draft); editing = false })
+                    UserCard(name, since, sesiones, editing, draft, justSaved, onDraft = { draft = it; justSaved = false }, onEdit = { editing = it }, onSave = { vm.rename(draft); editing = false; justSaved = true })
                 }
                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     StatsCard(since, sesiones)
@@ -328,7 +362,7 @@ fun ProfileScreen(
         } else {
             Column(Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(R.string.profile_title), style = MaterialTheme.typography.headlineMedium)
-                UserCard(name, since, sesiones, editing, draft, onDraft = { draft = it }, onEdit = { editing = it }, onSave = { vm.rename(draft); editing = false })
+                UserCard(name, since, sesiones, editing, draft, justSaved, onDraft = { draft = it; justSaved = false }, onEdit = { editing = it }, onSave = { vm.rename(draft); editing = false; justSaved = true })
                 StatsCard(since, sesiones)
                 SyncCard(synced, onSync = {
                     cloudVm.syncProfile(mapOf("mode" to "aligna", "sessions" to sesiones.size)) { synced = it }
@@ -339,7 +373,7 @@ fun ProfileScreen(
 }
 
 @Composable
-private fun UserCard(name: String?, since: String?, sesiones: List<com.aligna.health.domain.model.Sesion>, editing: Boolean, draft: String, onDraft: (String) -> Unit, onEdit: (Boolean) -> Unit, onSave: () -> Unit) {
+private fun UserCard(name: String?, since: String?, sesiones: List<com.aligna.health.domain.model.Sesion>, editing: Boolean, draft: String, justSaved: Boolean, onDraft: (String) -> Unit, onEdit: (Boolean) -> Unit, onSave: () -> Unit) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(20.dp)) {
             Text(
@@ -361,6 +395,13 @@ private fun UserCard(name: String?, since: String?, sesiones: List<com.aligna.he
                 }
             } else {
                 Text(name ?: "—", style = MaterialTheme.typography.titleLarge)
+                if (justSaved) {
+                    Text(
+                        stringResource(R.string.profile_saved),
+                        color = MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
                 TextButton(onClick = { onEdit(true) }) { Text(stringResource(R.string.profile_name)) }
             }
         }

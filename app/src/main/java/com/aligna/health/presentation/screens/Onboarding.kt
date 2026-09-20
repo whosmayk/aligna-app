@@ -41,7 +41,7 @@ fun OnboardingScreen(onDone: () -> Unit, vm: OnboardingViewModel = hiltViewModel
     BoxWithConstraints(Modifier.fillMaxSize()) {
         if (maxWidth > maxHeight) {
             // Landscape: marca + bullets izq. + CTA der.
-            Row(Modifier.fillMaxSize().padding(24.dp), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+            Row(Modifier.fillMaxSize().padding(24.dp).verticalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
                     Box(
                         modifier = Modifier.size(88.dp)
@@ -82,7 +82,7 @@ fun OnboardingScreen(onDone: () -> Unit, vm: OnboardingViewModel = hiltViewModel
             }
         } else {
             Column(
-                Modifier.fillMaxSize().padding(24.dp),
+                Modifier.fillMaxSize().padding(24.dp).verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.Center
             ) {
                 Box(
@@ -146,7 +146,10 @@ fun ModeSelectionScreen(onPick: () -> Unit, vm: OnboardingViewModel = hiltViewMo
     BoxWithConstraints(Modifier.fillMaxSize()) {
         if (maxWidth > maxHeight) {
             // Landscape: tarjetas lado a lado.
-            Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center) {
+            Column(
+                Modifier.fillMaxSize().padding(24.dp).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.Center
+            ) {
                 Text(stringResource(R.string.mode_pick), style = MaterialTheme.typography.headlineMedium)
                 Text(
                     stringResource(R.string.mode_change_hint),
@@ -174,7 +177,10 @@ fun ModeSelectionScreen(onPick: () -> Unit, vm: OnboardingViewModel = hiltViewMo
                 }
             }
         } else {
-            Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center) {
+            Column(
+                Modifier.fillMaxSize().padding(24.dp).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.Center
+            ) {
                 Text(stringResource(R.string.mode_pick), style = MaterialTheme.typography.headlineMedium)
                 Text(
                     stringResource(R.string.mode_change_hint),

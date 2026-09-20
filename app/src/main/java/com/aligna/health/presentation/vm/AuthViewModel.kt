@@ -23,36 +23,51 @@ class AuthViewModel @Inject constructor(
     private val _result = MutableStateFlow<AuthResult?>(null)
     val result: StateFlow<AuthResult?> = _result
 
+    private val _isBusy = MutableStateFlow(false)
+    val isBusy: StateFlow<Boolean> = _isBusy
+
     fun clearResult() { _result.value = null }
 
+    /** Error de biometría del sistema (huella fallida/cancelada): se muestra como texto. */
+    fun bioError() { _result.value = AuthResult.Error("bio") }
+
     fun register(u: String, pin: String, pin2: String, recovery: String) = viewModelScope.launch {
+        _isBusy.value = true
         _result.value = when {
             u.isBlank() || pin.isBlank() || recovery.isBlank() -> AuthResult.Error("empty")
             pin.length != 4 || !pin.all { it.isDigit() } -> AuthResult.Error("pin")
             pin != pin2 -> AuthResult.Error("mismatch")
             else -> auth.register(u, pin, recovery)
         }
+        _isBusy.value = false
     }
 
     fun login(u: String, pin: String) = viewModelScope.launch {
+        _isBusy.value = true
         _result.value = when {
             u.isBlank() || pin.isBlank() -> AuthResult.Error("empty")
             else -> auth.login(u, pin)
         }
+        _isBusy.value = false
     }
 
     fun recover(u: String, word: String, pin: String) = viewModelScope.launch {
+        _isBusy.value = true
         _result.value = when {
             u.isBlank() || word.isBlank() || pin.isBlank() -> AuthResult.Error("empty")
+            pin.length != 4 || !pin.all { it.isDigit() } -> AuthResult.Error("pin")
             else -> auth.recover(u, word, pin)
         }
+        _isBusy.value = false
     }
 
     /** Llamar solo tras éxito del BiometricPrompt del sistema. */
     fun biometricLogin() = viewModelScope.launch {
-        val last = lastUser.value ?: return@launch
+        _isBusy.value = true
+        val last = lastUser.value ?: return@launch.also { _isBusy.value = false }
         auth.loginWithStored(last)
         _result.value = AuthResult.Ok
+        _isBusy.value = false
     }
 
     fun logout() = viewModelScope.launch { auth.logout() }

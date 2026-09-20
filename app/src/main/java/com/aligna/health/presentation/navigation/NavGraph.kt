@@ -209,7 +209,11 @@ fun AlignaNavGraph() {
                 }
                 composable(Routes.RECOVERY) {
                     RecoveryScreen(
-                        onOk = { nav.navigate(Routes.MODE_SELECTION) },
+                        onOk = {
+                            nav.navigate(Routes.MODE_SELECTION) {
+                                popUpTo(Routes.RECOVERY) { inclusive = true }
+                            }
+                        },
                         onLogin = { nav.popBackStack() }
                     )
                 }

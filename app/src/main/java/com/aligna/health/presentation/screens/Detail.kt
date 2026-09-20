@@ -43,12 +43,6 @@ fun ExerciseDetailScreen(
                 Row(Modifier.fillMaxSize().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                     Column(Modifier.weight(1f)) {
                         VideoPlayer(e.videoUrl, modifier = Modifier.fillMaxWidth().weight(1f).clip(MaterialTheme.shapes.medium))
-                        Spacer(Modifier.height(8.dp))
-                        Text(
-                            stringResource(R.string.video_placeholder_short),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
                     }
                     Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
                         DetailInfo(e = e)
@@ -60,11 +54,6 @@ fun ExerciseDetailScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     VideoPlayer(e.videoUrl, modifier = Modifier.fillMaxWidth().height(220.dp).clip(MaterialTheme.shapes.medium))
-                    Text(
-                        stringResource(R.string.video_placeholder),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
                     DetailInfo(e = e)
                 }
             }

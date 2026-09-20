@@ -55,6 +55,8 @@
     <string name="auth_biometric">Sign in with fingerprint</string>
     <string name="auth_biometric_title">Unlock Aligna</string>
     <string name="auth_biometric_sub">Use your fingerprint or face to sign in</string>
+    <string name="auth_bio_error">Could not verify biometrics, try again</string>
+    <string name="auth_recovered_ok">PIN updated, signing in…</string>
     <string name="contact_title">Contact</string>
     <string name="contact_body">Questions or support? Reach us on your favorite channel.</string>
     <string name="contact_whatsapp">WhatsApp</string>
@@ -63,6 +65,10 @@
     <string name="contact_sms">Text message</string>
     <string name="contact_message">Your message</string>
     <string name="contact_sent">Message saved ✓</string>
+    <string name="contact_no_app">No app available to open this link</string>
+    <string name="action_delete">Delete</string>
+    <string name="delete_confirm_title">Delete message?</string>
+    <string name="delete_confirm_body">This cannot be undone.</string>
     <string name="rate_title">Rate the app</string>
     <string name="rate_body">Does Aligna help you? Your rating makes us better.</string>
     <string name="rate_thanks">Thanks for your rating!</string>
@@ -70,6 +76,7 @@
     <string name="profile_name">Name</string>
     <string name="profile_member_since">Member since</string>
     <string name="profile_sessions">Completed sessions</string>
+    <string name="profile_saved">Name saved ✓</string>
     <string name="terms_title">Terms and help</string>
     <string name="settings_language">Language / Idioma / Idioma</string>
     <string name="settings_theme">Theme</string>
@@ -96,6 +103,9 @@
     <string name="footer_note">Technique feedback, not medical diagnoses.</string>
     <string name="video_placeholder">Temporary demo video (placeholder) — it will be replaced by the exercise\'s own video.</string>
     <string name="video_placeholder_short">Temporary demo video (placeholder).</string>
+    <string name="video_error">Could not load the video</string>
+    <string name="video_retry">Retry</string>
+    <string name="video_open_browser">Open in browser</string>
     <string name="session_manual">Manual session</string>
     <string name="session_manual_hint">Video + timer (camera AI is in the button below).</string>
     <string name="session_reps_ok">Correct reps</string>
@@ -147,7 +157,7 @@
     <string name="terms_3">3. Only profile, messages and ratings may sync to the cloud if you accept.</string>
     <string name="terms_4">4. The camera is processed on-device with MediaPipe; no image leaves your phone.</string>
     <string name="terms_5">5. In case of pain or injury, consult a health professional.</string>
-    <string name="terms_6">6. License: Aligna is delivered as an academic project; demo videos are educational placeholders.</string>
+    <string name="terms_6">6. License: Aligna is delivered as an academic project; demo videos are freely licensed for education.</string>
     <string name="help_title">Quick help</string>
     <string name="help_1">• Place your phone 2–3 m away with good light.</string>
     <string name="help_2">• Keep your full body visible.</string>

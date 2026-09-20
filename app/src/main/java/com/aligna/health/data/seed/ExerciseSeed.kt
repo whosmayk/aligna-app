@@ -4,72 +4,79 @@ import com.aligna.health.data.local.entity.EjercicioEntity
 
 /**
  * Fase 1: biblioteca inicial de 14 ejercicios (7 rehab + 7 entreno).
- * Videos PLACEHOLDER públicos (~15 s). Se reemplazarán por videos propios
- * con descarga on-demand por categoría (MP4 H.264 720p) en Fase 4.
+ * Videos demo gratuitos (Wikimedia Commons, licencias libres) en streaming:
+ * no van empaquetados, la app los carga solo con internet.
  */
 object ExerciseSeed {
 
-    private const val V1 = "https://download.samplelib.com/mp4/sample-10s.mp4"
-    private const val V2 = "https://download.samplelib.com/mp4/sample-5s.mp4"
-    private const val V3 = "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
-    private const val V4 = "https://filesamples.com/samples/video/mp4/sample_640x360.mp4"
-    private const val V5 = "https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/360/Big_Buck_Bunny_360_10s_1MB.mp4"
+    private const val COMMONS = "https://commons.wikimedia.org/wiki/Special:FilePath/"
+    private const val SQUAT = "${COMMONS}Squat%20-%20exercise%20demonstration%20video.webm"
+    private const val DEADLIFT = "${COMMONS}Deadlift%20-%20exercise%20demonstration%20video.webm"
+    private const val PRESS = "${COMMONS}Shoulder%20press%20-%20exercise%20demonstration%20video.webm"
+    private const val ROW = "${COMMONS}Bent-over%20row%20-%20exercise%20demonstration%20video.webm"
+    private const val PULLUP = "${COMMONS}Pull-ups%20-%20exercise%20demonstration%20video.webm"
+    private const val LEGRAISE = "${COMMONS}Leg%20raises%20-%20exercise%20demonstration%20video.webm"
+    private const val BURPEE = "${COMMONS}Burpee.webm"
+    private const val XBURPEE = "${COMMONS}CrossFit%20Burpee.webm"
+    private const val SPRAWL = "${COMMONS}Sprawl%20Exercise.webm"
+    private const val JACKS = "${COMMONS}Jumping%20jacks%20and%20burpees.webm"
+    private const val LUNGE = "${COMMONS}Kettlebell%20Lunge%20and%20Twist.webm"
 
     // descripcion | puntos clave (|) | errores IA (|) — formato compacto para el seed
     val all: List<EjercicioEntity> = listOf(
-        e("shoulder-flexion", "Elevación frontal de hombro", "REHABILITACION", "Hombro", 1, V1,
+        e("shoulder-flexion", "Elevación frontal de hombro", "REHABILITACION", "Hombro", 1, PRESS,
             "Eleva el brazo al frente hasta la altura del hombro de forma controlada.",
             "Hombro relajado sin encoger trapecio|Codo casi extendido|Tronco estable sin arquear lumbar",
             "Elevación excesiva de trapecio|Compensación cervical|Arco lumbar"),
-        e("shoulder-rotation", "Rotación externa de hombro", "REHABILITACION", "Hombro", 1, V2,
+        e("shoulder-rotation", "Rotación externa de hombro", "REHABILITACION", "Hombro", 1, PULLUP,
             "Con codo pegado al cuerpo a 90°, rota el antebrazo hacia fuera.",
             "Codo fijo al costado|Movimiento lento y controlado|Muñeca neutra",
             "Separación del codo del tronco|Encorvamiento de hombro|Movimiento brusco"),
-        e("glute-bridge", "Puente de glúteo", "REHABILITACION", "Cadera", 1, V3,
+        e("glute-bridge", "Puente de glúteo", "REHABILITACION", "Cadera", 1, LEGRAISE,
             "Acostado boca arriba, eleva la cadera apretando glúteos.",
             "Rodillas alineadas con caderas|Glúteos activos arriba 2 s|Respiración continua",
             "Hiperextensión lumbar|Rodillas que se juntan|Apnea durante el esfuerzo"),
-        e("assisted-squat", "Sentadilla asistida con silla", "REHABILITACION", "Pierna", 1, V4,
+        e("assisted-squat", "Sentadilla asistida con silla", "REHABILITACION", "Pierna", 1, SQUAT,
             "Siéntate y levántate de una silla controlando el movimiento.",
             "Peso en talones|Rodillas siguen la punta del pie|Espalda larga",
             "Rodillas colapsan hacia dentro|Torso se desploma|Impulso con brazos"),
-        e("heel-raises", "Elevación de talones", "REHABILITACION", "Pantorrilla", 1, V5,
+        e("heel-raises", "Elevación de talones", "REHABILITACION", "Pantorrilla", 1, BURPEE,
             "De pie, elévate sobre las puntas y baja lento.",
             "Subida completa|Bajada en 3 s|Apoyo para equilibrio si hace falta",
             "Rebote abajo|Apoyo solo en un pie|Tronco inclinado adelante"),
-        e("seated-knee-extension", "Extensión de rodilla sentado", "REHABILITACION", "Rodilla", 2, V1,
+        e("seated-knee-extension", "Extensión de rodilla sentado", "REHABILITACION", "Rodilla", 2, LEGRAISE,
             "Sentado, extiende la rodilla hasta alinear el muslo con la pierna.",
             "Espalda apoyada|Pausa de 2 s arriba|Bajada controlada",
             "Balanceo del tronco|Bloqueo brusco de rodilla|Subir con impulso"),
-        e("hip-abduction", "Abducción de cadera de pie", "REHABILITACION", "Cadera", 2, V2,
+        e("hip-abduction", "Abducción de cadera de pie", "REHABILITACION", "Cadera", 2, JACKS,
             "De pie con apoyo, separa la pierna lateralmente sin inclinarte.",
             "Tronco vertical|Punta del pie al frente|Rango sin dolor",
             "Inclinación lateral del tronco|Rotación externa del pie|Subir el hombro"),
-        e("squat", "Sentadilla", "ENTRENAMIENTO", "Pierna", 2, V3,
+        e("squat", "Sentadilla", "ENTRENAMIENTO", "Pierna", 2, SQUAT,
             "Baja caderas hasta muslos paralelos manteniendo el pecho alto.",
             "Rodillas alineadas con pies|Torso inclinado < 45°|Talones pegados al suelo",
             "Valgo de rodilla|Torso excesivamente inclinado|Talones que se levantan"),
-        e("romanian-deadlift", "Peso muerto rumano", "ENTRENAMIENTO", "Espalda", 3, V4,
+        e("romanian-deadlift", "Peso muerto rumano", "ENTRENAMIENTO", "Espalda", 3, DEADLIFT,
             "Bisagra de cadera con espalda neutra, barra cerca de las piernas.",
             "Columna neutra todo el recorrido|Bisagra desde la cadera|Barra pegada al cuerpo",
             "Flexión lumbar|Barra separada del cuerpo|Hiperextensión arriba"),
-        e("shoulder-press", "Press de hombro", "ENTRENAMIENTO", "Hombro", 2, V5,
+        e("shoulder-press", "Press de hombro", "ENTRENAMIENTO", "Hombro", 2, PRESS,
             "Empuja hacia arriba sin arquear la zona lumbar.",
             "Codos ligeramente al frente|Core activo|Bajada hasta mentón",
             "Arco lumbar excesivo|Codos totalmente abiertos|Encorvar cervicales"),
-        e("pushup", "Flexiones", "ENTRENAMIENTO", "Pecho", 2, V1,
+        e("pushup", "Flexiones", "ENTRENAMIENTO", "Pecho", 2, XBURPEE,
             "Cuerpo en línea recta, baja el pecho hasta casi tocar el suelo.",
             "Cuerpo rígido como tabla|Codos a ~45°|Rango completo",
             "Cadera hundida|Codos totalmente abiertos|Medio rango"),
-        e("plank", "Plancha", "ENTRENAMIENTO", "Core", 1, V2,
+        e("plank", "Plancha", "ENTRENAMIENTO", "Core", 1, SPRAWL,
             "Mantén el cuerpo recto apoyado en antebrazos y puntas.",
             "Cadera a la altura de hombros|Glúteos y abdomen activos|Cuello neutro",
             "Cadera caída o elevada|Apnea|Mirada al frente forzando cervical"),
-        e("lunge", "Zancadas", "ENTRENAMIENTO", "Pierna", 2, V3,
+        e("lunge", "Zancadas", "ENTRENAMIENTO", "Pierna", 2, LUNGE,
             "Paso largo al frente, baja hasta 90° en ambas rodillas.",
             "Rodilla delantera sobre el tobillo|Tronco vertical|Paso amplio",
             "Rodilla sobrepasa la punta del pie|Tronco inclinado|Pasos cortos"),
-        e("bent-over-row", "Remo inclinado", "ENTRENAMIENTO", "Espalda", 3, V4,
+        e("bent-over-row", "Remo inclinado", "ENTRENAMIENTO", "Espalda", 3, ROW,
             "Tronco inclinado ~45°, tira los codos atrás apretando escápulas.",
             "Espalda neutra|Escápulas se juntan|Codos pegados al cuerpo",
             "Joroba dorsal|Tirón con impulso|Cuello colgando")

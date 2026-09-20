@@ -1,35 +1,35 @@
-# AGENTS.md — FormCheck AI
+# AGENTS.md — Aligna (`com.aligna.health`)
 
-> Greenfield repo. Only source of truth is `FormCheck_AI_Plan_Completo_InnovaTec.md`. No code, no Gradle project, no git yet.
+> Background: `FormCheck_AI_Plan_Completo_InnovaTec.md` is the original product plan. Code is now source of truth; trust build files over prose when they conflict.
 
-## What this is
-Android app (Kotlin): exercise demo videos + real-time on-device posture correction via camera. Dual mode: Rehabilitación / Entrenamiento. Offline-first, privacy by design.
+Android app (Kotlin + Compose): exercise demos + on-device posture correction. Dual mode Rehabilitación/Entrenamiento. Offline-first, privacy by design.
 
-## Stack (do not substitute without reason)
-- Kotlin + Jetpack Compose + Navigation Compose
-- MVVM + Clean Architecture, Hilt for DI
-- CameraX + MediaPipe Pose Landmarker (33 landmarks)
-- Room (Sesión/Ejercicio/Plan) + DataStore (settings/plans)
-- Media3 (ExoPlayer) for videos, native TextToSpeech, WorkManager for reminders
-- Coroutines + Flow
+## Commands (exact — agent will guess these wrong)
+- `export JAVA_HOME=/Users/whosmayk/.gradle/jdks/jdk-17/Contents/Home` first. Studio JBR is Java 25 and breaks Gradle 8.13.
+- `./gradlew assembleDebug` (AGP 8.13.2 / Gradle 8.13 / Kotlin 2.0.20 — see `gradle/libs.versions.toml`, never hardcode versions elsewhere).
+- Focused test: `./gradlew testDebugUnitTest --tests "com.aligna.health.analysis.AnalysisTest"` (only pure-JVM suite: angles, 33-pt FakePose, RepCounter).
+- Install: `adb -r app/build/outputs/apk/debug/app-debug.apk`. Emulator is usually at `127.0.0.1:6555`.
+- After any `tasks-vision` bump (current `0.10.26`): `zipalign -c -P 16 -v 4 app-debug.apk | grep tasks-vision` must print `Verification successful`.
 
-## Hard constraints
-- 100% on-device inference. Never send images/video to servers.
-- Offline must work (videos + model bundled or downloaded on demand, not streamed).
-- Medical disclaimer visible from first build. Never emit diagnoses — technique feedback only.
-- Angle-from-landmarks + per-exercise configurable rule thresholds (e.g. squat: knee angle, knee-over-toe, torso lean). No hardcoded magic numbers in UI.
-- Degraded mode for low-end devices: video + timer without IA.
+## Never do
+- No `applicationIdSuffix` in any build type (`app/google-services.json` is pinned to `com.aligna.health`, Firebase project `aligna-258c5`).
+- No `FOREGROUND_SERVICE` permission (no FGS used). Manifest stays at `INTERNET / ACCESS_NETWORK_STATE / CAMERA / POST_NOTIFICATIONS` + `camera.required=false`.
+- `MainActivity` must stay `FragmentActivity` (Biometric) and read `UiPrefs` synchronously before `super.onCreate` — no `runBlocking` on startup, no `!!`.
+- 100% on-device pose inference. Room holds health data (`Sesion/Ejercicio/Plan/User`); Firestore holds only `mensajes_contacto / valoraciones / perfiles` with `SyncResult.SYNCED/QUEUED`. Never send images/video or health rows to Firestore.
+- Disclaimer visible from first build; technique feedback only, never diagnoses.
+- Rule thresholds live in `analysis/ExerciseRules.kt` + `R.string.rule_*` — no magic numbers in UI. Videos MP4 H.264 720p on-demand, not bundled.
 
-## Build order (from plan roadmap)
-1. Phase 0: init Android Studio project + packages/architecture base.
-2. Phase 1: full UI + Room/DataStore + Media3 playback, 12–15 exercises with placeholder videos. No IA yet.
-3. Phase 2: CameraX + MediaPipe + skeleton overlay + angle calc + rep counting + error rules.
-4. Phase 3: visual/voice feedback + PiP demo video + session summary + pain/effort (1–10) log.
-5. Phase 4: weekly plans, notifications, history/stats, onboarding, permission/error handling.
-6. Validate each phase before advancing. UI-first, MediaPipe only after screens + data exist.
+## Where things live (single `:app` module)
+- `data/` Room (`aligna.db`, `fallbackToDestructiveMigration`) + `data/prefs/UiPrefs.kt` (`SharedPreferences "aligna_ui"` for lang/theme, sync-safe) vs `data/prefs/PrefsRepository.kt` + `AlignaApp.prefsStore` (DataStore for the rest). DI in `di/AppModule.kt` (`SingletonComponent`).
+- `domain/` models + repository interfaces; `data/repository/` impls; `presentation/` screens + `vm/` + `navigation/NavGraph.kt`.
+- `analysis/` (`PoseLandmarkerHelper` LIVE_STREAM, throttle 33ms; `ModelManager`; `FakePoseProvider`; `RepCounter`), `camera/` (`CameraSessionScreen` = `SessionViewer`+`SessionPanel`, `PoseOverlay`), `speech/VoiceCoach.kt` (`engineOk` gate), `work/ReminderWorker.kt`, `i18n/LocaleManager.kt`.
+- Nav option A: bottom tabs only `HOME/LIBRARY/HISTORY/PLANS`; drawer only secondaries (`PROFILE/CONTACT/RATE/TERMS/SETTINGS`); `NO_CHROME = SPLASH/LOGIN/REGISTER/RECOVERY/ONBOARDING/MODE_SELECTION`; `goTab { saveState, restoreState, singleTop }`.
+- i18n ES/EN/PT: `res/values/ + values-en/ + values-pt/strings.xml` must stay in parity (chrome, rules, voice, exercise content via `data/seed/ExerciseContent.kt`). Auth is local only: PIN SHA-256 + recovery word + `BiometricPrompt`.
 
-## When initializing the project
-- Standard Android structure expected: `app/src/main/java/...` with `data/`, `domain/`, `presentation/` layers.
-- Use Gradle wrapper (`./gradlew assembleDebug`, `./gradlew test`) once created — currently no build files exist.
-- Keep APK size in mind: videos via on-demand download by category, MP4 H.264 720p, not bundled all at once.
-- Physical-device testing required for camera/IA (emulator insufficient); optimize camera resolution + inference frequency for battery/FPS.
+## UI contract (learned from scroll fixes — do not regress)
+- Header goes *inside* the lazy container (`LazyColumn` / `LazyVerticalGrid` with `GridItemSpan(maxLineSpan)`), never fixed above a small scroll area.
+- Landscape = `BoxWithConstraints(maxWidth > maxHeight)`; every landscape branch needs `verticalScroll`. Centered portrait columns need it too for short screens.
+- Remote origin `git@github.com:whosmayk/aligna-app.git`, branch `main`. Never commit secrets.
+
+## Emulator limits
+- No camera / no TTS → `FakePoseProvider` `[DEMO]` mode + `Voz N/D` button is expected, not a bug. Physical device required for real pose/voice; keep camera resolution + inference frequency low for battery/FPS.
