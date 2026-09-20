@@ -28,6 +28,10 @@
     <string name="settings_title">Ajustes</string>
     <string name="settings_degraded">Modo sem IA (só vídeo + timer)</string>
     <string name="home_plan_today">Plano de hoje</string>
+    <string name="home_how_title">Como funciona</string>
+    <string name="home_how_1">1. Assista ao vídeo demo do exercício</string>
+    <string name="home_how_2">2. Execute-o em frente à câmera</string>
+    <string name="home_how_3">3. Receba correção em tempo real e salve sua sessão</string>
     <string name="home_streak">Sequência</string>
     <string name="home_open_library">Abrir biblioteca</string>
     <string name="tab_home">Início</string>

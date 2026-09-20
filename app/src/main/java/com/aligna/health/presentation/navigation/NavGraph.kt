@@ -43,8 +43,8 @@ private data class Tab(val route: String, val labelRes: Int, val icon: ImageVect
 private val TABS = listOf(
     Tab(Routes.HOME, R.string.tab_home, Icons.Filled.Home),
     Tab(Routes.LIBRARY, R.string.tab_library, Icons.Filled.Search),
-    Tab(Routes.HISTORY, R.string.tab_history, Icons.Filled.Refresh),
-    Tab(Routes.PLANS, R.string.tab_plans, Icons.Filled.DateRange)
+    Tab(Routes.PLANS, R.string.tab_plans, Icons.Filled.DateRange),
+    Tab(Routes.HISTORY, R.string.tab_history, Icons.Filled.Refresh)
 )
 
 /** Drawer solo secundarios (Material 3: no duplica la barra inferior). */
@@ -227,8 +227,6 @@ fun AlignaNavGraph() {
                 }) }
             composable(Routes.HOME) {
                 HomeScreen(
-                    onOpenLibrary = { nav.navigate(Routes.LIBRARY) },
-                    onOpenPlans = { nav.navigate(Routes.PLANS) },
                     onOpenDetail = { id -> nav.navigate(Routes.exerciseDetail(id)) }
                 )
             }

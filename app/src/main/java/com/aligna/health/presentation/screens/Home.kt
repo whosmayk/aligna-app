@@ -17,7 +17,6 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.aligna.health.R
 import com.aligna.health.domain.model.Ejercicio
-import com.aligna.health.presentation.components.EmptyState
 import com.aligna.health.presentation.components.HeroCard
 import com.aligna.health.presentation.components.LevelChip
 import com.aligna.health.presentation.components.ModeBadge
@@ -26,8 +25,6 @@ import com.aligna.health.presentation.vm.HomeViewModel
 
 @Composable
 fun HomeScreen(
-    onOpenLibrary: () -> Unit,
-    onOpenPlans: () -> Unit,
     onOpenDetail: (String) -> Unit,
     vm: HomeViewModel = hiltViewModel()
 ) {
@@ -53,12 +50,7 @@ fun HomeScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     item { SectionTitle(stringResource(R.string.home_plan_today)) }
-                    planContent(plan, onOpenDetail, onOpenPlans)
-                    item {
-                        OutlinedButton(onClick = onOpenLibrary, modifier = Modifier.fillMaxWidth()) {
-                            Text(stringResource(R.string.home_open_library))
-                        }
-                    }
+                    planContent(plan, onOpenDetail)
                 }
             }
         } else {
@@ -69,12 +61,7 @@ fun HomeScreen(
             ) {
                 item { HeroContent(modo = modo, racha = racha) }
                 item { SectionTitle(stringResource(R.string.home_plan_today)) }
-                planContent(plan, onOpenDetail, onOpenPlans)
-                item {
-                    OutlinedButton(onClick = onOpenLibrary, modifier = Modifier.fillMaxWidth()) {
-                        Text(stringResource(R.string.home_open_library))
-                    }
-                }
+                planContent(plan, onOpenDetail)
                 item {
                     Text(
                         stringResource(R.string.footer_note),
@@ -89,17 +76,11 @@ fun HomeScreen(
 
 private fun androidx.compose.foundation.lazy.LazyListScope.planContent(
     plan: List<Ejercicio>,
-    onOpenDetail: (String) -> Unit,
-    onOpenPlans: () -> Unit
+    onOpenDetail: (String) -> Unit
 ) {
     if (plan.isEmpty()) {
         item {
-            EmptyState(stringResource(R.string.empty_plan))
-        }
-        item {
-            Button(onClick = onOpenPlans, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.home_create_plan))
-            }
+            HowItWorksCard()
         }
     } else {
         items(plan) { e ->
@@ -128,6 +109,23 @@ private fun androidx.compose.foundation.lazy.LazyListScope.planContent(
             ) {
                 Text(stringResource(R.string.home_continue_plan))
             }
+        }
+    }
+}
+
+@Composable
+private fun HowItWorksCard() {
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            SectionTitle(stringResource(R.string.home_how_title))
+            Text(stringResource(R.string.home_how_1), style = MaterialTheme.typography.bodyMedium)
+            Text(stringResource(R.string.home_how_2), style = MaterialTheme.typography.bodyMedium)
+            Text(stringResource(R.string.home_how_3), style = MaterialTheme.typography.bodyMedium)
+            Text(
+                stringResource(R.string.onboarding_camera_tip),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.primary
+            )
         }
     }
 }

@@ -28,6 +28,10 @@
     <string name="settings_title">Settings</string>
     <string name="settings_degraded">No-AI mode (video + timer only)</string>
     <string name="home_plan_today">Today\'s plan</string>
+    <string name="home_how_title">How it works</string>
+    <string name="home_how_1">1. Watch the exercise demo video</string>
+    <string name="home_how_2">2. Perform it in front of the camera</string>
+    <string name="home_how_3">3. Get real-time correction and save your session</string>
     <string name="home_streak">Streak</string>
     <string name="home_open_library">Open library</string>
     <string name="tab_home">Home</string>
