@@ -178,6 +178,7 @@
     <string name="detail_desc">Descrição</string>
     <string name="bio_unavailable">Biometria indisponível neste dispositivo</string>
     <string name="nav_cd_menu">menu</string>
+    <string name="nav_cd_back">voltar</string>
     <string name="nav_cd_plan">plano</string>
     <string name="nav_cd_settings">ajustes</string>
     <string name="mode_short_rehab">Reab</string>

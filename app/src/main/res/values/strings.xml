@@ -179,6 +179,7 @@
     <string name="detail_desc">Descripción</string>
     <string name="bio_unavailable">Biometría no disponible en este dispositivo</string>
     <string name="nav_cd_menu">menú</string>
+    <string name="nav_cd_back">atrás</string>
     <string name="nav_cd_plan">plan</string>
     <string name="nav_cd_settings">ajustes</string>
     <string name="mode_short_rehab">Rehab</string>

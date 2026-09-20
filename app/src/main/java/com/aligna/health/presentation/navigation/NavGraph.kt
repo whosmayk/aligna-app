@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Close
@@ -60,6 +61,12 @@ private val NO_CHROME = setOf(
     Routes.ONBOARDING, Routes.MODE_SELECTION
 )
 
+/** Pantallas de enfoque total (ejercicio en curso): sin barra inferior. */
+private fun isFocusRoute(route: String?): Boolean {
+    if (route == null) return false
+    return route.startsWith("live_session/") || route.startsWith("camera_session/")
+}
+
 private fun goTab(nav: NavHostController, route: String) {
     nav.navigate(route) {
         popUpTo(nav.graph.findStartDestination().id) { saveState = true }
@@ -75,7 +82,10 @@ fun AlignaNavGraph() {
     val entry by nav.currentBackStackEntryAsState()
     val current = entry?.destination?.route
     val showChrome = current != null && current !in NO_CHROME
-    val showTabs = current in TABS.map { it.route }
+    // Barra inferior persistente (con Inicio) en todo lo que tenga chrome,
+    // salvo ejercicio en curso. Volver a Inicio = 1 tap en su pestaña.
+    val showTabs = showChrome && !isFocusRoute(current)
+    val isTopLevel = current in TABS.map { it.route }
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
     val authVm: AuthViewModel = hiltViewModel()
@@ -133,19 +143,13 @@ fun AlignaNavGraph() {
                     TopAppBar(
                         title = { Text("Aligna") },
                         navigationIcon = {
-                            IconButton(onClick = { scope.launch { drawerState.open() } }) {
-                                Icon(Icons.Filled.Menu, contentDescription = stringResource(R.string.nav_cd_menu))
-                            }
-                        },
-                        actions = {
-                            if (current != Routes.PLANS) {
-                                IconButton(onClick = { goTab(nav, Routes.PLANS) }) {
-                                    Icon(Icons.Filled.DateRange, contentDescription = stringResource(R.string.nav_cd_plan))
+                            if (isTopLevel) {
+                                IconButton(onClick = { scope.launch { drawerState.open() } }) {
+                                    Icon(Icons.Filled.Menu, contentDescription = stringResource(R.string.nav_cd_menu))
                                 }
-                            }
-                            if (current != Routes.SETTINGS) {
-                                IconButton(onClick = { goTab(nav, Routes.SETTINGS) }) {
-                                    Icon(Icons.Filled.Settings, contentDescription = stringResource(R.string.nav_cd_settings))
+                            } else {
+                                IconButton(onClick = { nav.popBackStack() }) {
+                                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.nav_cd_back))
                                 }
                             }
                         }

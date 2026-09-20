@@ -116,7 +116,9 @@ class SettingsViewModel @Inject constructor(
     val degraded = prefs.degraded.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
     val lang: StateFlow<String> = ui.lang
     val theme: StateFlow<String> = ui.theme
+    val modo = prefs.modo.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
     fun setDegraded(v: Boolean) = viewModelScope.launch { prefs.setDegraded(v) }
     fun setLang(l: String) = ui.setLang(l)
     fun setTheme(t: String) = ui.setTheme(t)
+    fun setModo(m: String) = viewModelScope.launch { prefs.setModo(m) }
 }

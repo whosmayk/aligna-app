@@ -25,6 +25,7 @@ fun SettingsScreen(
     val degraded by vm.degraded.collectAsState()
     val lang by vm.lang.collectAsState()
     val theme by vm.theme.collectAsState()
+    val modo by vm.modo.collectAsState()
     val activity = LocalContext.current as? Activity
     var langMenu by remember { mutableStateOf(false) }
     var themeMenu by remember { mutableStateOf(false) }
@@ -40,6 +41,7 @@ fun SettingsScreen(
             Row(Modifier.fillMaxSize().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(stringResource(R.string.settings_title), style = MaterialTheme.typography.headlineMedium)
+                    ModeCard(modo, onPick = { vm.setModo(it) })
                     LanguageCard(langName, langMenu, onLangMenu = { langMenu = it }, onPick = {
                         langMenu = false
                         vm.setLang(it)
@@ -63,6 +65,7 @@ fun SettingsScreen(
         } else {
             Column(Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(R.string.settings_title), style = MaterialTheme.typography.headlineMedium)
+                ModeCard(modo, onPick = { vm.setModo(it) })
                 LanguageCard(langName, langMenu, onLangMenu = { langMenu = it }, onPick = {
                     langMenu = false
                     vm.setLang(it)
@@ -80,6 +83,36 @@ fun SettingsScreen(
                     Text(stringResource(R.string.action_logout))
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun ModeCard(modo: String?, onPick: (String) -> Unit) {
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            SectionTitle(stringResource(R.string.mode_pick))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(
+                    "REHABILITACION" to stringResource(R.string.mode_rehab),
+                    "ENTRENAMIENTO" to stringResource(R.string.mode_training)
+                ).forEach { (code, name) ->
+                    if (modo == code) {
+                        Button(onClick = { onPick(code) }, modifier = Modifier.weight(1f)) {
+                            Text(name)
+                        }
+                    } else {
+                        OutlinedButton(onClick = { onPick(code) }, modifier = Modifier.weight(1f)) {
+                            Text(name)
+                        }
+                    }
+                }
+            }
+            Text(
+                stringResource(R.string.mode_change_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }
