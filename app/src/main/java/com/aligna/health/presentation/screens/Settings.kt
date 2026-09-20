@@ -14,18 +14,33 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.aligna.health.BuildConfig
 import com.aligna.health.R
 import com.aligna.health.presentation.components.SectionTitle
+import com.aligna.health.presentation.vm.CloudViewModel
+import com.aligna.health.presentation.vm.HistoryViewModel
+import com.aligna.health.presentation.vm.ProfileViewModel
 import com.aligna.health.presentation.vm.SettingsViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
     onLogout: () -> Unit,
-    vm: SettingsViewModel = hiltViewModel()
+    vm: SettingsViewModel = hiltViewModel(),
+    profileVm: ProfileViewModel = hiltViewModel(),
+    history: HistoryViewModel = hiltViewModel(),
+    cloudVm: CloudViewModel = hiltViewModel()
 ) {
     val degraded by vm.degraded.collectAsState()
     val lang by vm.lang.collectAsState()
     val theme by vm.theme.collectAsState()
     val modo by vm.modo.collectAsState()
+    val name by profileVm.username.collectAsState()
+    val sesiones by history.sesiones.collectAsState()
+
+    // Sincronizado automático del perfil al cambiar el modo (silencioso).
+    LaunchedEffect(name, modo, sesiones.size) {
+        val u = name ?: return@LaunchedEffect
+        cloudVm.syncProfile(mapOf("name" to u, "mode" to (modo ?: ""), "sessions" to sesiones.size))
+    }
+
     val activity = LocalContext.current as? Activity
     var langMenu by remember { mutableStateOf(false) }
     var themeMenu by remember { mutableStateOf(false) }

@@ -82,7 +82,7 @@
     <string name="profile_member_since">Membro desde</string>
     <string name="profile_sessions">Sessões concluídas</string>
     <string name="profile_saved">Nome salvo ✓</string>
-    <string name="terms_title">Termos e ajuda</string>
+    <string name="terms_title">Termos</string>
     <string name="settings_language">Idioma / Language / Idioma</string>
     <string name="settings_theme">Tema</string>
     <string name="theme_light">Claro</string>
@@ -159,7 +159,7 @@
     <string name="profile_synced">Perfil sincronizado ✓</string>
     <string name="terms_1">1. O Aligna dá feedback de técnica, não diagnósticos.</string>
     <string name="terms_2">2. Seus dados de saúde (sessões, dor) vivem só no seu dispositivo (Room).</string>
-    <string name="terms_3">3. Só perfil, mensagens e avaliações podem sincronizar para a nuvem se você aceitar.</string>
+    <string name="terms_3">3. Apenas seu perfil (nome, modo e número de sessões), mensagens e avaliações sincronizam para a nuvem automaticamente.</string>
     <string name="terms_4">4. A câmera é processada on-device com MediaPipe; nenhuma imagem sai do celular.</string>
     <string name="terms_5">5. Em caso de dor ou lesão, consulte um profissional de saúde.</string>
     <string name="terms_6">6. Licença de uso: o Aligna é entregue como projeto acadêmico; os vídeos demo são de licença livre para fins educacionais.</string>

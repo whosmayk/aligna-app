@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Call
+import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Home
@@ -54,6 +55,7 @@ private val DRAWER_ITEMS = listOf(
     Tab(Routes.CONTACT, R.string.contact_title, Icons.Filled.Call),
     Tab(Routes.RATE, R.string.rate_title, Icons.Filled.Star),
     Tab(Routes.TERMS, R.string.terms_title, Icons.Filled.Info),
+    Tab(Routes.HELP, R.string.help_title, Icons.Filled.List),
     Tab(Routes.SETTINGS, R.string.tab_settings, Icons.Filled.Settings)
 )
 
@@ -295,6 +297,7 @@ fun AlignaNavGraph() {
                 composable(Routes.RATE) { RateScreen() }
                 composable(Routes.PROFILE) { ProfileScreen() }
                 composable(Routes.TERMS) { TermsScreen() }
+                composable(Routes.HELP) { HelpScreen() }
             }
         }
     }

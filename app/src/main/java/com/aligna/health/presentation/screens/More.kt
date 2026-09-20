@@ -28,6 +28,7 @@ import com.aligna.health.presentation.components.SectionTitle
 import com.aligna.health.presentation.vm.CloudViewModel
 import com.aligna.health.presentation.vm.HistoryViewModel
 import com.aligna.health.presentation.vm.ProfileViewModel
+import com.aligna.health.presentation.vm.SettingsViewModel
 import java.text.SimpleDateFormat
 import java.util.*
 import kotlinx.coroutines.launch
@@ -329,24 +330,31 @@ fun RateScreen(cloudVm: CloudViewModel = hiltViewModel()) {
     }
 }
 
-/** Perfil del usuario + sincronización a la nube (opcional, no sensible). */
+/** Perfil del usuario. El perfil (nombre, modo, sesiones) se sube solo a la nube. */
 @Composable
 fun ProfileScreen(
     vm: ProfileViewModel = hiltViewModel(),
     history: HistoryViewModel = hiltViewModel(),
-    cloudVm: CloudViewModel = hiltViewModel()
+    cloudVm: CloudViewModel = hiltViewModel(),
+    settingsVm: SettingsViewModel = hiltViewModel()
 ) {
     val name by vm.username.collectAsState()
     val since by vm.memberSince.collectAsState()
     val sesiones by history.sesiones.collectAsState()
+    val modo by settingsVm.modo.collectAsState()
     var editing by remember { mutableStateOf(false) }
     var draft by remember(name) { mutableStateOf(name.orEmpty()) }
-    var synced by remember { mutableStateOf<SyncResult?>(null) }
     var justSaved by remember { mutableStateOf(false) }
+
+    // Sincronizado automático: nombre + modo + conteo (la salud nunca sale).
+    LaunchedEffect(name, modo, sesiones.size) {
+        val u = name ?: return@LaunchedEffect
+        cloudVm.syncProfile(mapOf("name" to u, "mode" to (modo ?: ""), "sessions" to sesiones.size))
+    }
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         if (maxWidth > maxHeight) {
-            // Landscape: usuario izq. + stats/sync der.
+            // Landscape: usuario izq. + stats der.
             Row(Modifier.fillMaxSize().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(stringResource(R.string.profile_title), style = MaterialTheme.typography.headlineMedium)
@@ -354,9 +362,6 @@ fun ProfileScreen(
                 }
                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     StatsCard(since, sesiones)
-                    SyncCard(synced, onSync = {
-                        cloudVm.syncProfile(mapOf("mode" to "aligna", "sessions" to sesiones.size)) { synced = it }
-                    })
                 }
             }
         } else {
@@ -364,9 +369,6 @@ fun ProfileScreen(
                 Text(stringResource(R.string.profile_title), style = MaterialTheme.typography.headlineMedium)
                 UserCard(name, since, sesiones, editing, draft, justSaved, onDraft = { draft = it; justSaved = false }, onEdit = { editing = it }, onSave = { vm.rename(draft); editing = false; justSaved = true })
                 StatsCard(since, sesiones)
-                SyncCard(synced, onSync = {
-                    cloudVm.syncProfile(mapOf("mode" to "aligna", "sessions" to sesiones.size)) { synced = it }
-                })
             }
         }
     }
@@ -418,68 +420,65 @@ private fun StatsCard(since: String?, sesiones: List<com.aligna.health.domain.mo
     }
 }
 
-@Composable
-private fun SyncCard(synced: SyncResult?, onSync: () -> Unit) {
-    OutlinedButton(onClick = onSync, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.profile_sync)) }
-    synced?.let {
-        val queued = it == SyncResult.QUEUED
-        Text(
-            if (!queued) stringResource(R.string.profile_synced)
-            else stringResource(R.string.sync_queued),
-            color = if (!queued) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.tertiary,
-            style = MaterialTheme.typography.bodySmall
-        )
-    }
-}
-
-/** Términos, privacidad y ayuda. */
+/** Términos y privacidad. */
 @Composable
 fun TermsScreen() {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         if (maxWidth > maxHeight) {
-            // Landscape: términos izq. + ayuda der.
-            Row(Modifier.fillMaxSize().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Card(Modifier.weight(1f)) {
-                    Column(Modifier.padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(stringResource(R.string.terms_1), style = MaterialTheme.typography.bodyMedium)
-                        Text(stringResource(R.string.terms_2), style = MaterialTheme.typography.bodyMedium)
-                        Text(stringResource(R.string.terms_3), style = MaterialTheme.typography.bodyMedium)
-                        Text(stringResource(R.string.terms_4), style = MaterialTheme.typography.bodyMedium)
-                        Text(stringResource(R.string.terms_5), style = MaterialTheme.typography.bodyMedium)
-                        Text(stringResource(R.string.terms_6), style = MaterialTheme.typography.bodyMedium)
-                    }
-                }
-                Card(Modifier.weight(1f)) {
-                    Column(Modifier.padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        SectionTitle(stringResource(R.string.help_title))
-                        Text(stringResource(R.string.help_1), style = MaterialTheme.typography.bodyMedium)
-                        Text(stringResource(R.string.help_2), style = MaterialTheme.typography.bodyMedium)
-                        Text(stringResource(R.string.help_3), style = MaterialTheme.typography.bodyMedium)
-                    }
-                }
+            // Landscape: texto scrolleable.
+            Column(Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.terms_title), style = MaterialTheme.typography.headlineMedium)
+                TermsCard()
             }
         } else {
             Column(Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(R.string.terms_title), style = MaterialTheme.typography.headlineMedium)
-                Card(Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(stringResource(R.string.terms_1), style = MaterialTheme.typography.bodyMedium)
-                        Text(stringResource(R.string.terms_2), style = MaterialTheme.typography.bodyMedium)
-                        Text(stringResource(R.string.terms_3), style = MaterialTheme.typography.bodyMedium)
-                        Text(stringResource(R.string.terms_4), style = MaterialTheme.typography.bodyMedium)
-                        Text(stringResource(R.string.terms_5), style = MaterialTheme.typography.bodyMedium)
-                        Text(stringResource(R.string.terms_6), style = MaterialTheme.typography.bodyMedium)
-                    }
-                }
-                Card(Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        SectionTitle(stringResource(R.string.help_title))
-                        Text(stringResource(R.string.help_1), style = MaterialTheme.typography.bodyMedium)
-                        Text(stringResource(R.string.help_2), style = MaterialTheme.typography.bodyMedium)
-                        Text(stringResource(R.string.help_3), style = MaterialTheme.typography.bodyMedium)
-                    }
-                }
+                TermsCard()
             }
+        }
+    }
+}
+
+/** Ayuda rápida de uso. */
+@Composable
+fun HelpScreen() {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        if (maxWidth > maxHeight) {
+            // Landscape: texto scrolleable.
+            Column(Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.help_title), style = MaterialTheme.typography.headlineMedium)
+                HelpCard()
+            }
+        } else {
+            Column(Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(stringResource(R.string.help_title), style = MaterialTheme.typography.headlineMedium)
+                HelpCard()
+            }
+        }
+    }
+}
+
+@Composable
+private fun TermsCard() {
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.terms_1), style = MaterialTheme.typography.bodyMedium)
+            Text(stringResource(R.string.terms_2), style = MaterialTheme.typography.bodyMedium)
+            Text(stringResource(R.string.terms_3), style = MaterialTheme.typography.bodyMedium)
+            Text(stringResource(R.string.terms_4), style = MaterialTheme.typography.bodyMedium)
+            Text(stringResource(R.string.terms_5), style = MaterialTheme.typography.bodyMedium)
+            Text(stringResource(R.string.terms_6), style = MaterialTheme.typography.bodyMedium)
+        }
+    }
+}
+
+@Composable
+private fun HelpCard() {
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.help_1), style = MaterialTheme.typography.bodyMedium)
+            Text(stringResource(R.string.help_2), style = MaterialTheme.typography.bodyMedium)
+            Text(stringResource(R.string.help_3), style = MaterialTheme.typography.bodyMedium)
         }
     }
 }

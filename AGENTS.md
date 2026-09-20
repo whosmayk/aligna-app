@@ -8,8 +8,10 @@ Android app (Kotlin + Compose): exercise demos + on-device posture correction. D
 - `export JAVA_HOME=/Users/whosmayk/.gradle/jdks/jdk-17/Contents/Home` first. Studio JBR is Java 25 and breaks Gradle 8.13.
 - `./gradlew assembleDebug` (AGP 8.13.2 / Gradle 8.13 / Kotlin 2.0.20 — see `gradle/libs.versions.toml`, never hardcode versions elsewhere).
 - Focused test: `./gradlew testDebugUnitTest --tests "com.aligna.health.analysis.AnalysisTest"` (only pure-JVM suite: angles, 33-pt FakePose, RepCounter).
-- Install: `adb -r app/build/outputs/apk/debug/app-debug.apk`. Emulator is usually at `127.0.0.1:6555`.
-- After any `tasks-vision` bump (current `0.10.26`): `zipalign -c -P 16 -v 4 app-debug.apk | grep tasks-vision` must print `Verification successful`.
+- Install: `adb -r app/build/outputs/apk/debug/app-debug.apk`. Emulator is usually at `127.0.0.1:6555`.- After any `tasks-vision` bump (current `0.10.26`): `zipalign -c -P 16 -v 4 app-debug.apk | grep tasks-vision` must print `Verification successful`.
+
+## Versioning (user rule — always follow)
+- `versionCode` +1 on every release. `versionName`: minor patches `x.x.1` … `x.x.9` max, then roll to `x.1.0` (e.g. `0.7.9` → `0.8.0`). Changes affecting features/navigation/data bump the middle number directly (e.g. `0.7.0` → `0.8.0`).
 
 ## Never do
 - No `applicationIdSuffix` in any build type (`app/google-services.json` is pinned to `com.aligna.health`, Firebase project `aligna-258c5`).
