@@ -10,7 +10,7 @@
     <string name="mode_training">Entrenamiento</string>
     <string name="mode_training_desc">Fuerza, hipertrofia y movilidad</string>
     <string name="action_continue">Continuar</string>
-    <string name="action_start">Iniciar sesión</string>
+    <string name="action_start">Comenzar ejercicio</string>
     <string name="action_finish">Terminar</string>
     <string name="action_save">Guardar</string>
     <string name="action_login">Entrar</string>

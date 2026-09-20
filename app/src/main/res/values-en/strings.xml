@@ -10,7 +10,7 @@
     <string name="mode_training">Training</string>
     <string name="mode_training_desc">Strength, hypertrophy and mobility</string>
     <string name="action_continue">Continue</string>
-    <string name="action_start">Start session</string>
+    <string name="action_start">Start exercise</string>
     <string name="action_finish">Finish</string>
     <string name="action_save">Save</string>
     <string name="action_login">Sign in</string>
