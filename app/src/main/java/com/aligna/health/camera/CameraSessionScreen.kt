@@ -31,6 +31,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.aligna.health.R
 import com.aligna.health.analysis.*
 import com.aligna.health.presentation.player.VideoPlayer
+import com.aligna.health.presentation.screens.RestCountdownCard
 import com.aligna.health.presentation.vm.DetailViewModel
 import com.aligna.health.presentation.vm.SettingsViewModel
 import com.aligna.health.speech.VoiceCoach
@@ -64,6 +65,10 @@ fun CameraSessionScreen(
     var eval by remember { mutableStateOf(Evaluation.ok()) }
     var reps by remember { mutableIntStateOf(0) }
     var seg by remember { mutableIntStateOf(0) }
+    // Descanso: congela timers/conteo, oculta la cámara y muestra cuenta atrás.
+    var restLeft by rememberSaveable { mutableIntStateOf(0) }
+    var restActive by rememberSaveable { mutableStateOf(false) }
+    val restDefault by settings.restSecs.collectAsState()
     var prevCodes by remember { mutableStateOf(setOf<String>()) }
     var voiceOn by rememberSaveable { mutableStateOf(true) }
     var showMini by rememberSaveable { mutableStateOf(true) }
@@ -86,8 +91,9 @@ fun CameraSessionScreen(
     val helper = remember { PoseLandmarkerHelper(onPose = { pose = it }, onError = { iaError = it }) }
     val modelManager = remember { ModelManager(ctx) }
 
-    // Evaluación + conteo + voz ante cada pose (real o simulada)
-    LaunchedEffect(pose, exerciseId) {
+    // Evaluación + conteo + voz ante cada pose (real o simulada). Pausado en descanso.
+    LaunchedEffect(pose, exerciseId, restActive) {
+        if (restActive) return@LaunchedEffect
         val p = pose
         eval = evaluatePose(exerciseId, p)
         val codes = eval.issues.map { it.code }.toSet()
@@ -122,17 +128,41 @@ fun CameraSessionScreen(
         }
     }
 
-    // Timer de sesión
+    // Timer de sesión (congelado durante el descanso)
     LaunchedEffect(Unit) {
         while (true) {
             delay(1000)
-            seg++
+            if (!restActive) seg++
         }
     }
 
-    // Bucle demo en emulador
-    LaunchedEffect(demo) {
-        if (demo) {
+    // Cuenta atrás del descanso: al llegar a 0 vuelve sola a la sesión.
+    LaunchedEffect(restActive) {
+        if (restActive) {
+            while (restLeft > 0) {
+                delay(1000)
+                restLeft--
+            }
+            restActive = false
+            coach.say(ctx.getString(R.string.voice_go), key = "go", minIntervalMs = 0)
+        }
+    }
+
+    fun startRest(secs: Int) {
+        restLeft = secs.coerceIn(5, 600)
+        restActive = true
+        coach.say(ctx.getString(R.string.voice_rest), key = "rest", minIntervalMs = 0)
+    }
+
+    fun skipRest() {
+        restActive = false
+        restLeft = 0
+        coach.say(ctx.getString(R.string.voice_go), key = "go", minIntervalMs = 0)
+    }
+
+    // Bucle demo en emulador (pausado en descanso para no sumar reps)
+    LaunchedEffect(demo, restActive) {
+        if (demo && !restActive) {
             while (true) {
                 pose = FakePoseProvider.pose(System.currentTimeMillis())
                 delay(66)
@@ -195,6 +225,22 @@ fun CameraSessionScreen(
         FeedbackStatus.BAD -> Color(0xFF922B21)
     }
 
+    // En descanso se oculta la cámara (se libera sola) y se muestra el timer.
+    if (restActive) {
+        Column(
+            Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.Center
+        ) {
+            RestCountdownCard(
+                restLeft = restLeft,
+                onAdd30 = { restLeft = (restLeft + 30).coerceAtMost(600) },
+                onSkip = ::skipRest,
+                onFinish = { onFinish(reps) }
+            )
+        }
+        return
+    }
+
     BoxWithConstraints(Modifier.fillMaxSize()) {
         if (maxWidth > maxHeight) {
             // Landscape: visor izq. + panel der. (ideal con trípode en físico).
@@ -218,6 +264,7 @@ fun CameraSessionScreen(
                         voiceOn = voiceOn, onVoice = { voiceOn = !voiceOn },
                         engineOk = engineOk,
                         showMini = showMini, onMini = { showMini = !showMini },
+                        onRest = { startRest(restDefault) },
                         onFinish = { onFinish(reps) },
                         modifier = Modifier.verticalScroll(rememberScrollState())
                     )
@@ -244,6 +291,7 @@ fun CameraSessionScreen(
                         voiceOn = voiceOn, onVoice = { voiceOn = !voiceOn },
                         engineOk = engineOk,
                         showMini = showMini, onMini = { showMini = !showMini },
+                        onRest = { startRest(restDefault) },
                         onFinish = { onFinish(reps) }
                     )
                 }
@@ -325,6 +373,7 @@ private fun SessionPanel(
     engineOk: Boolean?,
     showMini: Boolean,
     onMini: () -> Unit,
+    onRest: () -> Unit,
     onFinish: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -342,6 +391,11 @@ private fun SessionPanel(
                 )
             }
             Button(onClick = onFinish) { Text(stringResource(R.string.action_finish)) }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = onRest, modifier = Modifier.weight(1f)) {
+                Text(stringResource(R.string.session_rest))
+            }
         }
         @OptIn(ExperimentalLayoutApi::class)
         FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

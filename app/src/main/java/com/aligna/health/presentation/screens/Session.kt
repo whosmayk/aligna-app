@@ -1,8 +1,11 @@
 package com.aligna.health.presentation.screens
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -10,6 +13,8 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.aligna.health.R
 import com.aligna.health.presentation.components.HeroCard
+import com.aligna.health.presentation.theme.AlignaLime
+import com.aligna.health.presentation.vm.DetailViewModel
 import com.aligna.health.presentation.vm.LiveSessionViewModel
 import com.aligna.health.presentation.vm.SummaryViewModel
 import kotlinx.coroutines.launch
@@ -19,13 +24,19 @@ fun LiveSessionScreen(
     exerciseId: String,
     onFinish: (reps: Int) -> Unit,
     onOpenCamera: () -> Unit,
-    vm: LiveSessionViewModel = hiltViewModel()
+    vm: LiveSessionViewModel = hiltViewModel(),
+    detailVm: DetailViewModel = hiltViewModel()
 ) {
     val seg by vm.segundos.collectAsState()
     val reps by vm.reps.collectAsState()
+    val restLeft by vm.restLeft.collectAsState()
+    val restDefault by vm.restDefault.collectAsState()
+    val ejercicio by detailVm.ejercicio(exerciseId).collectAsState(initial = null)
+    val displayName = ejercicio?.nombre ?: exerciseId
     LaunchedEffect(Unit) { vm.iniciar() }
     DisposableEffect(Unit) { onDispose { vm.detener() } }
 
+    val resting = restLeft != null
     Column(
         Modifier.fillMaxSize().padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -33,11 +44,19 @@ fun LiveSessionScreen(
         // Landscape: métricas a la izquierda, acciones a la derecha.
         BoxWithConstraints(Modifier.weight(1f)) {
             val landscape = maxWidth > maxHeight
-            if (landscape) {
+            if (resting) {
+                RestCountdownCard(
+                    restLeft = restLeft ?: 0,
+                    onAdd30 = { vm.addRestTime() },
+                    onSkip = { vm.skipRest() },
+                    onFinish = { onFinish(reps) },
+                    modifier = Modifier.verticalScroll(rememberScrollState())
+                )
+            } else if (landscape) {
                 Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     HeroCard(Modifier.weight(1f)) {
-                        Text(stringResource(R.string.session_manual), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-                        Text(exerciseId, style = MaterialTheme.typography.titleLarge)
+                        Text(stringResource(R.string.session_manual), style = MaterialTheme.typography.labelLarge, color = AlignaLime)
+                        Text(displayName, style = MaterialTheme.typography.titleLarge)
                         Spacer(Modifier.height(8.dp))
                         Text(
                             String.format("%02d:%02d", seg / 60, seg % 60),
@@ -49,8 +68,8 @@ fun LiveSessionScreen(
             } else {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     HeroCard {
-                        Text(stringResource(R.string.session_manual), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-                        Text(exerciseId, style = MaterialTheme.typography.titleLarge)
+                        Text(stringResource(R.string.session_manual), style = MaterialTheme.typography.labelLarge, color = AlignaLime)
+                        Text(displayName, style = MaterialTheme.typography.titleLarge)
                         Spacer(Modifier.height(8.dp))
                         Text(
                             String.format("%02d:%02d", seg / 60, seg % 60),
@@ -62,11 +81,17 @@ fun LiveSessionScreen(
                 }
             }
         }
-        Button(onClick = onOpenCamera, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.session_camera_ai))
-        }
-        OutlinedButton(onClick = { onFinish(reps) }, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.action_finish))
+        if (!resting) {
+            Button(onClick = onOpenCamera, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.session_camera_ai))
+            }
+            Button(
+                onClick = { vm.startRest(restDefault) },
+                modifier = Modifier.fillMaxWidth()
+            ) { Text(stringResource(R.string.session_rest)) }
+            OutlinedButton(onClick = { onFinish(reps) }, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.action_finish))
+            }
         }
     }
 }
@@ -96,10 +121,13 @@ fun SummaryScreen(
     exerciseId: String,
     reps: Int,
     onDone: () -> Unit,
-    vm: SummaryViewModel = hiltViewModel()
+    vm: SummaryViewModel = hiltViewModel(),
+    detailVm: DetailViewModel = hiltViewModel()
 ) {
     var dolor by remember { mutableFloatStateOf(5f) }
     var guardado by remember { mutableStateOf(false) }
+    val ejercicio by detailVm.ejercicio(exerciseId).collectAsState(initial = null)
+    val displayName = ejercicio?.nombre ?: exerciseId
     val scope = rememberCoroutineScope()
     fun save() {
         scope.launch {
@@ -118,7 +146,7 @@ fun SummaryScreen(
                     Card(Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                             Text("$reps", style = MaterialTheme.typography.displayMedium)
-                            Text(stringResource(R.string.summary_reps, reps, exerciseId), style = MaterialTheme.typography.bodyMedium)
+                            Text(stringResource(R.string.summary_reps, reps, displayName), style = MaterialTheme.typography.bodyMedium)
                         }
                     }
                 }
@@ -143,7 +171,7 @@ fun SummaryScreen(
                 Card(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         Text("$reps", style = MaterialTheme.typography.displayMedium)
-                        Text(stringResource(R.string.summary_reps, reps, exerciseId), style = MaterialTheme.typography.bodyMedium)
+                        Text(stringResource(R.string.summary_reps, reps, displayName), style = MaterialTheme.typography.bodyMedium)
                     }
                 }
                 Card(Modifier.fillMaxWidth()) {

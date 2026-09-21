@@ -21,12 +21,16 @@ import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
 @HiltViewModel
-class LiveSessionViewModel @Inject constructor() : ViewModel() {
+class LiveSessionViewModel @Inject constructor(
+    prefs: PrefsRepository
+) : ViewModel() {
     private val _segundos = MutableStateFlow(0)
     val segundos: StateFlow<Int> = _segundos
     private val _reps = MutableStateFlow(0)
     val reps: StateFlow<Int> = _reps
     private var corriendo = false
+    /** Duración de descanso preconfigurada en el detalle (60 s por defecto). */
+    val restDefault = prefs.restSecs.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 60)
 
     fun iniciar() {
         if (corriendo) return
@@ -34,7 +38,7 @@ class LiveSessionViewModel @Inject constructor() : ViewModel() {
         viewModelScope.launch {
             while (corriendo) {
                 delay(1000)
-                _segundos.value += 1
+                if (_restLeft.value == null) _segundos.value += 1
             }
         }
     }
@@ -43,6 +47,27 @@ class LiveSessionViewModel @Inject constructor() : ViewModel() {
     fun quitarRep() { if (_reps.value > 0) _reps.value -= 1 }
     fun detener() { corriendo = false }
     override fun onCleared() { corriendo = false }
+
+    // Descanso: congela el cronómetro; al llegar a 0 vuelve solo a la sesión.
+    private val _restLeft = MutableStateFlow<Int?>(null)
+    val restLeft: StateFlow<Int?> = _restLeft
+
+    fun startRest(secs: Int) {
+        if (_restLeft.value != null) return
+        _restLeft.value = secs.coerceAtLeast(5)
+        viewModelScope.launch {
+            while ((_restLeft.value ?: 0) > 0) {
+                delay(1000)
+                _restLeft.value = ((_restLeft.value ?: 1) - 1).takeIf { it > 0 }
+            }
+        }
+    }
+
+    fun addRestTime(extraSecs: Int = 30) {
+        _restLeft.value = ((_restLeft.value ?: 0) + extraSecs).coerceAtMost(600)
+    }
+
+    fun skipRest() { _restLeft.value = null }
 }
 
 @HiltViewModel
@@ -117,6 +142,7 @@ class SettingsViewModel @Inject constructor(
     val lang: StateFlow<String> = ui.lang
     val theme: StateFlow<String> = ui.theme
     val modo = prefs.modo.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+    val restSecs = prefs.restSecs.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 60)
     fun setDegraded(v: Boolean) = viewModelScope.launch { prefs.setDegraded(v) }
     fun setLang(l: String) = ui.setLang(l)
     fun setTheme(t: String) = ui.setTheme(t)

@@ -21,6 +21,7 @@ class PrefsRepository @Inject constructor(
         val DEGRADED = booleanPreferencesKey("degraded_mode")
         val REMINDER_HOUR = intPreferencesKey("reminder_hour")
         val REMINDER_ON = booleanPreferencesKey("reminder_on")
+        val REST_SECS = intPreferencesKey("rest_secs")
         val SESSION_USER = stringPreferencesKey("session_user")
         val LAST_USER = stringPreferencesKey("last_user")
     }
@@ -32,6 +33,7 @@ class PrefsRepository @Inject constructor(
     val degraded: Flow<Boolean> = store.data.map { it[K.DEGRADED] == true }
     val reminderHour: Flow<Int> = store.data.map { it[K.REMINDER_HOUR] ?: 9 }
     val reminderOn: Flow<Boolean> = store.data.map { it[K.REMINDER_ON] == true }
+    val restSecs: Flow<Int> = store.data.map { it[K.REST_SECS] ?: 60 }
 
     suspend fun setModo(m: String) = store.edit { it[K.MODO] = m }
     suspend fun setSession(user: String?) = store.edit {
@@ -47,4 +49,5 @@ class PrefsRepository @Inject constructor(
         it[K.REMINDER_ON] = on
         it[K.REMINDER_HOUR] = hour
     }
+    suspend fun setRestSecs(secs: Int) = store.edit { it[K.REST_SECS] = secs.coerceIn(15, 600) }
 }

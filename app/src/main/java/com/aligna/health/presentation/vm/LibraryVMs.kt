@@ -53,9 +53,12 @@ class LibraryViewModel @Inject constructor(
 
 @HiltViewModel
 class DetailViewModel @Inject constructor(
-    private val repo: EjercicioRepositoryImpl
+    private val repo: EjercicioRepositoryImpl,
+    private val prefs: PrefsRepository
 ) : ViewModel() {
     fun ejercicio(id: String): Flow<Ejercicio?> = repo.ejercicios().map { list -> list.firstOrNull { it.id == id } }
+    val restSecs = prefs.restSecs.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 60)
+    fun setRestSecs(secs: Int) = viewModelScope.launch { prefs.setRestSecs(secs) }
 }
 
 @HiltViewModel

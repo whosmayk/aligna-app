@@ -28,6 +28,7 @@ fun ExerciseDetailScreen(
     vm: DetailViewModel = hiltViewModel()
 ) {
     val ejercicio by vm.ejercicio(exerciseId).collectAsState(initial = null)
+    val restSecs by vm.restSecs.collectAsState()
     val e = ejercicio
     if (e == null) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -45,7 +46,7 @@ fun ExerciseDetailScreen(
                         VideoPlayer(e.videoUrl, modifier = Modifier.fillMaxWidth().weight(1f).clip(MaterialTheme.shapes.medium))
                     }
                     Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-                        DetailInfo(e = e)
+                        DetailInfo(e = e, restSecs = restSecs, onRestSecs = { vm.setRestSecs(it) })
                     }
                 }
             } else {
@@ -54,7 +55,7 @@ fun ExerciseDetailScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     VideoPlayer(e.videoUrl, modifier = Modifier.fillMaxWidth().height(220.dp).clip(MaterialTheme.shapes.medium))
-                    DetailInfo(e = e)
+                    DetailInfo(e = e, restSecs = restSecs, onRestSecs = { vm.setRestSecs(it) })
                 }
             }
         }
@@ -68,7 +69,7 @@ fun ExerciseDetailScreen(
 }
 
 @Composable
-private fun DetailInfo(e: com.aligna.health.domain.model.Ejercicio) {
+private fun DetailInfo(e: com.aligna.health.domain.model.Ejercicio, restSecs: Int, onRestSecs: (Int) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(e.nombre, style = MaterialTheme.typography.headlineSmall)
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -117,6 +118,47 @@ private fun DetailInfo(e: com.aligna.health.domain.model.Ejercicio) {
                     }
                 }
             }
+        }
+        RestDurationCard(current = restSecs, onPick = onRestSecs)
+    }
+}
+
+@Composable
+private fun RestDurationCard(current: Int, onPick: (Int) -> Unit) {
+    var custom by remember(current) { mutableFloatStateOf(current.toFloat()) }
+    var useCustom by remember { mutableStateOf(false) }
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            SectionTitle(stringResource(R.string.rest_pick))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(30, 60, 90).forEach { s ->
+                    FilterChip(
+                        selected = !useCustom && current == s,
+                        onClick = { useCustom = false; onPick(s) },
+                        label = { Text(stringResource(R.string.rest_secs, s)) }
+                    )
+                }
+            }
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                FilterChip(
+                    selected = useCustom,
+                    onClick = { useCustom = true; onPick(custom.toInt()) },
+                    label = { Text(stringResource(R.string.rest_custom)) }
+                )
+                Text(
+                    stringResource(R.string.rest_secs, custom.toInt()),
+                    style = MaterialTheme.typography.titleMedium
+                )
+            }
+            Slider(
+                value = custom,
+                onValueChange = { custom = it; if (useCustom) onPick(it.toInt()) },
+                valueRange = 15f..300f,
+                steps = 18
+            )
         }
     }
 }
