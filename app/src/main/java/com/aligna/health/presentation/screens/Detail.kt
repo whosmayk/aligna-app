@@ -85,6 +85,7 @@ private fun DetailInfo(e: com.aligna.health.domain.model.Ejercicio, restSecs: In
                 Text(e.descripcion, style = MaterialTheme.typography.bodyMedium)
             }
         }
+        RestDurationCard(current = restSecs, onPick = onRestSecs)
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp)) {
                 SectionTitle(stringResource(R.string.detail_key_points))
@@ -119,7 +120,6 @@ private fun DetailInfo(e: com.aligna.health.domain.model.Ejercicio, restSecs: In
                 }
             }
         }
-        RestDurationCard(current = restSecs, onPick = onRestSecs)
     }
 }
 
