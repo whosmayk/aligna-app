@@ -418,6 +418,24 @@ private fun SessionPanel(
     }
 }
 
+/**
+ * Selector tolerante: prefiere frontal, si no trasera, si no la primera
+ * disponible (algunos emuladores exponen cámara sin LensFacing y el
+ * DEFAULT_FRONT_CAMERA estricto falla en silencio dejándola en negro).
+ */
+private fun resolveSelector(provider: ProcessCameraProvider): CameraSelector {
+    val infos = runCatching { provider.availableCameraInfos }.getOrNull().orEmpty()
+    return when {
+        infos.any { it.lensFacing == CameraSelector.LENS_FACING_FRONT } ->
+            CameraSelector.DEFAULT_FRONT_CAMERA
+        infos.any { it.lensFacing == CameraSelector.LENS_FACING_BACK } ->
+            CameraSelector.DEFAULT_BACK_CAMERA
+        infos.isNotEmpty() ->
+            CameraSelector.Builder().addCameraFilter { cams -> listOf(cams.first()) }.build()
+        else -> CameraSelector.DEFAULT_FRONT_CAMERA
+    }
+}
+
 @Composable
 private fun CameraPreview(
     modifier: Modifier = Modifier,
@@ -468,7 +486,7 @@ private fun CameraPreview(
                 try {
                     provider.unbindAll()
                     provider.bindToLifecycle(
-                        lifecycle, CameraSelector.DEFAULT_FRONT_CAMERA, preview, analysis
+                        lifecycle, resolveSelector(provider), preview, analysis
                     )
                 } catch (_: Exception) {
                 }
