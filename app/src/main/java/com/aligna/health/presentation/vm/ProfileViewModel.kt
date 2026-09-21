@@ -29,13 +29,17 @@ class ProfileViewModel @Inject constructor(
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
-    fun rename(newName: String) = viewModelScope.launch {
+    fun rename(newName: String, onDone: (Boolean) -> Unit = {}) = viewModelScope.launch {
         val clean = newName.trim()
-        val current = username.value ?: return@launch
-        if (clean.isEmpty() || clean == current || users.byUsername(clean) != null) return@launch
-        val old = users.byUsername(current) ?: return@launch
+        val current = username.value ?: return@launch.also { onDone(false) }
+        if (clean.isEmpty() || clean == current || users.byUsername(clean) != null) {
+            onDone(false)
+            return@launch
+        }
+        val old = users.byUsername(current) ?: return@launch.also { onDone(false) }
         users.insert(UserEntity(clean, old.pinHash, old.recoveryWord, old.createdAt))
         users.delete(old)
         auth.loginWithStored(clean)
+        onDone(true)
     }
 }

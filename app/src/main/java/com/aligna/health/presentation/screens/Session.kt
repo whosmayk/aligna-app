@@ -109,7 +109,7 @@ private fun RepCard(reps: Int, onAdd: () -> Unit, onSub: () -> Unit, modifier: M
                 Text(stringResource(R.string.session_reps_ok), style = MaterialTheme.typography.bodyMedium)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilledTonalButton(onClick = onSub) { Text("−1") }
+                FilledTonalButton(onClick = onSub, enabled = reps > 0) { Text("−1") }
                 Button(onClick = onAdd) { Text("+1") }
             }
         }

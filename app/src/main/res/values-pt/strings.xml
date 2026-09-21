@@ -71,6 +71,7 @@
     <string name="contact_message">Sua mensagem</string>
     <string name="contact_sent">Mensagem salva ✓</string>
     <string name="contact_no_app">Nenhum aplicativo para abrir este link</string>
+    <string name="contact_delete_error">Não foi possível excluir a mensagem</string>
     <string name="action_delete">Excluir</string>
     <string name="delete_confirm_title">Excluir mensagem?</string>
     <string name="delete_confirm_body">Isso não pode ser desfeito.</string>
@@ -82,6 +83,7 @@
     <string name="profile_member_since">Membro desde</string>
     <string name="profile_sessions">Sessões concluídas</string>
     <string name="profile_saved">Nome salvo ✓</string>
+    <string name="profile_name_error">Nome inválido ou já em uso</string>
     <string name="terms_title">Termos</string>
     <string name="settings_language">Idioma / Language / Idioma</string>
     <string name="settings_theme">Tema</string>
@@ -111,6 +113,7 @@
     <string name="video_error">Não foi possível carregar o vídeo</string>
     <string name="video_retry">Tentar de novo</string>
     <string name="video_open_browser">Abrir no navegador</string>
+    <string name="video_no_app">Nenhum aplicativo para abrir o vídeo</string>
     <string name="session_manual">Sessão manual</string>
     <string name="session_manual_hint">Siga o vídeo e o cronômetro no seu ritmo.</string>
     <string name="session_reps_ok">Reps corretas</string>
@@ -152,6 +155,7 @@
     <string name="plan_exercises">Exercícios do plano</string>
     <string name="plan_days">Dias de treino</string>
     <string name="plan_save">Salvar plano</string>
+    <string name="plan_saved">Plano salvo ✓</string>
     <string name="plan_active">Plano ativo: %s</string>
     <string name="plan_none">nenhum</string>
     <string name="reminder_title">Lembrete diário</string>

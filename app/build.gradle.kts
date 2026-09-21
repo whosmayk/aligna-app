@@ -15,8 +15,8 @@ android {
         applicationId = "com.aligna.health"
         minSdk = 26
         targetSdk = 36
-        versionCode = 4
-        versionName = "0.9.0"
+        versionCode = 5
+        versionName = "0.9.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {

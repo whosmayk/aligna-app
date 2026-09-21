@@ -28,8 +28,10 @@ class CloudViewModel @Inject constructor(
         onDone(r)
     }
 
-    fun deleteMessage(id: String) = viewModelScope.launch {
-        if (cloud.deleteMessage(id)) refreshMessages()
+    fun deleteMessage(id: String, onDone: (Boolean) -> Unit = {}) = viewModelScope.launch {
+        val ok = cloud.deleteMessage(id)
+        if (ok) refreshMessages()
+        onDone(ok)
     }
 
     fun sendRating(stars: Int, onDone: (SyncResult) -> Unit = {}) = viewModelScope.launch {

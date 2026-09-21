@@ -49,6 +49,7 @@ fun ContactScreen(cloudVm: CloudViewModel = hiltViewModel()) {
     val scope = rememberCoroutineScope()
     var pendingDelete by remember { mutableStateOf<CloudMessage?>(null) }
     val noAppMsg = stringResource(R.string.contact_no_app)
+    val deleteErrorMsg = stringResource(R.string.contact_delete_error)
 
     LaunchedEffect(Unit) { cloudVm.refreshMessages() }
 
@@ -225,8 +226,10 @@ fun ContactScreen(cloudVm: CloudViewModel = hiltViewModel()) {
             text = { Text(stringResource(R.string.delete_confirm_body)) },
             confirmButton = {
                 TextButton(onClick = {
-                    cloudVm.deleteMessage(m.id)
-                    pendingDelete = null
+                    cloudVm.deleteMessage(m.id) { ok ->
+                        pendingDelete = null
+                        if (!ok) scope.launch { snackbar.showSnackbar(deleteErrorMsg) }
+                    }
                 }) { Text(stringResource(R.string.action_delete)) }
             },
             dismissButton = {
@@ -345,6 +348,7 @@ fun ProfileScreen(
     var editing by remember { mutableStateOf(false) }
     var draft by remember(name) { mutableStateOf(name.orEmpty()) }
     var justSaved by remember { mutableStateOf(false) }
+    var nameError by remember { mutableStateOf(false) }
 
     // Sincronizado automático: nombre + modo + conteo (la salud nunca sale).
     LaunchedEffect(name, modo, sesiones.size) {
@@ -358,7 +362,11 @@ fun ProfileScreen(
             Row(Modifier.fillMaxSize().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(stringResource(R.string.profile_title), style = MaterialTheme.typography.headlineMedium)
-                    UserCard(name, since, sesiones, editing, draft, justSaved, onDraft = { draft = it; justSaved = false }, onEdit = { editing = it }, onSave = { vm.rename(draft); editing = false; justSaved = true })
+                    UserCard(name, since, sesiones, editing, draft, justSaved, nameError, onDraft = { draft = it; justSaved = false; nameError = false }, onEdit = { editing = it }, onSave = {
+                        vm.rename(draft) { ok ->
+                            if (ok) { editing = false; justSaved = true } else { nameError = true }
+                        }
+                    })
                 }
                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     StatsCard(since, sesiones)
@@ -367,7 +375,11 @@ fun ProfileScreen(
         } else {
             Column(Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(R.string.profile_title), style = MaterialTheme.typography.headlineMedium)
-                UserCard(name, since, sesiones, editing, draft, justSaved, onDraft = { draft = it; justSaved = false }, onEdit = { editing = it }, onSave = { vm.rename(draft); editing = false; justSaved = true })
+                UserCard(name, since, sesiones, editing, draft, justSaved, nameError, onDraft = { draft = it; justSaved = false; nameError = false }, onEdit = { editing = it }, onSave = {
+                    vm.rename(draft) { ok ->
+                        if (ok) { editing = false; justSaved = true } else { nameError = true }
+                    }
+                })
                 StatsCard(since, sesiones)
             }
         }
@@ -375,7 +387,7 @@ fun ProfileScreen(
 }
 
 @Composable
-private fun UserCard(name: String?, since: String?, sesiones: List<com.aligna.health.domain.model.Sesion>, editing: Boolean, draft: String, justSaved: Boolean, onDraft: (String) -> Unit, onEdit: (Boolean) -> Unit, onSave: () -> Unit) {
+private fun UserCard(name: String?, since: String?, sesiones: List<com.aligna.health.domain.model.Sesion>, editing: Boolean, draft: String, justSaved: Boolean, nameError: Boolean, onDraft: (String) -> Unit, onEdit: (Boolean) -> Unit, onSave: () -> Unit) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(20.dp)) {
             Text(
@@ -392,6 +404,14 @@ private fun UserCard(name: String?, since: String?, sesiones: List<com.aligna.he
                     shape = MaterialTheme.shapes.medium
                 )
                 Spacer(Modifier.height(8.dp))
+                if (nameError) {
+                    Text(
+                        stringResource(R.string.profile_name_error),
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    Spacer(Modifier.height(8.dp))
+                }
                 Button(onClick = onSave) {
                     Text(stringResource(R.string.action_save))
                 }

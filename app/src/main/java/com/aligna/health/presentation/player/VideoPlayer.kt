@@ -18,6 +18,7 @@ import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
 import com.aligna.health.R
+import kotlinx.coroutines.launch
 
 private enum class VideoState { LOADING, READY, ERROR }
 
@@ -32,8 +33,7 @@ fun VideoPlayer(url: String, modifier: Modifier = Modifier) {
     var retry by remember(url) { mutableIntStateOf(0) }
     var state by remember(url, retry) { mutableStateOf(VideoState.LOADING) }
 
-    val player = remember(url, retry) {
-        ExoPlayer.Builder(ctx).build().apply {
+    val player = remember(url, retry) {        ExoPlayer.Builder(ctx).build().apply {
             playWhenReady = false
             addListener(object : Player.Listener {
                 override fun onPlaybackStateChanged(playbackState: Int) {
@@ -53,11 +53,16 @@ fun VideoPlayer(url: String, modifier: Modifier = Modifier) {
     }
     DisposableEffect(url, retry) { onDispose { player.release() } }
 
+    val snackbar = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val noAppMsg = stringResource(R.string.video_no_app)
+
     fun openBrowser() {
         try {
             ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
         } catch (_: Exception) {
             state = VideoState.ERROR
+            scope.launch { snackbar.showSnackbar(noAppMsg) }
         }
     }
 
@@ -102,5 +107,6 @@ fun VideoPlayer(url: String, modifier: Modifier = Modifier) {
                 }
             }
         }
+        SnackbarHost(snackbar, modifier = Modifier.align(Alignment.BottomCenter))
     }
 }

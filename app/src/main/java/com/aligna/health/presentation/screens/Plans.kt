@@ -37,6 +37,7 @@ fun PlansScreen(vm: PlansViewModel = hiltViewModel()) {
     val reminderHour by vm.reminderHour.collectAsState()
     var sel by remember { mutableStateOf(setOf<String>()) }
     var dias by remember { mutableStateOf(setOf<Int>()) }
+    var justSaved by remember { mutableStateOf(false) }
     var hour by remember(reminderHour) { mutableFloatStateOf(reminderHour.toFloat()) }
 
     var notifGranted by remember {
@@ -60,13 +61,20 @@ fun PlansScreen(vm: PlansViewModel = hiltViewModel()) {
                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     PlansHeader(planes)
                     ExercisesCard(todos, sel, onToggle = { id, on ->
+                        justSaved = false
                         sel = if (on) sel + id else sel - id
                     })
                     DaysCard(
                         dias = dias,
-                        onToggleDay = { d -> dias = if (d in dias) dias - d else dias + d },
-                        onSave = { vm.guardarPlan("Mi plan semanal", sel.toList(), dias.toList()) },
-                        saveEnabled = sel.isNotEmpty() && dias.isNotEmpty()
+                        onToggleDay = { d -> justSaved = false; dias = if (d in dias) dias - d else dias + d },
+                        onSave = {
+                            vm.guardarPlan("Mi plan semanal", sel.toList(), dias.toList())
+                            sel = emptySet()
+                            dias = emptySet()
+                            justSaved = true
+                        },
+                        saveEnabled = sel.isNotEmpty() && dias.isNotEmpty(),
+                        justSaved = justSaved
                     )
                 }
                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -91,13 +99,20 @@ fun PlansScreen(vm: PlansViewModel = hiltViewModel()) {
             Column(Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 PlansHeader(planes)
                 ExercisesCard(todos, sel, onToggle = { id, on ->
+                    justSaved = false
                     sel = if (on) sel + id else sel - id
                 })
                 DaysCard(
                     dias = dias,
-                    onToggleDay = { d -> dias = if (d in dias) dias - d else dias + d },
-                    onSave = { vm.guardarPlan("Mi plan semanal", sel.toList(), dias.toList()) },
-                    saveEnabled = sel.isNotEmpty() && dias.isNotEmpty()
+                    onToggleDay = { d -> justSaved = false; dias = if (d in dias) dias - d else dias + d },
+                    onSave = {
+                        vm.guardarPlan("Mi plan semanal", sel.toList(), dias.toList())
+                        sel = emptySet()
+                        dias = emptySet()
+                        justSaved = true
+                    },
+                    saveEnabled = sel.isNotEmpty() && dias.isNotEmpty(),
+                    justSaved = justSaved
                 )
                 ReminderCard(
                     reminderOn = reminderOn,
@@ -149,7 +164,7 @@ private fun ExercisesCard(todos: List<Ejercicio>, sel: Set<String>, onToggle: (S
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun DaysCard(dias: Set<Int>, onToggleDay: (Int) -> Unit, onSave: () -> Unit, saveEnabled: Boolean) {
+private fun DaysCard(dias: Set<Int>, onToggleDay: (Int) -> Unit, onSave: () -> Unit, saveEnabled: Boolean, justSaved: Boolean) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp)) {
             SectionTitle(stringResource(R.string.plan_days))
@@ -161,6 +176,14 @@ private fun DaysCard(dias: Set<Int>, onToggleDay: (Int) -> Unit, onSave: () -> U
             Spacer(Modifier.height(12.dp))
             Button(onClick = onSave, modifier = Modifier.fillMaxWidth(), enabled = saveEnabled) {
                 Text(stringResource(R.string.plan_save))
+            }
+            if (justSaved) {
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    stringResource(R.string.plan_saved),
+                    color = MaterialTheme.colorScheme.primary,
+                    style = MaterialTheme.typography.bodySmall
+                )
             }
         }
     }
