@@ -246,11 +246,17 @@ fun RecoveryScreen(onOk: () -> Unit, onLogin: () -> Unit, vm: AuthViewModel = hi
     var pin by remember { mutableStateOf("") }
     var recovered by remember { mutableStateOf(false) }
 
+    // Ojo: no limpiar el resultado dentro del mismo efecto que lo observa,
+    // cambiar la key reinicia el efecto y mataría el delay antes de navegar.
     LaunchedEffect(result) {
         if (result is AuthResult.Ok && !recovered) {
             recovered = true
-            vm.clearResult()
+        }
+    }
+    LaunchedEffect(recovered) {
+        if (recovered) {
             delay(1400)
+            vm.clearResult()
             onOk()
         }
     }

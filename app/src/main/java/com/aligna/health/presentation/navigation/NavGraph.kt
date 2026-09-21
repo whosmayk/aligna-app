@@ -225,7 +225,7 @@ fun AlignaNavGraph() {
                     RecoveryScreen(
                         onOk = {
                             nav.navigate(Routes.MODE_SELECTION) {
-                                popUpTo(Routes.RECOVERY) { inclusive = true }
+                                popUpTo(Routes.LOGIN) { inclusive = true }
                             }
                         },
                         onLogin = { nav.popBackStack() }
