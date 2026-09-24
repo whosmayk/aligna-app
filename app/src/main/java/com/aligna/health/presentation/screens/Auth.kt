@@ -2,7 +2,6 @@ package com.aligna.health.presentation.screens
 
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
@@ -11,9 +10,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
@@ -24,8 +20,11 @@ import androidx.fragment.app.FragmentActivity
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.aligna.health.R
 import com.aligna.health.data.repository.AuthResult
-import com.aligna.health.presentation.theme.AlignaGreen
-import com.aligna.health.presentation.theme.AlignaGreenDark
+import com.aligna.health.presentation.components.AlignaButton
+import com.aligna.health.presentation.components.AlignaButtonStyle
+import com.aligna.health.presentation.components.BrandMark
+import com.aligna.health.presentation.components.alignaFieldColors
+import com.aligna.health.presentation.theme.alignaTokens
 import com.aligna.health.presentation.vm.AuthViewModel
 import kotlinx.coroutines.delay
 
@@ -54,39 +53,36 @@ fun SplashScreen(onLoggedIn: () -> Unit, onLogin: () -> Unit, vm: AuthViewModel 
         val landscape = maxWidth > maxHeight
         if (landscape) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                SplashLogo()
+                BrandMark(boxSize = 112.dp)
                 Spacer(Modifier.width(32.dp))
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("Aligna", style = MaterialTheme.typography.headlineLarge)
+                    Text("Aligna", style = MaterialTheme.typography.displaySmall)
+                    Text(
+                        stringResource(R.string.app_tagline),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = alignaTokens.dim
+                    )
                     Spacer(Modifier.height(16.dp))
-                    CircularProgressIndicator()
+                    CircularProgressIndicator(color = alignaTokens.neon)
                 }
             }
         } else {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                SplashLogo()
-                Spacer(Modifier.height(16.dp))
-                Text("Aligna", style = MaterialTheme.typography.headlineLarge)
-                Spacer(Modifier.height(16.dp))
-                CircularProgressIndicator()
+                BrandMark(boxSize = 112.dp)
+                Spacer(Modifier.height(20.dp))
+                Text("Aligna", style = MaterialTheme.typography.displaySmall)
+                Text(
+                    stringResource(R.string.app_tagline),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = alignaTokens.dim
+                )
+                Spacer(Modifier.height(20.dp))
+                CircularProgressIndicator(color = alignaTokens.neon)
             }
         }
     }
 }
 
-@Composable
-private fun SplashLogo() {
-    Box(
-        modifier = Modifier.size(96.dp)
-            .clip(MaterialTheme.shapes.large)
-            .background(Brush.linearGradient(listOf(AlignaGreen, AlignaGreenDark))),
-        contentAlignment = Alignment.Center
-    ) {
-        Text("A", style = MaterialTheme.typography.displaySmall, color = Color.White)
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LoginScreen(
     onOk: () -> Unit,
@@ -99,8 +95,6 @@ fun LoginScreen(
     val result by vm.result.collectAsState()
     val busy by vm.isBusy.collectAsState()
     val lastUser by vm.lastUser.collectAsState()
-    var user by remember { mutableStateOf("") }
-    var pin by remember { mutableStateOf("") }
 
     val bioOk = remember {
         BiometricManager.from(ctx).canAuthenticate(
@@ -137,12 +131,14 @@ fun LoginScreen(
         )
     }
 
+    var user by remember { mutableStateOf("") }
+    var pin by remember { mutableStateOf("") }
     AuthScaffold(title = stringResource(R.string.auth_welcome)) {
         OutlinedTextField(
             value = user, onValueChange = { user = it },
             label = { Text(stringResource(R.string.auth_username)) },
             modifier = Modifier.fillMaxWidth(), singleLine = true,
-            shape = MaterialTheme.shapes.medium
+            shape = MaterialTheme.shapes.medium, colors = alignaFieldColors()
         )
         OutlinedTextField(
             value = pin, onValueChange = { if (it.length <= 4) pin = it.filter(Char::isDigit) },
@@ -150,39 +146,39 @@ fun LoginScreen(
             modifier = Modifier.fillMaxWidth(), singleLine = true,
             visualTransformation = PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
-            shape = MaterialTheme.shapes.medium
+            shape = MaterialTheme.shapes.medium, colors = alignaFieldColors()
         )
         (result as? AuthResult.Error)?.let {
             Text(stringResource(errorText(it.code)), color = MaterialTheme.colorScheme.error)
         }
-        Button(
+        AlignaButton(
+            text = stringResource(R.string.action_login),
             onClick = { vm.login(user, pin) },
-            enabled = !busy,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            if (busy) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(20.dp),
-                    strokeWidth = 2.dp
-                )
-            } else {
-                Text(stringResource(R.string.action_login))
-            }
-        }
+            loading = busy
+        )
         if (lastUser != null) {
-            OutlinedButton(
+            AlignaButton(
+                text = if (bioOk) stringResource(R.string.auth_biometric)
+                else stringResource(R.string.bio_unavailable),
                 onClick = { launchBio() },
                 enabled = bioOk,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(
-                    if (bioOk) stringResource(R.string.auth_biometric)
-                    else stringResource(R.string.bio_unavailable)
-                )
-            }
+                style = AlignaButtonStyle.Ghost
+            )
         }
-        TextButton(onClick = onRecovery) { Text(stringResource(R.string.auth_forgot)) }
-        TextButton(onClick = onRegister) { Text(stringResource(R.string.auth_no_account)) }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+            AlignaButton(
+                text = stringResource(R.string.auth_forgot),
+                onClick = onRecovery,
+                modifier = Modifier.weight(1f),
+                style = AlignaButtonStyle.Text
+            )
+            AlignaButton(
+                text = stringResource(R.string.auth_no_account),
+                onClick = onRegister,
+                modifier = Modifier.weight(1f),
+                style = AlignaButtonStyle.Text
+            )
+        }
     }
 }
 
@@ -200,40 +196,37 @@ fun RegisterScreen(onOk: () -> Unit, onLogin: () -> Unit, vm: AuthViewModel = hi
     AuthScaffold(title = stringResource(R.string.action_register)) {
         OutlinedTextField(value = user, onValueChange = { user = it },
             label = { Text(stringResource(R.string.auth_username)) },
-            modifier = Modifier.fillMaxWidth(), singleLine = true, shape = MaterialTheme.shapes.medium)
+            modifier = Modifier.fillMaxWidth(), singleLine = true,
+            shape = MaterialTheme.shapes.medium, colors = alignaFieldColors())
         OutlinedTextField(value = pin, onValueChange = { if (it.length <= 4) pin = it.filter(Char::isDigit) },
             label = { Text(stringResource(R.string.auth_pin)) },
             modifier = Modifier.fillMaxWidth(), singleLine = true,
             visualTransformation = PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
-            shape = MaterialTheme.shapes.medium)
+            shape = MaterialTheme.shapes.medium, colors = alignaFieldColors())
         OutlinedTextField(value = pin2, onValueChange = { if (it.length <= 4) pin2 = it.filter(Char::isDigit) },
             label = { Text(stringResource(R.string.auth_pin_repeat)) },
             modifier = Modifier.fillMaxWidth(), singleLine = true,
             visualTransformation = PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
-            shape = MaterialTheme.shapes.medium)
+            shape = MaterialTheme.shapes.medium, colors = alignaFieldColors())
         OutlinedTextField(value = recovery, onValueChange = { recovery = it },
             label = { Text(stringResource(R.string.auth_recovery_word)) },
-            modifier = Modifier.fillMaxWidth(), singleLine = true, shape = MaterialTheme.shapes.medium)
+            modifier = Modifier.fillMaxWidth(), singleLine = true,
+            shape = MaterialTheme.shapes.medium, colors = alignaFieldColors())
         (result as? AuthResult.Error)?.let {
             Text(stringResource(errorText(it.code)), color = MaterialTheme.colorScheme.error)
         }
-        Button(
+        AlignaButton(
+            text = stringResource(R.string.action_register),
             onClick = { vm.register(user, pin, pin2, recovery) },
-            enabled = !busy,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            if (busy) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(20.dp),
-                    strokeWidth = 2.dp
-                )
-            } else {
-                Text(stringResource(R.string.action_register))
-            }
-        }
-        TextButton(onClick = onLogin) { Text(stringResource(R.string.auth_have_account)) }
+            loading = busy
+        )
+        AlignaButton(
+            text = stringResource(R.string.auth_have_account),
+            onClick = onLogin,
+            style = AlignaButtonStyle.Text
+        )
     }
 }
 
@@ -262,43 +255,45 @@ fun RecoveryScreen(onOk: () -> Unit, onLogin: () -> Unit, vm: AuthViewModel = hi
     }
 
     AuthScaffold(title = stringResource(R.string.auth_recovery_title)) {
-        Text(stringResource(R.string.auth_recovery_hint), style = MaterialTheme.typography.bodyMedium)
+        Text(
+            stringResource(R.string.auth_recovery_hint),
+            style = MaterialTheme.typography.bodyMedium,
+            color = alignaTokens.dim
+        )
         OutlinedTextField(value = user, onValueChange = { user = it },
             label = { Text(stringResource(R.string.auth_username)) },
-            modifier = Modifier.fillMaxWidth(), singleLine = true, shape = MaterialTheme.shapes.medium)
+            modifier = Modifier.fillMaxWidth(), singleLine = true,
+            shape = MaterialTheme.shapes.medium, colors = alignaFieldColors())
         OutlinedTextField(value = word, onValueChange = { word = it },
             label = { Text(stringResource(R.string.auth_recovery_word)) },
-            modifier = Modifier.fillMaxWidth(), singleLine = true, shape = MaterialTheme.shapes.medium)
+            modifier = Modifier.fillMaxWidth(), singleLine = true,
+            shape = MaterialTheme.shapes.medium, colors = alignaFieldColors())
         OutlinedTextField(value = pin, onValueChange = { if (it.length <= 4) pin = it.filter(Char::isDigit) },
             label = { Text(stringResource(R.string.auth_new_pin)) },
             modifier = Modifier.fillMaxWidth(), singleLine = true,
             visualTransformation = PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
-            shape = MaterialTheme.shapes.medium)
+            shape = MaterialTheme.shapes.medium, colors = alignaFieldColors())
         (result as? AuthResult.Error)?.let {
             Text(stringResource(errorText(it.code)), color = MaterialTheme.colorScheme.error)
         }
         if (recovered) {
             Text(
                 stringResource(R.string.auth_recovered_ok),
-                color = MaterialTheme.colorScheme.primary
+                color = alignaTokens.ok
             )
         }
-        Button(
+        AlignaButton(
+            text = stringResource(R.string.action_save),
             onClick = { vm.recover(user, word, pin) },
-            enabled = !busy && !recovered,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            if (busy) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(20.dp),
-                    strokeWidth = 2.dp
-                )
-            } else {
-                Text(stringResource(R.string.action_save))
-            }
-        }
-        TextButton(onClick = onLogin) { Text(stringResource(R.string.auth_have_account)) }
+            enabled = !recovered,
+            loading = busy
+        )
+        AlignaButton(
+            text = stringResource(R.string.auth_have_account),
+            onClick = onLogin,
+            style = AlignaButtonStyle.Text
+        )
     }
 }
 
@@ -313,9 +308,11 @@ private fun AuthScaffold(title: String, content: @Composable ColumnScope.() -> U
                     verticalArrangement = Arrangement.Center,
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
+                    BrandMark(boxSize = 64.dp)
+                    Spacer(Modifier.height(12.dp))
                     Text(title, style = MaterialTheme.typography.headlineMedium)
                     Spacer(Modifier.height(16.dp))
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp), content = content)
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp), content = content)
                 }
                 BrandPanel(Modifier.weight(1f))
             }
@@ -325,9 +322,15 @@ private fun AuthScaffold(title: String, content: @Composable ColumnScope.() -> U
                 verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text(title, style = MaterialTheme.typography.headlineMedium)
+                BrandMark(boxSize = 72.dp)
+                Spacer(Modifier.height(16.dp))
+                Text(title, style = MaterialTheme.typography.headlineLarge)
                 Spacer(Modifier.height(20.dp))
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp), content = content)
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    content = content
+                )
             }
         }
     }
@@ -335,22 +338,19 @@ private fun AuthScaffold(title: String, content: @Composable ColumnScope.() -> U
 
 @Composable
 private fun BrandPanel(modifier: Modifier = Modifier) {
-    Box(
-        modifier = modifier
-            .fillMaxHeight()
-            .clip(MaterialTheme.shapes.large)
-            .background(Brush.linearGradient(listOf(AlignaGreen, AlignaGreenDark))),
-        contentAlignment = Alignment.Center
+    val tokens = alignaTokens
+    Column(
+        modifier = modifier.fillMaxHeight(),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("A", style = MaterialTheme.typography.displaySmall, color = Color.White)
-            Spacer(Modifier.height(8.dp))
-            Text("Aligna", style = MaterialTheme.typography.headlineMedium, color = Color.White)
-            Text(
-                stringResource(R.string.app_tagline),
-                style = MaterialTheme.typography.bodyMedium,
-                color = Color.White.copy(alpha = 0.8f)
-            )
-        }
+        BrandMark(boxSize = 96.dp)
+        Spacer(Modifier.height(16.dp))
+        Text("Aligna", style = MaterialTheme.typography.headlineLarge)
+        Text(
+            stringResource(R.string.app_tagline),
+            style = MaterialTheme.typography.bodyMedium,
+            color = tokens.dim
+        )
     }
 }

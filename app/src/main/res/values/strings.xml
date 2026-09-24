@@ -93,7 +93,6 @@
     <string name="lang_es">Español</string>
     <string name="lang_en">English</string>
     <string name="lang_pt">Português</string>
-    <string name="drawer_account">Cuenta</string>
     <!-- UI chrome trilingüe (rúbrica Excelente) -->
     <string name="disclaimer_ok">Entiendo</string>
     <string name="disclaimer_title">Aviso importante</string>
@@ -196,10 +195,7 @@
     <string name="notif_text">Toca para abrir tu plan de hoy. Muévete bien. Move well.</string>
     <string name="detail_desc">Descripción</string>
     <string name="bio_unavailable">Biometría no disponible en este dispositivo</string>
-    <string name="nav_cd_menu">menú</string>
     <string name="nav_cd_back">atrás</string>
-    <string name="nav_cd_plan">plan</string>
-    <string name="nav_cd_settings">ajustes</string>
     <string name="mode_short_rehab">Rehab</string>
     <string name="mode_short_training">Entreno</string>
     <string name="home_continue_plan">Continuar plan</string>

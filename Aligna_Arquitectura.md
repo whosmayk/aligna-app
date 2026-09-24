@@ -330,7 +330,7 @@ Las dependencias siempre van hacia abajo: entrada → pantallas → piezas → e
 | Postura y voz | Detector en vivo, reglas de técnica, contador, videos, voz y avisos |
 | Piezas y estilo | Botones, tarjetas, colores y letras |
 
-*Nota técnica: `MainActivity.kt`, `AlignaApp`, `NavGraph.kt`, `Routes.kt` · `Auth/Onboarding/Home/Library/Detail/Session/History/Plans/Settings/More.kt` · `AppDatabase`, `PrefsRepository`, `UiPrefs ("aligna_ui")`, `CloudRepository` · `PoseLandmarkerHelper (tasks-vision 0.10.26)`, `ModelManager`, `ExerciseRules`, `RepCounter`, `FakePoseProvider`, `VideoPlayer (Media3)`, `VoiceCoach`, `ReminderWorker` · `AlignaComponents.kt`, `presentation/theme/Theme.kt`.*
+*Nota técnica: `MainActivity.kt`, `AlignaApp`, `NavGraph.kt` (dock flotante + hub `PROFILE`, sin drawer), `Routes.kt` · `Auth/Onboarding/Home/Library/Detail/Session/History/Plans/Settings/More.kt` · `AppDatabase`, `PrefsRepository`, `UiPrefs ("aligna_ui")`, `CloudRepository` · `PoseLandmarkerHelper (tasks-vision 0.10.26)`, `ModelManager`, `ExerciseRules`, `RepCounter`, `FakePoseProvider`, `VideoPlayer (Media3)`, `VoiceCoach`, `ReminderWorker` · `AlignaComponents.kt` (`ZoneArt`), `AlignaKit.kt` (kit atlético: `GlassCard/AlignaButton/SegmentedControl/...`), `presentation/theme/Theme.kt` (modo aqua/volt × tono, Space Grotesk OFL).*
 
 ## Estado, flujo de datos y siguiente paso
 

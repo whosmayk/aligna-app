@@ -1,18 +1,20 @@
 package com.aligna.health.presentation.screens
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.aligna.health.R
+import com.aligna.health.presentation.components.AlignaButton
+import com.aligna.health.presentation.components.AlignaButtonStyle
+import com.aligna.health.presentation.components.GlassCard
+import com.aligna.health.presentation.components.ProgressRing
+import com.aligna.health.presentation.theme.alignaTokens
 
-/** Tarjeta de descanso con anillo de cuenta atrás y acciones. */
+/** Descanso full-screen: anillo gigante neón + acciones. */
 @Composable
 fun RestCountdownCard(
     restLeft: Int,
@@ -22,37 +24,48 @@ fun RestCountdownCard(
     onFinish: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val tokens = alignaTokens
     val frac = if (restTotal > 0) (restLeft.toFloat() / restTotal).coerceIn(0f, 1f) else 0f
-    val track = MaterialTheme.colorScheme.surfaceVariant
-    val progress = MaterialTheme.colorScheme.primary
-    Card(modifier.fillMaxWidth()) {
+    GlassCard(modifier.fillMaxWidth()) {
         Column(
-            Modifier.padding(20.dp),
+            Modifier.padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(
                 stringResource(R.string.session_rest),
                 style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary
+                color = tokens.neon
             )
-            Box(contentAlignment = Alignment.Center, modifier = Modifier.size(216.dp)) {
-                Canvas(Modifier.fillMaxSize()) {
-                    drawArc(track, -90f, 360f, false, style = Stroke(12.dp.toPx()))
-                    drawArc(progress, -90f, 360f * frac, false, style = Stroke(12.dp.toPx(), cap = StrokeCap.Round))
-                }
+            ProgressRing(
+                fraction = frac,
+                size = 240.dp,
+                stroke = 14.dp
+            ) {
                 Text(
                     String.format("%02d:%02d", restLeft / 60, restLeft % 60),
-                    style = MaterialTheme.typography.displayLarge
+                    style = MaterialTheme.typography.displayMedium,
+                    color = tokens.neon
                 )
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = onAdd30) { Text(stringResource(R.string.rest_add_30)) }
-                Button(onClick = onSkip) { Text(stringResource(R.string.rest_skip)) }
+                AlignaButton(
+                    text = stringResource(R.string.rest_add_30),
+                    onClick = onAdd30,
+                    modifier = Modifier.weight(1f),
+                    style = AlignaButtonStyle.Ghost
+                )
+                AlignaButton(
+                    text = stringResource(R.string.rest_skip),
+                    onClick = onSkip,
+                    modifier = Modifier.weight(1f)
+                )
             }
-            OutlinedButton(onClick = onFinish, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.action_finish))
-            }
+            AlignaButton(
+                text = stringResource(R.string.action_finish),
+                onClick = onFinish,
+                style = AlignaButtonStyle.Text
+            )
         }
     }
 }

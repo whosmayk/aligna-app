@@ -93,7 +93,6 @@
     <string name="lang_es">Español</string>
     <string name="lang_en">English</string>
     <string name="lang_pt">Português</string>
-    <string name="drawer_account">Account</string>
     <string name="disclaimer_ok">Got it</string>
     <string name="disclaimer_title">Important notice</string>
     <string name="mode_pick">Choose your mode</string>
@@ -195,10 +194,7 @@
     <string name="notif_text">Tap to open today\'s plan. Move well.</string>
     <string name="detail_desc">Description</string>
     <string name="bio_unavailable">Biometrics unavailable on this device</string>
-    <string name="nav_cd_menu">menu</string>
     <string name="nav_cd_back">back</string>
-    <string name="nav_cd_plan">plan</string>
-    <string name="nav_cd_settings">settings</string>
     <string name="mode_short_rehab">Rehab</string>
     <string name="mode_short_training">Training</string>
     <string name="home_continue_plan">Continue plan</string>

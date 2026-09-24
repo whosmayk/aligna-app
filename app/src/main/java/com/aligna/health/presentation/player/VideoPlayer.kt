@@ -18,6 +18,8 @@ import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
 import com.aligna.health.R
+import com.aligna.health.presentation.components.AlignaButton
+import com.aligna.health.presentation.components.AlignaButtonStyle
 import kotlinx.coroutines.launch
 
 private enum class VideoState { LOADING, READY, ERROR }
@@ -97,12 +99,17 @@ fun VideoPlayer(url: String, modifier: Modifier = Modifier) {
                     )
                     Spacer(Modifier.height(8.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(onClick = { retry++ }) {
-                            Text(stringResource(R.string.video_retry))
-                        }
-                        Button(onClick = ::openBrowser) {
-                            Text(stringResource(R.string.video_open_browser))
-                        }
+                        AlignaButton(
+                            text = stringResource(R.string.video_retry),
+                            onClick = { retry++ },
+                            modifier = Modifier.weight(1f),
+                            style = AlignaButtonStyle.Ghost
+                        )
+                        AlignaButton(
+                            text = stringResource(R.string.video_open_browser),
+                            onClick = ::openBrowser,
+                            modifier = Modifier.weight(1f)
+                        )
                     }
                 }
             }

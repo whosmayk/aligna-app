@@ -10,13 +10,15 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import com.aligna.health.analysis.FeedbackStatus
 import com.aligna.health.analysis.POSE_CONNECTIONS
 import com.aligna.health.analysis.Pose
+import com.aligna.health.presentation.theme.alignaTokens
 
 @Composable
 fun PoseOverlay(pose: Pose?, status: FeedbackStatus, modifier: Modifier = Modifier) {
+    val tokens = alignaTokens
     val color = when (status) {
-        FeedbackStatus.OK -> Color(0xFF2ECC71)
-        FeedbackStatus.WARN -> Color(0xFFF1C40F)
-        FeedbackStatus.BAD -> Color(0xFFE74C3C)
+        FeedbackStatus.OK -> tokens.ok
+        FeedbackStatus.WARN -> tokens.warn
+        FeedbackStatus.BAD -> tokens.bad
     }
     Canvas(modifier.fillMaxSize()) {
         if (pose == null || pose.size < 33) return@Canvas

@@ -10,6 +10,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -19,7 +20,12 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.aligna.health.R
 import com.aligna.health.domain.model.Ejercicio
 import com.aligna.health.domain.model.Plan
-import com.aligna.health.presentation.components.SectionTitle
+import com.aligna.health.presentation.components.AlignaButton
+import com.aligna.health.presentation.components.GlassCard
+import com.aligna.health.presentation.components.ScreenHeader
+import com.aligna.health.presentation.components.SectionLabel
+import com.aligna.health.presentation.components.SegmentedControl
+import com.aligna.health.presentation.theme.alignaTokens
 import com.aligna.health.presentation.vm.PlansViewModel
 
 /** Días cortos localizados según el idioma de la app (Dom..Sáb / Sun..Sat / Dom..Sáb). */
@@ -105,14 +111,14 @@ fun PlansScreen(vm: PlansViewModel = hiltViewModel()) {
                 DaysCard(
                     dias = dias,
                     onToggleDay = { d -> justSaved = false; dias = if (d in dias) dias - d else dias + d },
+                    saveEnabled = sel.isNotEmpty() && dias.isNotEmpty(),
+                    justSaved = justSaved,
                     onSave = {
                         vm.guardarPlan("Mi plan semanal", sel.toList(), dias.toList())
                         sel = emptySet()
                         dias = emptySet()
                         justSaved = true
-                    },
-                    saveEnabled = sel.isNotEmpty() && dias.isNotEmpty(),
-                    justSaved = justSaved
+                    }
                 )
                 ReminderCard(
                     reminderOn = reminderOn,
@@ -136,52 +142,71 @@ fun PlansScreen(vm: PlansViewModel = hiltViewModel()) {
 
 @Composable
 private fun PlansHeader(planes: List<Plan>) {
-    Column {
-        Text(stringResource(R.string.plans_title), style = MaterialTheme.typography.headlineMedium)
-        Text(
-            stringResource(R.string.plan_active, planes.firstOrNull()?.nombre ?: stringResource(R.string.plan_none)),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+    ScreenHeader(
+        title = stringResource(R.string.plans_title),
+        subtitle = stringResource(
+            R.string.plan_active,
+            planes.firstOrNull()?.nombre ?: stringResource(R.string.plan_none)
         )
-    }
+    )
 }
 
 @Composable
 private fun ExercisesCard(todos: List<Ejercicio>, sel: Set<String>, onToggle: (String, Boolean) -> Unit) {
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
-            SectionTitle(stringResource(R.string.plan_exercises))
+    val tokens = alignaTokens
+    GlassCard {
+        Column(Modifier.padding(20.dp)) {
+            SectionLabel(stringResource(R.string.plan_exercises))
             todos.forEach { e ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(e.nombre, modifier = Modifier.weight(1f).padding(vertical = 10.dp))
-                    Checkbox(checked = e.id in sel, onCheckedChange = { onToggle(e.id, it) })
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        e.nombre,
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.weight(1f).padding(vertical = 10.dp)
+                    )
+                    Checkbox(
+                        checked = e.id in sel,
+                        onCheckedChange = { onToggle(e.id, it) },
+                        colors = CheckboxDefaults.colors(
+                            checkedColor = tokens.neon,
+                            checkmarkColor = tokens.onNeon
+                        )
+                    )
                 }
-                if (e != todos.last()) HorizontalDivider()
+                if (e != todos.last()) HorizontalDivider(color = tokens.glassBorder)
             }
         }
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun DaysCard(dias: Set<Int>, onToggleDay: (Int) -> Unit, onSave: () -> Unit, saveEnabled: Boolean, justSaved: Boolean) {
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
-            SectionTitle(stringResource(R.string.plan_days))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                dayLabels().forEach { (label, d) ->
-                    FilterChip(selected = d in dias, onClick = { onToggleDay(d) }, label = { Text(label) })
-                }
-            }
+    val tokens = alignaTokens
+    val labels = remember { dayLabels() }
+    GlassCard {
+        Column(Modifier.padding(20.dp)) {
+            SectionLabel(stringResource(R.string.plan_days))
+            SegmentedControl(
+                options = labels.map { it.first },
+                selected = dias.map { it - 1 }.toSet(),
+                onToggle = { i -> onToggleDay(i + 1) },
+                modifier = Modifier.fillMaxWidth()
+            )
             Spacer(Modifier.height(12.dp))
-            Button(onClick = onSave, modifier = Modifier.fillMaxWidth(), enabled = saveEnabled) {
-                Text(stringResource(R.string.plan_save))
-            }
+            AlignaButton(
+                text = stringResource(R.string.plan_save),
+                onClick = onSave,
+                enabled = saveEnabled
+            )
             if (justSaved) {
                 Spacer(Modifier.height(8.dp))
                 Text(
                     stringResource(R.string.plan_saved),
-                    color = MaterialTheme.colorScheme.primary,
+                    color = tokens.ok,
                     style = MaterialTheme.typography.bodySmall
                 )
             }
@@ -198,24 +223,50 @@ private fun ReminderCard(
     onGrant: () -> Unit,
     onToggle: (Boolean) -> Unit
 ) {
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
-            SectionTitle(stringResource(R.string.reminder_title))
+    val tokens = alignaTokens
+    GlassCard {
+        Column(Modifier.padding(20.dp)) {
+            SectionLabel(stringResource(R.string.reminder_title))
             if (!notifGranted) {
                 Text(
                     stringResource(R.string.reminder_rationale),
-                    style = MaterialTheme.typography.bodySmall
+                    style = MaterialTheme.typography.bodySmall,
+                    color = tokens.dim
                 )
                 Spacer(Modifier.height(8.dp))
-                Button(onClick = onGrant, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.cam_grant))
-                }
+                AlignaButton(text = stringResource(R.string.cam_grant), onClick = onGrant)
             }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(stringResource(R.string.reminder_enable_at, hour.toInt()), modifier = Modifier.padding(vertical = 12.dp))
-                Switch(checked = reminderOn, enabled = notifGranted, onCheckedChange = onToggle)
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    stringResource(R.string.reminder_enable_at, hour.toInt()),
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.padding(vertical = 12.dp)
+                )
+                Switch(
+                    checked = reminderOn,
+                    enabled = notifGranted,
+                    onCheckedChange = onToggle,
+                    colors = SwitchDefaults.colors(
+                        checkedThumbColor = tokens.onNeon,
+                        checkedTrackColor = tokens.neon
+                    )
+                )
             }
-            Slider(value = hour, onValueChange = onHour, valueRange = 6f..22f, steps = 15)
+            Slider(
+                value = hour,
+                onValueChange = onHour,
+                valueRange = 6f..22f,
+                steps = 15,
+                colors = SliderDefaults.colors(
+                    thumbColor = tokens.neon,
+                    activeTrackColor = tokens.neon,
+                    inactiveTrackColor = MaterialTheme.colorScheme.surfaceVariant
+                )
+            )
         }
     }
 }

@@ -1,28 +1,28 @@
 # ALIGNA — MAPA DE NAVEGACIÓN
 
-*Relación entre pantallas · pestañas + menú lateral · una sola pantalla principal*
+*Relación entre pantallas · dock de pestañas + hub de perfil · una sola pantalla principal*
 
 `[TÚ PONES: versión 0.6.0 + diagrama con un cuadro por pantalla y sus flechas]`
 
-*Nota técnica: `NavGraph.kt`, `Routes.kt`, `goTab { saveState, restoreState, singleTop }`, `BackHandler` solo cierra el drawer.*
+*Nota técnica: `NavGraph.kt`, `Routes.kt`, `goTab { saveState, restoreState, singleTop }`; dock flotante con 4 tabs; avatar superior abre el hub `PROFILE` (sin drawer).*
 
 ## Página 1 — diagrama (tú lo dibujas; aquí los nodos y flechas en texto)
 
 **Nodos** (un cuadro por pantalla, con su captura chica):
 
-Bienvenida · Inicio de sesión · Registro · Recuperación · Presentación · Elección de modo · Inicio · Biblioteca · Detalle · Sesión en vivo · Sesión con cámara · Resumen · Historial · Planes · Menú lateral · Perfil · Contacto · Calificación · Términos · Ajustes.
+Bienvenida · Inicio de sesión · Registro · Recuperación · Presentación · Elección de modo · Inicio · Biblioteca · Detalle · Sesión en vivo · Sesión con cámara · Resumen · Historial · Planes · Perfil (hub) · Contacto · Calificación · Términos · Ajustes.
 
 `[TÚ PONES: el dibujo con estos 20 cuadros]`
 
 **Flechas que debes dibujar:**
 
-- Navegación principal (→): bienvenida → inicio de sesión → presentación → elección de modo → inicio → biblioteca → detalle → sesión en vivo / con cámara → resumen. Pestañas entre sí (inicio ↔ biblioteca ↔ historial ↔ planes). Menú lateral hacia perfil, contacto, calificación, términos y ajustes.
-- Regreso (- - →): sesión → detalle (atrás); resumen → inicio / historial; pantallas del menú → menú (atrás); atrás del sistema cierra el menú.
+- Navegación principal (→): bienvenida → inicio de sesión → presentación → elección de modo → inicio → biblioteca → detalle → sesión en vivo / con cámara → resumen. Pestañas entre sí (inicio ↔ biblioteca ↔ historial ↔ planes). Avatar superior → perfil (hub) → contacto, calificación, ayuda, términos y ajustes.
+- Regreso (- - →): sesión → detalle (atrás); resumen → inicio / historial; pantallas del hub → perfil (atrás).
 - Relación de datos, no de navegación (···→): resumen alimenta al historial; historial alimenta a planes; detalle muestra las reglas del ejercicio; ajustes cambian el idioma de todo.
 
-**Cómo leer el mapa:** las pantallas de entrada reemplazan todo (no tienen menús); las pestañas y el menú solo cambian el cuerpo manteniendo la base. Las líneas punteadas de datos no son botones, solo indican de dónde sale la información.
+**Cómo leer el mapa:** las pantallas de entrada reemplazan todo (no tienen menús); las pestañas y el hub solo cambian el cuerpo manteniendo la base. Las líneas punteadas de datos no son botones, solo indican de dónde sale la información.
 
-*Nota técnica: etapas (`NO_CHROME`) reemplazan el árbol; secciones (tabs + drawer) solo cambian el cuerpo; `exercise_detail/{id}`, `summary/{id}/{reps}`.*
+*Nota técnica: etapas (`NO_CHROME`) reemplazan el árbol; secciones (dock + hub) solo cambian el cuerpo; `exercise_detail/{id}`, `summary/{id}/{reps}`.*
 
 ## Página 2 — tabla de relaciones
 
@@ -44,12 +44,12 @@ Bienvenida · Inicio de sesión · Registro · Recuperación · Presentación ·
 | Resumen | Sesión | Inicio / historial |
 | Historial | Pestaña | Pestañas, detalle |
 | Planes | Pestaña | Pestañas, detalle |
-| Menú lateral | Botón de menú en cualquier pantalla | Perfil, contacto, calificación, términos, ajustes |
-| Perfil | Menú lateral | Menú lateral (atrás) |
-| Contacto | Menú lateral | Menú lateral (atrás) |
-| Calificación | Menú lateral | Menú lateral (atrás) |
-| Términos | Menú lateral | Menú lateral (atrás) |
-| Ajustes | Menú lateral | Menú lateral (atrás) — aplican idioma y tema a todo |
+| Perfil (hub) | Avatar superior en pestañas | Contacto, calificación, ayuda, términos, ajustes; atrás vuelve |
+| Contacto | Perfil (hub) | Perfil (atrás) |
+| Calificación | Perfil (hub) | Perfil (atrás) |
+| Ayuda rápida | Perfil (hub) | Perfil (atrás) |
+| Términos | Perfil (hub) | Perfil (atrás) |
+| Ajustes | Perfil (hub) | Perfil (atrás) — aplican modo, idioma y tema a todo |
 
 *Nota técnica: `Routes.SPLASH/LOGIN/REGISTER/RECOVERY/ONBOARDING/MODE_SELECTION/HOME/LIBRARY/EXERCISE_DETAIL/LIVE_SESSION/CAMERA_SESSION/SUMMARY/HISTORY/PLANS/SETTINGS/CONTACT/RATE/PROFILE/TERMS`.*
 
@@ -59,9 +59,9 @@ Bienvenida · Inicio de sesión · Registro · Recuperación · Presentación ·
 
 1. **La entrada no tiene regreso.** Bienvenida, sesión, presentación y modo solo avanzan; cada paso reemplaza la pantalla completa.
 2. **Las pestañas son el cambio rápido.** Inicio, biblioteca, historial y planes recuerdan en qué punto estabas al volver.
-3. **El menú lateral es solo para lo secundario.** Se abre con el botón de menú desde cualquier sección y se cierra al elegir. No repite las pestañas.
+3. **El hub de perfil es solo para lo secundario.** Se abre con el avatar superior desde cualquier pestaña. No repite las pestañas.
 4. **El detalle siempre abre la sesión.** No hay otro camino a la sesión en vivo o con cámara; la sesión siempre termina en el resumen.
-5. **Atrás solo cierra el menú.** Si el menú está abierto lo cierra en lugar de salir; en el resto de pantallas el atrás no está capturado.
+5. **Atrás no está capturado.** En todas las pantallas el atrás del sistema hace pop normal.
 6. **Relaciones que no son navegación.** El resumen alimenta el historial; el historial alimenta los planes; el detalle muestra las reglas del ejercicio; los ajustes cambian el idioma de las correcciones.
 
 **Flujo de estado**

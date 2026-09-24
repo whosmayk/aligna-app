@@ -1,27 +1,25 @@
 package com.aligna.health.presentation.navigation
 
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Call
-import androidx.compose.material.icons.filled.List
-import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.BarChart
+import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.FitnessCenter
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -34,29 +32,19 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import com.aligna.health.BuildConfig
 import com.aligna.health.R
+import com.aligna.health.presentation.components.AvatarButton
 import com.aligna.health.presentation.screens.*
+import com.aligna.health.presentation.theme.alignaTokens
 import com.aligna.health.presentation.vm.AuthViewModel
-import kotlinx.coroutines.launch
 
 private data class Tab(val route: String, val labelRes: Int, val icon: ImageVector)
 
 private val TABS = listOf(
     Tab(Routes.HOME, R.string.tab_home, Icons.Filled.Home),
-    Tab(Routes.LIBRARY, R.string.tab_library, Icons.Filled.Search),
-    Tab(Routes.PLANS, R.string.tab_plans, Icons.Filled.DateRange),
-    Tab(Routes.HISTORY, R.string.tab_history, Icons.Filled.Refresh)
-)
-
-/** Drawer solo secundarios (Material 3: no duplica la barra inferior). */
-private val DRAWER_ITEMS = listOf(
-    Tab(Routes.PROFILE, R.string.profile_title, Icons.Filled.Person),
-    Tab(Routes.CONTACT, R.string.contact_title, Icons.Filled.Call),
-    Tab(Routes.RATE, R.string.rate_title, Icons.Filled.Star),
-    Tab(Routes.TERMS, R.string.terms_title, Icons.Filled.Info),
-    Tab(Routes.HELP, R.string.help_title, Icons.Filled.List),
-    Tab(Routes.SETTINGS, R.string.tab_settings, Icons.Filled.Settings)
+    Tab(Routes.LIBRARY, R.string.tab_library, Icons.Filled.FitnessCenter),
+    Tab(Routes.PLANS, R.string.tab_plans, Icons.Filled.CalendarMonth),
+    Tab(Routes.HISTORY, R.string.tab_history, Icons.Filled.BarChart)
 )
 
 private val NO_CHROME = setOf(
@@ -64,7 +52,7 @@ private val NO_CHROME = setOf(
     Routes.ONBOARDING, Routes.MODE_SELECTION
 )
 
-/** Pantallas de enfoque total (ejercicio en curso): sin barra inferior. */
+/** Pantallas de enfoque total (ejercicio en curso): sin dock. */
 private fun isFocusRoute(route: String?): Boolean {
     if (route == null) return false
     return route.startsWith("live_session/") || route.startsWith("camera_session/")
@@ -85,102 +73,91 @@ fun AlignaNavGraph() {
     val entry by nav.currentBackStackEntryAsState()
     val current = entry?.destination?.route
     val showChrome = current != null && current !in NO_CHROME
-    // Barra inferior persistente (con Inicio) en todo lo que tenga chrome,
+    // Dock persistente (con Inicio) en todo lo que tenga chrome,
     // salvo ejercicio en curso. Volver a Inicio = 1 tap en su pestaña.
     val showTabs = showChrome && !isFocusRoute(current)
     val isTopLevel = current in TABS.map { it.route }
-    val drawerState = rememberDrawerState(DrawerValue.Closed)
-    val scope = rememberCoroutineScope()
     val authVm: AuthViewModel = hiltViewModel()
+    val sessionUser by authVm.session.collectAsState()
+    val tokens = alignaTokens
 
-    ModalNavigationDrawer(
-        drawerState = drawerState,
-        gesturesEnabled = showChrome,
-        drawerContent = {
-            ModalDrawerSheet {
-                Spacer(Modifier.height(12.dp))
-                Text(
-                    "Aligna",
-                    style = MaterialTheme.typography.headlineSmall,
-                    modifier = Modifier.padding(horizontal = 16.dp)
-                )
-                Text(
-                    stringResource(R.string.app_tagline),
-                    style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.padding(horizontal = 16.dp)
-                )
-                Spacer(Modifier.height(12.dp))
-                DRAWER_ITEMS.forEach { tab ->
-                    NavigationDrawerItem(
-                        selected = current == tab.route,
-                        onClick = {
-                            scope.launch { drawerState.close() }
-                            goTab(nav, tab.route)
-                        },
-                        icon = { Icon(tab.icon, contentDescription = null) },
-                        label = { Text(stringResource(tab.labelRes)) },
-                        modifier = Modifier.padding(horizontal = 8.dp)
-                    )
-                }
-                Spacer(Modifier.height(8.dp))
-                HorizontalDivider()
-                NavigationDrawerItem(
-                    selected = false,
-                    onClick = {
-                        scope.launch { drawerState.close() }
-                        authVm.logout()
-                        nav.navigate(Routes.LOGIN) {
-                            popUpTo(nav.graph.findStartDestination().id) { inclusive = true }
-                        }
-                    },
-                    icon = { Icon(Icons.Filled.Close, contentDescription = null) },
-                    label = { Text(stringResource(R.string.action_logout)) },
-                    modifier = Modifier.padding(horizontal = 8.dp)
-                )
-                Spacer(Modifier.weight(1f))
-                Text(
-                    stringResource(R.string.app_version, BuildConfig.VERSION_NAME),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
-                )
-            }
-        }
-    ) {
-        Scaffold(
-            topBar = {
-                if (showChrome) {
-                    TopAppBar(
-                        title = { Text("Aligna") },
-                        navigationIcon = {
-                            if (isTopLevel) {
-                                IconButton(onClick = { scope.launch { drawerState.open() } }) {
-                                    Icon(Icons.Filled.Menu, contentDescription = stringResource(R.string.nav_cd_menu))
-                                }
-                            } else {
-                                IconButton(onClick = { nav.popBackStack() }) {
-                                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.nav_cd_back))
-                                }
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
+        topBar = {
+            if (showChrome) {
+                // Barra slim transparente: atrás en rutas push, avatar→perfil en tabs.
+                TopAppBar(
+                    title = {},
+                    navigationIcon = {
+                        if (!isTopLevel) {
+                            IconButton(onClick = { nav.popBackStack() }) {
+                                Icon(
+                                    Icons.AutoMirrored.Filled.ArrowBack,
+                                    contentDescription = stringResource(R.string.nav_cd_back),
+                                    tint = MaterialTheme.colorScheme.onSurface
+                                )
                             }
                         }
-                    )
-                }
-            },
-            bottomBar = {
-                if (showTabs) {
-                    NavigationBar {
-                        TABS.forEach { tab ->
-                            NavigationBarItem(
-                                selected = current == tab.route,
-                                onClick = { goTab(nav, tab.route) },
-                                icon = { Icon(tab.icon, contentDescription = null) },
-                                label = { Text(stringResource(tab.labelRes)) }
+                    },
+                    actions = {
+                        if (isTopLevel) {
+                            AvatarButton(
+                                letter = sessionUser?.take(1) ?: "A",
+                                onClick = { nav.navigate(Routes.PROFILE) },
+                                modifier = Modifier.padding(end = 8.dp)
                             )
+                        }
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
+                )
+            }
+        },
+        bottomBar = {
+            if (showTabs) {
+                // Dock flotante glass: píldora con las 4 tabs, activa en neón.
+                Box(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Surface(
+                        shape = CircleShape,
+                        color = tokens.glass,
+                        contentColor = MaterialTheme.colorScheme.onSurface,
+                        border = androidx.compose.foundation.BorderStroke(1.dp, tokens.glassBorder),
+                        shadowElevation = 8.dp,
+                        modifier = Modifier.padding(bottom = 12.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+                            horizontalArrangement = Arrangement.SpaceEvenly
+                        ) {
+                            TABS.forEach { tab ->
+                                val selected = current == tab.route
+                                Surface(
+                                    onClick = { goTab(nav, tab.route) },
+                                    shape = CircleShape,
+                                    color = if (selected) tokens.neon else Color.Transparent,
+                                    contentColor = if (selected) tokens.onNeon else tokens.dim,
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Column(
+                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                                        horizontalAlignment = Alignment.CenterHorizontally
+                                    ) {
+                                        Icon(tab.icon, contentDescription = null)
+                                        Text(
+                                            stringResource(tab.labelRes),
+                                            style = MaterialTheme.typography.labelSmall
+                                        )
+                                    }
+                                }
+                            }
                         }
                     }
                 }
             }
-        ) { padding ->
+        }
+    ) { padding ->
             NavHost(
                 navController = nav,
                 startDestination = Routes.SPLASH,
@@ -295,10 +272,19 @@ fun AlignaNavGraph() {
                 }
                 composable(Routes.CONTACT) { ContactScreen() }
                 composable(Routes.RATE) { RateScreen() }
-                composable(Routes.PROFILE) { ProfileScreen() }
+                composable(Routes.PROFILE) {
+                    ProfileScreen(
+                        onNavigate = { nav.navigate(it) },
+                        onLogout = {
+                            authVm.logout()
+                            nav.navigate(Routes.LOGIN) {
+                                popUpTo(nav.graph.findStartDestination().id) { inclusive = true }
+                            }
+                        }
+                    )
+                }
                 composable(Routes.TERMS) { TermsScreen() }
                 composable(Routes.HELP) { HelpScreen() }
             }
         }
-    }
 }

@@ -6,6 +6,7 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -15,12 +16,16 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.aligna.health.R
-import com.aligna.health.presentation.components.LevelChip
-import com.aligna.health.presentation.components.ModeBadge
+import com.aligna.health.domain.model.Modo
+import com.aligna.health.presentation.components.ListRow
+import com.aligna.health.presentation.components.NeonBadge
+import com.aligna.health.presentation.components.ScreenHeader
+import com.aligna.health.presentation.components.SegmentedControl
 import com.aligna.health.presentation.components.ZoneArt
+import com.aligna.health.presentation.components.alignaFieldColors
+import com.aligna.health.presentation.theme.alignaTokens
 import com.aligna.health.presentation.vm.LibraryViewModel
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LibraryScreen(onOpen: (String) -> Unit, vm: LibraryViewModel = hiltViewModel()) {
     val list by vm.ejercicios.collectAsState()
@@ -36,14 +41,11 @@ fun LibraryScreen(onOpen: (String) -> Unit, vm: LibraryViewModel = hiltViewModel
             columns = GridCells.Fixed(cols),
             verticalArrangement = Arrangement.spacedBy(10.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
-            contentPadding = PaddingValues(16.dp)
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp)
         ) {
             // Cabecera scrolleable: ocupa todo el ancho en ambas orientaciones.
             item(span = { GridItemSpan(cols) }) {
-                Text(
-                    stringResource(R.string.library_title),
-                    style = MaterialTheme.typography.headlineMedium
-                )
+                ScreenHeader(title = stringResource(R.string.library_title))
             }
             item(span = { GridItemSpan(cols) }) {
                 OutlinedTextField(
@@ -53,66 +55,56 @@ fun LibraryScreen(onOpen: (String) -> Unit, vm: LibraryViewModel = hiltViewModel
                     leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
-                    shape = MaterialTheme.shapes.medium
+                    shape = MaterialTheme.shapes.medium,
+                    colors = alignaFieldColors()
                 )
             }
             item(span = { GridItemSpan(cols) }) {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    @OptIn(ExperimentalLayoutApi::class)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        FilterChip(
-                            selected = zonaSel == null,
-                            onClick = { zonaSel = null; vm.setZona(null) },
-                            label = { Text(stringResource(R.string.filter_all)) }
-                        )
-                        zonas.forEach { z ->
-                            FilterChip(
-                                selected = zonaSel == z,
-                                onClick = {
-                                    zonaSel = if (zonaSel == z) null else z
-                                    vm.setZona(zonaSel)
-                                },
-                                label = { Text(z) }
-                            )
-                        }
-                    }
-                    @OptIn(ExperimentalLayoutApi::class)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        FilterChip(
-                            selected = nivelSel == null,
-                            onClick = { nivelSel = null; vm.setNivel(null) },
-                            label = { Text(stringResource(R.string.filter_all_levels)) }
-                        )
-                        listOf(1, 2, 3).forEach { n ->
-                            FilterChip(
-                                selected = nivelSel == n,
-                                onClick = { nivelSel = if (nivelSel == n) null else n; vm.setNivel(nivelSel) },
-                                label = { Text(stringResource(R.string.level_n, n)) }
-                            )
-                        }
-                    }
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SegmentedControl(
+                        options = listOf(stringResource(R.string.filter_all)) + zonas,
+                        selected = setOf(if (zonaSel == null) 0 else zonas.indexOf(zonaSel) + 1),
+                        onToggle = { i ->
+                            zonaSel = if (i == 0 || zonas.getOrNull(i - 1) == zonaSel) null else zonas[i - 1]
+                            vm.setZona(zonaSel)
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    SegmentedControl(
+                        options = listOf(stringResource(R.string.filter_all_levels)) +
+                            listOf(1, 2, 3).map { stringResource(R.string.level_n, it) },
+                        selected = setOf(if (nivelSel == null) 0 else nivelSel!!),
+                        onToggle = { i ->
+                            nivelSel = if (i == 0 || nivelSel == i) null else i
+                            vm.setNivel(nivelSel)
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    )
                 }
             }
-            items(list) { e ->
-                Card(onClick = { onOpen(e.id) }, modifier = Modifier.fillMaxWidth()) {
-                    Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                        ZoneArt(e.zonaCuerpo, modifier = Modifier.size(72.dp), big = true)
-                        Spacer(Modifier.width(12.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text(e.nombre, style = MaterialTheme.typography.titleLarge)
-                            Spacer(Modifier.height(4.dp))
-                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                ModeBadge(e.modo)
-                                LevelChip(e.nivel)
-                            }
-                            Text(
-                                e.zonaCuerpo,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+            items(list, key = { it.id }) { e ->
+                ListRow(
+                    title = e.nombre,
+                    subtitle = stringResource(R.string.level_n, e.nivel) + " · " + e.zonaCuerpo,
+                    onClick = { onOpen(e.id) },
+                    leading = { ZoneArt(e.zonaCuerpo, modifier = Modifier.size(52.dp)) },
+                    trailing = {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            NeonBadge(
+                                stringResource(
+                                    if (e.modo == Modo.REHABILITACION) R.string.mode_short_rehab
+                                    else R.string.mode_short_training
+                                )
+                            )
+                            Icon(
+                                Icons.Filled.ChevronRight,
+                                contentDescription = null,
+                                tint = alignaTokens.neon,
+                                modifier = Modifier.size(24.dp)
                             )
                         }
                     }
-                }
+                )
             }
         }
     }

@@ -11,9 +11,11 @@ import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.Preview
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -30,8 +32,12 @@ import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.aligna.health.R
 import com.aligna.health.analysis.*
+import com.aligna.health.presentation.components.AlignaButton
+import com.aligna.health.presentation.components.AlignaButtonStyle
+import com.aligna.health.presentation.components.SegmentedControl
 import com.aligna.health.presentation.player.VideoPlayer
 import com.aligna.health.presentation.screens.RestCountdownCard
+import com.aligna.health.presentation.theme.alignaTokens
 import com.aligna.health.presentation.vm.DetailViewModel
 import com.aligna.health.presentation.vm.SettingsViewModel
 import com.aligna.health.speech.VoiceCoach
@@ -57,6 +63,7 @@ fun CameraSessionScreen(
     val ctx = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current
     val scope = rememberCoroutineScope()
+    val tokens = alignaTokens
     val degraded by settings.degraded.collectAsState()
     // Demo por defecto en emulador; conmutable manualmente para probar ambos caminos.
     var demo by rememberSaveable { mutableStateOf(isEmulator()) }
@@ -193,36 +200,54 @@ fun CameraSessionScreen(
     LaunchedEffect(voiceOn) { coach.enabled = voiceOn }
 
     if (degraded) {
-        Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center) {
-            Text(stringResource(R.string.session_no_ai), style = MaterialTheme.typography.headlineSmall)
-            Text(stringResource(R.string.session_no_ai_hint))
+        Column(
+            Modifier.fillMaxSize().padding(24.dp),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(stringResource(R.string.session_no_ai), style = MaterialTheme.typography.headlineMedium)
+            Text(
+                stringResource(R.string.session_no_ai_hint),
+                style = MaterialTheme.typography.bodyMedium,
+                color = tokens.dim
+            )
             Spacer(Modifier.height(16.dp))
-            Button(onClick = onManualFallback, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.session_manual_btn)) }
+            AlignaButton(text = stringResource(R.string.session_manual_btn), onClick = onManualFallback)
         }
         return
     }
 
     if (!demo && !hasPermission) {
-        Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center) {
-            Text(stringResource(R.string.cam_permission_title), style = MaterialTheme.typography.headlineSmall)
-            Text(stringResource(R.string.cam_permission_body))
+        Column(
+            Modifier.fillMaxSize().padding(24.dp),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(stringResource(R.string.cam_permission_title), style = MaterialTheme.typography.headlineMedium)
+            Text(
+                stringResource(R.string.cam_permission_body),
+                style = MaterialTheme.typography.bodyMedium,
+                color = tokens.dim
+            )
             Spacer(Modifier.height(16.dp))
-            Button(
-                onClick = { permissionLauncher.launch(Manifest.permission.CAMERA) },
-                modifier = Modifier.fillMaxWidth()
-            ) { Text(stringResource(R.string.cam_grant)) }
+            AlignaButton(
+                text = stringResource(R.string.cam_grant),
+                onClick = { permissionLauncher.launch(Manifest.permission.CAMERA) }
+            )
             Spacer(Modifier.height(8.dp))
-            OutlinedButton(onClick = onManualFallback, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.cam_continue_no_cam))
-            }
+            AlignaButton(
+                text = stringResource(R.string.cam_continue_no_cam),
+                onClick = onManualFallback,
+                style = AlignaButtonStyle.Ghost
+            )
         }
         return
     }
 
     val bannerColor = when (eval.status) {
-        FeedbackStatus.OK -> Color(0xFF1E8449)
-        FeedbackStatus.WARN -> Color(0xFFB7950B)
-        FeedbackStatus.BAD -> Color(0xFF922B21)
+        FeedbackStatus.OK -> tokens.ok
+        FeedbackStatus.WARN -> tokens.warn
+        FeedbackStatus.BAD -> tokens.bad
     }
 
     // En descanso se oculta la cámara (se libera sola) y se muestra el timer.
@@ -258,17 +283,24 @@ fun CameraSessionScreen(
                     bannerColor = bannerColor,
                     modifier = Modifier.weight(1.6f)
                 )
-                Surface(shadowElevation = 8.dp, modifier = Modifier.weight(1f).fillMaxHeight()) {
-                    SessionPanel(
-                        reps = reps, seg = seg, eval = eval,
-                        demo = demo, onDemo = { demo = !demo; pose = null },
-                        voiceOn = voiceOn, onVoice = { voiceOn = !voiceOn },
-                        engineOk = engineOk,
-                        showMini = showMini, onMini = { showMini = !showMini },
-                        onRest = { startRest(restDefault) },
-                        onFinish = { onFinish(reps) },
-                        modifier = Modifier.verticalScroll(rememberScrollState())
-                    )
+                Box(modifier = Modifier.weight(1f).fillMaxHeight().padding(12.dp)) {
+                    Surface(
+                        color = tokens.glass,
+                        border = BorderStroke(1.dp, tokens.glassBorder),
+                        shape = MaterialTheme.shapes.large,
+                        modifier = Modifier.fillMaxHeight()
+                    ) {
+                        SessionPanel(
+                            reps = reps, seg = seg, eval = eval,
+                            demo = demo, onDemo = { demo = !demo; pose = null },
+                            voiceOn = voiceOn, onVoice = { voiceOn = !voiceOn },
+                            engineOk = engineOk,
+                            showMini = showMini, onMini = { showMini = !showMini },
+                            onRest = { startRest(restDefault) },
+                            onFinish = { onFinish(reps) },
+                            modifier = Modifier.verticalScroll(rememberScrollState())
+                        )
+                    }
                 }
             }
         } else {
@@ -285,16 +317,22 @@ fun CameraSessionScreen(
                     bannerColor = bannerColor,
                     modifier = Modifier.weight(1f)
                 )
-                Surface(shadowElevation = 8.dp) {
-                    SessionPanel(
-                        reps = reps, seg = seg, eval = eval,
-                        demo = demo, onDemo = { demo = !demo; pose = null },
-                        voiceOn = voiceOn, onVoice = { voiceOn = !voiceOn },
-                        engineOk = engineOk,
-                        showMini = showMini, onMini = { showMini = !showMini },
-                        onRest = { startRest(restDefault) },
-                        onFinish = { onFinish(reps) }
-                    )
+                Box(Modifier.fillMaxWidth().padding(12.dp)) {
+                    Surface(
+                        color = tokens.glass,
+                        border = BorderStroke(1.dp, tokens.glassBorder),
+                        shape = MaterialTheme.shapes.large
+                    ) {
+                        SessionPanel(
+                            reps = reps, seg = seg, eval = eval,
+                            demo = demo, onDemo = { demo = !demo; pose = null },
+                            voiceOn = voiceOn, onVoice = { voiceOn = !voiceOn },
+                            engineOk = engineOk,
+                            showMini = showMini, onMini = { showMini = !showMini },
+                            onRest = { startRest(restDefault) },
+                            onFinish = { onFinish(reps) }
+                        )
+                    }
                 }
             }
         }
@@ -314,6 +352,7 @@ private fun SessionViewer(
     bannerColor: Color,
     modifier: Modifier = Modifier
 ) {
+    val tokens = alignaTokens
     Box(modifier) {
         if (!demo) {
             CameraPreview(
@@ -321,15 +360,16 @@ private fun SessionViewer(
                 onFrame = { bmp -> helper.detect(bmp) }
             )
         } else {
-            Box(Modifier.fillMaxSize().background(Color(0xFF1C1C1E)))
+            Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface))
         }
         PoseOverlay(pose = pose, status = eval.status)
         videoUrl?.let { url ->
             if (showMini) {
-                Card(
+                Surface(
                     modifier = Modifier.align(Alignment.TopEnd).padding(10.dp).size(160.dp, 110.dp),
-                    elevation = CardDefaults.cardElevation(8.dp),
-                    shape = MaterialTheme.shapes.medium
+                    shape = MaterialTheme.shapes.medium,
+                    color = Color.Black,
+                    border = BorderStroke(1.dp, tokens.glassBorder)
                 ) {
                     VideoPlayer(url, modifier = Modifier.fillMaxSize())
                 }
@@ -338,7 +378,7 @@ private fun SessionViewer(
         if (!demo) {
             when (modelState) {
                 is ModelState.Downloading -> CircularProgressIndicator(
-                    Modifier.align(Alignment.Center), color = Color.White
+                    Modifier.align(Alignment.Center), color = tokens.neon
                 )
                 else -> Unit
             }
@@ -346,17 +386,19 @@ private fun SessionViewer(
                 Text(it, color = Color.White, modifier = Modifier.align(Alignment.BottomCenter).padding(8.dp))
             }
         }
+        // Píldora de estado flotante: fondo oscuro + borde semántico.
         Surface(
-            modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(12.dp),
-            color = bannerColor,
-            shape = MaterialTheme.shapes.medium
+            modifier = Modifier.align(Alignment.BottomCenter).padding(12.dp),
+            color = Color.Black.copy(alpha = 0.72f),
+            contentColor = Color.White,
+            shape = CircleShape,
+            border = BorderStroke(1.dp, bannerColor)
         ) {
             Text(
                 (if (demo) "[DEMO] " else "") +
                     (eval.issues.firstOrNull()?.localized() ?: stringResource(R.string.banner_ok)),
-                color = Color.White,
                 style = MaterialTheme.typography.titleSmall,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)
             )
         }
     }
@@ -378,43 +420,67 @@ private fun SessionPanel(
     onFinish: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Column(modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    val tokens = alignaTokens
+    val toggleLabels = listOf(
+        stringResource(R.string.chip_demo),
+        stringResource(if (engineOk == false) R.string.voice_nd else R.string.chip_voice),
+        stringResource(R.string.chip_video)
+    )
+    val toggleOn = buildSet {
+        if (demo) add(0)
+        if (voiceOn && engineOk != false) add(1)
+        if (showMini) add(2)
+    }
+    Column(modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column {
-                Text(stringResource(R.string.reps_ia_count, reps), style = MaterialTheme.typography.headlineSmall)
+                Text(
+                    stringResource(R.string.reps_ia_count, reps),
+                    style = MaterialTheme.typography.displaySmall,
+                    color = tokens.neon
+                )
                 Text(
                     String.format("%02d:%02d", seg / 60, seg % 60),
-                    style = MaterialTheme.typography.bodyMedium
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = tokens.dim
                 )
             }
-            Button(onClick = onFinish) { Text(stringResource(R.string.action_finish)) }
+            Button(
+                onClick = onFinish,
+                shape = CircleShape,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = tokens.neon,
+                    contentColor = tokens.onNeon
+                )
+            ) { Text(stringResource(R.string.action_finish).uppercase()) }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onClick = onRest, modifier = Modifier.weight(1f)) {
-                Text(stringResource(R.string.session_rest))
-            }
-        }
-        @OptIn(ExperimentalLayoutApi::class)
-        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(selected = demo, onClick = onDemo, label = { Text(stringResource(R.string.chip_demo)) })
-            FilterChip(
-                selected = voiceOn,
-                enabled = engineOk != false,
-                onClick = onVoice,
-                label = { Text(stringResource(if (engineOk == false) R.string.voice_nd else R.string.chip_voice)) }
+        AlignaButton(
+            text = stringResource(R.string.session_rest),
+            onClick = onRest,
+            style = AlignaButtonStyle.Ghost
+        )
+        SegmentedControl(
+            options = toggleLabels,
+            selected = toggleOn,
+            onToggle = { i ->
+                when (i) {
+                    0 -> onDemo()
+                    1 -> if (engineOk != false) onVoice()
+                    2 -> onMini()
+                }
+            },
+            modifier = Modifier.fillMaxWidth()
+        )
+        if (eval.issues.size > 1) {
+            Text(
+                stringResource(R.string.issues_count, eval.issues.size),
+                style = MaterialTheme.typography.bodySmall,
+                color = tokens.dim
             )
-            FilterChip(selected = showMini, onClick = onMini, label = { Text(stringResource(R.string.chip_video)) })
-            if (eval.issues.size > 1) {
-                Text(
-                    stringResource(R.string.issues_count, eval.issues.size),
-                    style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.padding(start = 4.dp, top = 12.dp)
-                )
-            }
         }
     }
 }

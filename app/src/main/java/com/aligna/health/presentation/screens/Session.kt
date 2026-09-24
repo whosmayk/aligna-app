@@ -1,7 +1,9 @@
 package com.aligna.health.presentation.screens
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -12,7 +14,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.aligna.health.R
-import com.aligna.health.presentation.components.HeroCard
+import com.aligna.health.presentation.components.AlignaButton
+import com.aligna.health.presentation.components.AlignaButtonStyle
+import com.aligna.health.presentation.components.GlassCard
+import com.aligna.health.presentation.components.ProgressRing
 import com.aligna.health.presentation.theme.alignaTokens
 import com.aligna.health.presentation.vm.DetailViewModel
 import com.aligna.health.presentation.vm.LiveSessionViewModel
@@ -33,6 +38,7 @@ fun LiveSessionScreen(
     val restDefault by vm.restDefault.collectAsState()
     val ejercicio by detailVm.ejercicio(exerciseId).collectAsState(initial = null)
     val displayName = ejercicio?.nombre ?: exerciseId
+    val tokens = alignaTokens
     LaunchedEffect(Unit) { vm.iniciar() }
     DisposableEffect(Unit) { onDispose { vm.detener() } }
 
@@ -55,43 +61,67 @@ fun LiveSessionScreen(
                 )
             } else if (landscape) {
                 Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    HeroCard(Modifier.weight(1f)) {
-                        Text(stringResource(R.string.session_manual), style = MaterialTheme.typography.labelLarge, color = alignaTokens.accentLabel)
-                        Text(displayName, style = MaterialTheme.typography.titleLarge)
-                        Spacer(Modifier.height(8.dp))
-                        Text(
-                            String.format("%02d:%02d", seg / 60, seg % 60),
-                            style = MaterialTheme.typography.displayLarge
-                        )
-                    }
+                    TimerHero(
+                        seg = seg,
+                        displayName = displayName,
+                        hint = null,
+                        modifier = Modifier.weight(1f)
+                    )
                     RepCard(reps = reps, onAdd = { vm.sumarRep() }, onSub = { vm.quitarRep() }, modifier = Modifier.weight(1f))
                 }
             } else {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    HeroCard {
-                        Text(stringResource(R.string.session_manual), style = MaterialTheme.typography.labelLarge, color = alignaTokens.accentLabel)
-                        Text(displayName, style = MaterialTheme.typography.titleLarge)
-                        Spacer(Modifier.height(8.dp))
-                        Text(
-                            String.format("%02d:%02d", seg / 60, seg % 60),
-                            style = MaterialTheme.typography.displayLarge
-                        )
-                        Text(stringResource(R.string.session_manual_hint), style = MaterialTheme.typography.bodySmall)
-                    }
+                    TimerHero(
+                        seg = seg,
+                        displayName = displayName,
+                        hint = stringResource(R.string.session_manual_hint)
+                    )
                     RepCard(reps = reps, onAdd = { vm.sumarRep() }, onSub = { vm.quitarRep() })
                 }
             }
         }
         if (!resting) {
-            Button(onClick = onOpenCamera, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.session_camera_ai))
-            }
-            Button(
+            AlignaButton(
+                text = stringResource(R.string.session_camera_ai),
+                onClick = onOpenCamera
+            )
+            AlignaButton(
+                text = stringResource(R.string.session_rest),
                 onClick = { vm.startRest(restDefault) },
-                modifier = Modifier.fillMaxWidth()
-            ) { Text(stringResource(R.string.session_rest)) }
-            OutlinedButton(onClick = { onFinish(reps) }, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.action_finish))
+                style = AlignaButtonStyle.Ghost
+            )
+            AlignaButton(
+                text = stringResource(R.string.action_finish),
+                onClick = { onFinish(reps) },
+                style = AlignaButtonStyle.Text
+            )
+        }
+    }
+}
+
+@Composable
+private fun TimerHero(seg: Int, displayName: String, hint: String?, modifier: Modifier = Modifier) {
+    val tokens = alignaTokens
+    GlassCard(modifier = modifier.fillMaxWidth()) {
+        Column(Modifier.padding(20.dp)) {
+            Text(
+                stringResource(R.string.session_manual),
+                style = MaterialTheme.typography.labelLarge,
+                color = tokens.neon
+            )
+            Text(displayName, style = MaterialTheme.typography.titleLarge)
+            Spacer(Modifier.height(8.dp))
+            Text(
+                String.format("%02d:%02d", seg / 60, seg % 60),
+                style = MaterialTheme.typography.displayLarge,
+                color = tokens.neon
+            )
+            if (hint != null) {
+                Text(
+                    hint,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = tokens.dim
+                )
             }
         }
     }
@@ -99,19 +129,37 @@ fun LiveSessionScreen(
 
 @Composable
 private fun RepCard(reps: Int, onAdd: () -> Unit, onSub: () -> Unit, modifier: Modifier = Modifier) {
-    Card(modifier.fillMaxWidth()) {
+    val tokens = alignaTokens
+    GlassCard(modifier = modifier.fillMaxWidth()) {
         Row(
             Modifier.fillMaxWidth().padding(20.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Column {
-                Text("$reps", style = MaterialTheme.typography.displayLarge)
-                Text(stringResource(R.string.session_reps_ok), style = MaterialTheme.typography.bodyMedium)
+                Text("$reps", style = MaterialTheme.typography.displayLarge, color = tokens.neon)
+                Text(
+                    stringResource(R.string.session_reps_ok),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = tokens.dim
+                )
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilledTonalButton(onClick = onSub, enabled = reps > 0) { Text("−1") }
-                Button(onClick = onAdd) { Text("+1") }
+                OutlinedButton(
+                    onClick = onSub,
+                    enabled = reps > 0,
+                    shape = CircleShape,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface)
+                ) { Text("−1") }
+                Button(
+                    onClick = onAdd,
+                    shape = CircleShape,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = tokens.neon,
+                        contentColor = tokens.onNeon
+                    )
+                ) { Text("+1") }
             }
         }
     }
@@ -129,6 +177,7 @@ fun SummaryScreen(
     var guardado by remember { mutableStateOf(false) }
     val ejercicio by detailVm.ejercicio(exerciseId).collectAsState(initial = null)
     val displayName = ejercicio?.nombre ?: exerciseId
+    val tokens = alignaTokens
     val scope = rememberCoroutineScope()
     fun save() {
         scope.launch {
@@ -142,53 +191,91 @@ fun SummaryScreen(
         if (maxWidth > maxHeight) {
             // Landscape: resultado izq. + dolor/guardar der.
             Row(Modifier.fillMaxSize().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(stringResource(R.string.summary_title), style = MaterialTheme.typography.headlineMedium)
-                    Card(Modifier.fillMaxWidth()) {
+                Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(stringResource(R.string.summary_title), style = MaterialTheme.typography.headlineLarge)
+                    GlassCard {
                         Column(Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text("$reps", style = MaterialTheme.typography.displayLarge)
-                            Text(stringResource(R.string.summary_reps, reps, displayName), style = MaterialTheme.typography.bodyMedium)
+                            Text("$reps", style = MaterialTheme.typography.displayLarge, color = tokens.neon)
+                            Text(
+                                stringResource(R.string.summary_reps, reps, displayName),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = tokens.dim
+                            )
                         }
                     }
                 }
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Spacer(Modifier.height(40.dp))
-                    Card(Modifier.fillMaxWidth()) {
-                        Column(Modifier.padding(20.dp)) {
-                            Text("${stringResource(R.string.summary_pain)}: ${dolor.toInt()}/10")
-                            Spacer(Modifier.height(8.dp))
-                            Slider(value = dolor, onValueChange = { dolor = it }, valueRange = 1f..10f, steps = 8)
-                        }
-                    }
+                Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Spacer(Modifier.height(52.dp))
+                    PainCard(dolor = dolor, onDolor = { dolor = it })
                     Spacer(Modifier.weight(1f))
-                    Button(onClick = ::save, modifier = Modifier.fillMaxWidth(), enabled = !guardado) {
-                        Text(if (guardado) stringResource(R.string.saved_ok) else stringResource(R.string.action_save))
-                    }
+                    AlignaButton(
+                        text = if (guardado) stringResource(R.string.saved_ok) else stringResource(R.string.action_save),
+                        onClick = ::save,
+                        enabled = !guardado
+                    )
                 }
             }
         } else {
-            Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(stringResource(R.string.summary_title), style = MaterialTheme.typography.headlineMedium)
-                Card(Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("$reps", style = MaterialTheme.typography.displayLarge)
-                        Text(stringResource(R.string.summary_reps, reps, displayName), style = MaterialTheme.typography.bodyMedium)
+            Column(
+                Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Text(stringResource(R.string.summary_title), style = MaterialTheme.typography.headlineLarge)
+                GlassCard {
+                    Column(
+                        Modifier.fillMaxWidth().padding(20.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text("$reps", style = MaterialTheme.typography.displayLarge, color = tokens.neon)
+                        Text(
+                            stringResource(R.string.summary_reps, reps, displayName),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = tokens.dim
+                        )
                     }
                 }
-                Card(Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(20.dp)) {
-                        Text("${stringResource(R.string.summary_pain)}: ${dolor.toInt()}/10")
-                        Spacer(Modifier.height(8.dp))
-                        Slider(value = dolor, onValueChange = { dolor = it }, valueRange = 1f..10f, steps = 8)
-                    }
-                }
+                PainCard(dolor = dolor, onDolor = { dolor = it })
                 Spacer(Modifier.weight(1f))
-                Button(
+                AlignaButton(
+                    text = if (guardado) stringResource(R.string.saved_ok) else stringResource(R.string.action_save),
                     onClick = ::save,
-                    modifier = Modifier.fillMaxWidth(),
                     enabled = !guardado
-                ) { Text(if (guardado) stringResource(R.string.saved_ok) else stringResource(R.string.action_save)) }
+                )
             }
+        }
+    }
+}
+
+@Composable
+private fun PainCard(dolor: Float, onDolor: (Float) -> Unit) {
+    val tokens = alignaTokens
+    GlassCard {
+        Column(Modifier.padding(20.dp)) {
+            Row(verticalAlignment = Alignment.Bottom) {
+                Text(
+                    "${dolor.toInt()}",
+                    style = MaterialTheme.typography.displaySmall,
+                    color = tokens.neon
+                )
+                Text(
+                    "/10 ${stringResource(R.string.summary_pain)}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = tokens.dim,
+                    modifier = Modifier.padding(bottom = 6.dp, start = 4.dp)
+                )
+            }
+            Spacer(Modifier.height(8.dp))
+            Slider(
+                value = dolor,
+                onValueChange = onDolor,
+                valueRange = 1f..10f,
+                steps = 8,
+                colors = SliderDefaults.colors(
+                    thumbColor = tokens.neon,
+                    activeTrackColor = tokens.neon,
+                    inactiveTrackColor = MaterialTheme.colorScheme.surfaceVariant
+                )
+            )
         }
     }
 }
