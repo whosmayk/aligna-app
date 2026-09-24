@@ -310,7 +310,7 @@ Dentro del inicio hay 4 pestañas abajo (inicio, biblioteca, historial, planes) 
 **Qué muestra**
 
 - Términos: aviso de salud (solo técnica, sin diagnósticos) y licencia.
-- Ajustes: idioma (español/inglés/portugués) y tema (claro/oscuro/automático), que aplican al instante.
+- Ajustes: idioma (español/inglés/portugués) y tema (claro/oscuro/automático), que aplican al instante. El modo (rehabilitación/entrenamiento) cambia la paleta de toda la aplicación al instante: salvia calmada o lima energética, sobre el tono claro/oscuro elegido.
 
 **Relación con otras pantallas**
 

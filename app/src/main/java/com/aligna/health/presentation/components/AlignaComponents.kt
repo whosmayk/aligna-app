@@ -14,11 +14,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.aligna.health.R
 import com.aligna.health.domain.model.Modo
-import com.aligna.health.presentation.theme.AlignaAmber
 import com.aligna.health.presentation.theme.AlignaGreen
 import com.aligna.health.presentation.theme.AlignaGreenDark
 import com.aligna.health.presentation.theme.AlignaHeroDark
-import com.aligna.health.presentation.theme.AlignaLime
+import com.aligna.health.presentation.theme.alignaTokens
 
 @Composable
 fun SectionTitle(text: String, modifier: Modifier = Modifier) {
@@ -115,9 +114,10 @@ fun EmptyState(message: String, modifier: Modifier = Modifier) {
 
 @Composable
 fun HeroCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    val tokens = alignaTokens
     Card(
         modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = AlignaHeroDark, contentColor = Color.White)
+        colors = CardDefaults.cardColors(containerColor = tokens.heroSurface, contentColor = tokens.heroContent)
     ) {
         Column(Modifier.padding(20.dp), content = content)
     }

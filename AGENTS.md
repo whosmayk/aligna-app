@@ -22,7 +22,8 @@ Android app (Kotlin + Compose): exercise demos + on-device posture correction. D
 - Rule thresholds live in `analysis/ExerciseRules.kt` + `R.string.rule_*` — no magic numbers in UI. Videos MP4 H.264 720p on-demand, not bundled.
 
 ## Where things live (single `:app` module)
-- `data/` Room (`aligna.db`, `fallbackToDestructiveMigration`) + `data/prefs/UiPrefs.kt` (`SharedPreferences "aligna_ui"` for lang/theme, sync-safe) vs `data/prefs/PrefsRepository.kt` + `AlignaApp.prefsStore` (DataStore for the rest). DI in `di/AppModule.kt` (`SingletonComponent`).
+- `data/` Room (`aligna.db`, `fallbackToDestructiveMigration`) + `data/prefs/UiPrefs.kt` (`SharedPreferences "aligna_ui"` for lang/theme + `modo_ui` mirror, sync-safe) vs `data/prefs/PrefsRepository.kt` + `AlignaApp.prefsStore` (DataStore for the rest; `setModo` mirrors into `UiPrefs` for live theme recolor). DI in `di/AppModule.kt` (`SingletonComponent`).
+- Dual theme: `presentation/theme/Theme.kt` picks palette by modo (rehab sage / training lime) × tone by theme setting (light/dark/system). Tokens via `LocalAlignaTokens` (`heroSurface/heroContent/accentLabel`); no hardcoded `Aligna*` colors in screens (brand gradients in Auth/Onboarding + semantic camera feedback colors excepted).
 - `domain/` models + repository interfaces; `data/repository/` impls; `presentation/` screens + `vm/` + `navigation/NavGraph.kt`.
 - `analysis/` (`PoseLandmarkerHelper` LIVE_STREAM, throttle 33ms; `ModelManager`; `FakePoseProvider`; `RepCounter`), `camera/` (`CameraSessionScreen` = `SessionViewer`+`SessionPanel`, `PoseOverlay`), `speech/VoiceCoach.kt` (`engineOk` gate), `work/ReminderWorker.kt`, `i18n/LocaleManager.kt`.
 - Nav option A: bottom tabs only `HOME/LIBRARY/HISTORY/PLANS`; drawer only secondaries (`PROFILE/CONTACT/RATE/TERMS/SETTINGS`); `NO_CHROME = SPLASH/LOGIN/REGISTER/RECOVERY/ONBOARDING/MODE_SELECTION`; `goTab { saveState, restoreState, singleTop }`.

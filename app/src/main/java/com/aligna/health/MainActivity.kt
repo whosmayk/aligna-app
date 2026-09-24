@@ -7,6 +7,8 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import com.aligna.health.data.prefs.UiPrefs
 import com.aligna.health.i18n.LocaleManager
@@ -30,7 +32,9 @@ class MainActivity : FragmentActivity() {
                 "dark" -> true
                 else -> systemDark
             }
-            AlignaTheme(darkTheme = dark) {
+            // El modo recolorea en vivo (espejo síncrono en UiPrefs, sin DataStore).
+            val modo by ui.modoUi.collectAsState(initial = ui.getModoUi())
+            AlignaTheme(darkTheme = dark, modo = modo) {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background

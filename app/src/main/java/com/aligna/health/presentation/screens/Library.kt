@@ -95,11 +95,11 @@ fun LibraryScreen(onOpen: (String) -> Unit, vm: LibraryViewModel = hiltViewModel
             }
             items(list) { e ->
                 Card(onClick = { onOpen(e.id) }, modifier = Modifier.fillMaxWidth()) {
-                    Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        ZoneArt(e.zonaCuerpo, modifier = Modifier.size(64.dp))
+                    Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                        ZoneArt(e.zonaCuerpo, modifier = Modifier.size(72.dp), big = true)
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
-                            Text(e.nombre, style = MaterialTheme.typography.titleMedium)
+                            Text(e.nombre, style = MaterialTheme.typography.titleLarge)
                             Spacer(Modifier.height(4.dp))
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 ModeBadge(e.modo)

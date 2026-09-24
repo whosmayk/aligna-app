@@ -13,7 +13,8 @@ import androidx.datastore.preferences.core.Preferences
 
 @Singleton
 class PrefsRepository @Inject constructor(
-    private val store: DataStore<Preferences>
+    private val store: DataStore<Preferences>,
+    private val ui: UiPrefs
 ) {
     private object K {
         val MODO = stringPreferencesKey("modo")
@@ -35,7 +36,11 @@ class PrefsRepository @Inject constructor(
     val reminderOn: Flow<Boolean> = store.data.map { it[K.REMINDER_ON] == true }
     val restSecs: Flow<Int> = store.data.map { it[K.REST_SECS] ?: 60 }
 
-    suspend fun setModo(m: String) = store.edit { it[K.MODO] = m }
+    suspend fun setModo(m: String) {
+        store.edit { it[K.MODO] = m }
+        // Espejo síncrono para el tema dual (MainActivity recolorea en vivo).
+        ui.setModoUi(m)
+    }
     suspend fun setSession(user: String?) = store.edit {
         if (user == null) it.remove(K.SESSION_USER)
         else {

@@ -13,7 +13,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.aligna.health.R
 import com.aligna.health.presentation.components.HeroCard
-import com.aligna.health.presentation.theme.AlignaLime
+import com.aligna.health.presentation.theme.alignaTokens
 import com.aligna.health.presentation.vm.DetailViewModel
 import com.aligna.health.presentation.vm.LiveSessionViewModel
 import com.aligna.health.presentation.vm.SummaryViewModel
@@ -47,6 +47,7 @@ fun LiveSessionScreen(
             if (resting) {
                 RestCountdownCard(
                     restLeft = restLeft ?: 0,
+                    restTotal = restDefault,
                     onAdd30 = { vm.addRestTime() },
                     onSkip = { vm.skipRest() },
                     onFinish = { onFinish(reps) },
@@ -55,12 +56,12 @@ fun LiveSessionScreen(
             } else if (landscape) {
                 Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     HeroCard(Modifier.weight(1f)) {
-                        Text(stringResource(R.string.session_manual), style = MaterialTheme.typography.labelLarge, color = AlignaLime)
+                        Text(stringResource(R.string.session_manual), style = MaterialTheme.typography.labelLarge, color = alignaTokens.accentLabel)
                         Text(displayName, style = MaterialTheme.typography.titleLarge)
                         Spacer(Modifier.height(8.dp))
                         Text(
                             String.format("%02d:%02d", seg / 60, seg % 60),
-                            style = MaterialTheme.typography.displayMedium
+                            style = MaterialTheme.typography.displayLarge
                         )
                     }
                     RepCard(reps = reps, onAdd = { vm.sumarRep() }, onSub = { vm.quitarRep() }, modifier = Modifier.weight(1f))
@@ -68,12 +69,12 @@ fun LiveSessionScreen(
             } else {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     HeroCard {
-                        Text(stringResource(R.string.session_manual), style = MaterialTheme.typography.labelLarge, color = AlignaLime)
+                        Text(stringResource(R.string.session_manual), style = MaterialTheme.typography.labelLarge, color = alignaTokens.accentLabel)
                         Text(displayName, style = MaterialTheme.typography.titleLarge)
                         Spacer(Modifier.height(8.dp))
                         Text(
                             String.format("%02d:%02d", seg / 60, seg % 60),
-                            style = MaterialTheme.typography.displayMedium
+                            style = MaterialTheme.typography.displayLarge
                         )
                         Text(stringResource(R.string.session_manual_hint), style = MaterialTheme.typography.bodySmall)
                     }
@@ -105,7 +106,7 @@ private fun RepCard(reps: Int, onAdd: () -> Unit, onSub: () -> Unit, modifier: M
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Column {
-                Text("$reps", style = MaterialTheme.typography.displaySmall)
+                Text("$reps", style = MaterialTheme.typography.displayLarge)
                 Text(stringResource(R.string.session_reps_ok), style = MaterialTheme.typography.bodyMedium)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -145,7 +146,7 @@ fun SummaryScreen(
                     Text(stringResource(R.string.summary_title), style = MaterialTheme.typography.headlineMedium)
                     Card(Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text("$reps", style = MaterialTheme.typography.displayMedium)
+                            Text("$reps", style = MaterialTheme.typography.displayLarge)
                             Text(stringResource(R.string.summary_reps, reps, displayName), style = MaterialTheme.typography.bodyMedium)
                         }
                     }
@@ -170,7 +171,7 @@ fun SummaryScreen(
                 Text(stringResource(R.string.summary_title), style = MaterialTheme.typography.headlineMedium)
                 Card(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("$reps", style = MaterialTheme.typography.displayMedium)
+                        Text("$reps", style = MaterialTheme.typography.displayLarge)
                         Text(stringResource(R.string.summary_reps, reps, displayName), style = MaterialTheme.typography.bodyMedium)
                     }
                 }

@@ -233,6 +233,7 @@ fun CameraSessionScreen(
         ) {
             RestCountdownCard(
                 restLeft = restLeft,
+                restTotal = restDefault,
                 onAdd30 = { restLeft = (restLeft + 30).coerceAtMost(600) },
                 onSkip = ::skipRest,
                 onFinish = { onFinish(reps) }

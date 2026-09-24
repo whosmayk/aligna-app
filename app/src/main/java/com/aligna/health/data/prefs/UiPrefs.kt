@@ -25,11 +25,17 @@ class UiPrefs @Inject constructor(
     private val _theme = MutableStateFlow(sp.getString("theme", "system") ?: "system")
     val theme: StateFlow<String> = _theme
 
+    // Espejo del modo (REHABILITACION/ENTRENAMIENTO/null): DataStore es el origen,
+    // esto solo refleja su valor para lecturas síncronas y recoloreado en vivo.
+    private val _modoUi = MutableStateFlow(sp.getString("modo_ui", null))
+    val modoUi: StateFlow<String?> = _modoUi
+
     private val listener =
         SharedPreferences.OnSharedPreferenceChangeListener { p, key ->
             when (key) {
                 "lang" -> _lang.value = p.getString("lang", "es") ?: "es"
                 "theme" -> _theme.value = p.getString("theme", "system") ?: "system"
+                "modo_ui" -> _modoUi.value = p.getString("modo_ui", null)
             }
         }
 
@@ -39,6 +45,7 @@ class UiPrefs @Inject constructor(
 
     fun getLang(): String = sp.getString("lang", "es") ?: "es"
     fun getTheme(): String = sp.getString("theme", "system") ?: "system"
+    fun getModoUi(): String? = sp.getString("modo_ui", null)
 
     fun setLang(l: String) {
         sp.edit().putString("lang", l).apply()
@@ -46,5 +53,9 @@ class UiPrefs @Inject constructor(
 
     fun setTheme(t: String) {
         sp.edit().putString("theme", t).apply()
+    }
+
+    fun setModoUi(m: String?) {
+        sp.edit().putString("modo_ui", m).apply()
     }
 }
