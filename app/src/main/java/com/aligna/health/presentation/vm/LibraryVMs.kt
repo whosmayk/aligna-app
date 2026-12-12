@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.aligna.health.data.prefs.PrefsRepository
 import com.aligna.health.data.repository.EjercicioRepositoryImpl
 import com.aligna.health.data.repository.PlanRepositoryImpl
+import com.aligna.health.data.repository.AccountSyncRepository
 import com.aligna.health.domain.model.Ejercicio
 import com.aligna.health.domain.model.Plan
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -15,12 +16,23 @@ import javax.inject.Inject
 
 @HiltViewModel
 class OnboardingViewModel @Inject constructor(
-    private val prefs: PrefsRepository
+    private val prefs: PrefsRepository,
+    private val sync: AccountSyncRepository
 ) : ViewModel() {
     val disclaimerOk = prefs.disclaimerOk.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
     val modoSet = prefs.modo.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
-    fun acceptDisclaimer() = viewModelScope.launch { prefs.setDisclaimerOk() }
-    fun setModo(m: String) = viewModelScope.launch { prefs.setModo(m) }
+    fun acceptDisclaimer(onSaved: () -> Unit = {}) = viewModelScope.launch {
+        prefs.setDisclaimerOk()
+        onSaved()
+    }
+    fun chooseMode(m: String, completeOnboarding: Boolean, onSaved: () -> Unit) = viewModelScope.launch {
+        prefs.setModo(m)
+        prefs.sessionUser.first()?.let { uid ->
+            runCatching { sync.enqueueSettings(uid) }
+            if (completeOnboarding) prefs.markAccountOnboardingComplete(uid)
+        }
+        onSaved()
+    }
 }
 
 @HiltViewModel
@@ -54,11 +66,15 @@ class LibraryViewModel @Inject constructor(
 @HiltViewModel
 class DetailViewModel @Inject constructor(
     private val repo: EjercicioRepositoryImpl,
-    private val prefs: PrefsRepository
+    private val prefs: PrefsRepository,
+    private val sync: AccountSyncRepository
 ) : ViewModel() {
     fun ejercicio(id: String): Flow<Ejercicio?> = repo.ejercicios().map { list -> list.firstOrNull { it.id == id } }
     val restSecs = prefs.restSecs.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 60)
-    fun setRestSecs(secs: Int) = viewModelScope.launch { prefs.setRestSecs(secs) }
+    fun setRestSecs(secs: Int) = viewModelScope.launch {
+        prefs.setRestSecs(secs)
+        prefs.sessionUser.first()?.let { runCatching { sync.enqueueSettings(it) } }
+    }
 }
 
 @HiltViewModel
@@ -69,6 +85,10 @@ class HomeViewModel @Inject constructor(
     private val sesiones: com.aligna.health.data.repository.SesionRepositoryImpl
 ) : ViewModel() {
     val modo = prefs.modo.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+
+    val planActivo: StateFlow<com.aligna.health.domain.model.Plan?> = plans.planes()
+        .map { it.firstOrNull() }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     private fun todayDow(): Int = Calendar.getInstance().get(Calendar.DAY_OF_WEEK) // 1=domingo
 

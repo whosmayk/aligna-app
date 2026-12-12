@@ -17,6 +17,7 @@ import java.nio.channels.FileChannel
  * Wrapper de MediaPipe Pose Landmarker en modo LIVE_STREAM.
  * Emite la primera pose detectada como [Pose] (33 puntos) o null si no hay persona.
  * Throttle interno: ignora frames que lleguen con <33 ms de diferencia.
+ * Incluye suavizado temporal (EMA) para evitar saltos o "glitches" en los puntos de tracking.
  */
 class PoseLandmarkerHelper(
     private val onPose: (Pose?) -> Unit,
@@ -24,14 +25,40 @@ class PoseLandmarkerHelper(
 ) {
     private var landmarker: PoseLandmarker? = null
     private var lastTs = 0L
+    private var lastPose: Pose? = null
 
     private val _fps = MutableStateFlow(0)
     val fps: StateFlow<Int> = _fps
     private var frames = 0
     private var fpsWindowStart = System.currentTimeMillis()
 
+    private fun smoothPose(newPose: Pose?, alpha: Float = 0.65f): Pose? {
+        if (newPose == null) return lastPose
+        val prev = lastPose
+        if (prev == null || prev.size != newPose.size) {
+            lastPose = newPose
+            return newPose
+        }
+        val smoothed = newPose.indices.map { i ->
+            val cur = newPose[i]
+            val p = prev[i]
+            if (cur.visibility >= 0.4f && p.visibility >= 0.4f) {
+                PosePoint(
+                    x = alpha * cur.x + (1 - alpha) * p.x,
+                    y = alpha * cur.y + (1 - alpha) * p.y,
+                    visibility = cur.visibility
+                )
+            } else {
+                cur
+            }
+        }
+        lastPose = smoothed
+        return smoothed
+    }
+
     fun init(context: Context, modelFile: File, useGpu: Boolean = false): Boolean {
         close()
+        lastPose = null
         return try {
             val buffer = FileInputStream(modelFile).channel.map(
                 FileChannel.MapMode.READ_ONLY, 0, modelFile.length()
@@ -48,9 +75,10 @@ class PoseLandmarkerHelper(
                 .setMinPosePresenceConfidence(0.5f)
                 .setMinTrackingConfidence(0.5f)
                 .setResultListener { result, _ ->
-                    val pose = result.landmarks().firstOrNull()?.map {
+                    val rawPose = result.landmarks().firstOrNull()?.map {
                         PosePoint(it.x(), it.y(), it.visibility().orElse(1f))
                     }
+                    val pose = smoothPose(rawPose)
                     tickFps()
                     onPose(pose)
                 }
@@ -88,5 +116,6 @@ class PoseLandmarkerHelper(
     fun close() {
         try { landmarker?.close() } catch (_: Exception) { }
         landmarker = null
+        lastPose = null
     }
 }

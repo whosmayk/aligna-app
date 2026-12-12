@@ -15,8 +15,8 @@ android {
         applicationId = "com.aligna.health"
         minSdk = 26
         targetSdk = 36
-        versionCode = 10
-        versionName = "0.11.0"
+        versionCode = 11
+        versionName = "0.12.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -85,6 +85,7 @@ dependencies {
     implementation(libs.lifecycle.runtime.compose)
     implementation(libs.lifecycle.viewmodel.compose)
     implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.auth)
     implementation(libs.firebase.firestore)
     implementation(libs.coroutines.play.services)
     implementation(libs.coroutines.core)

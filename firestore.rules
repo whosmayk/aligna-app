@@ -1,0 +1,33 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Cada UID só puede acceder a su propio árbol de datos de la aplicación.
+    match /usuarios/{uid} {
+      allow read, write: if false;
+
+      match /sesiones/{sessionId} {
+        allow read, create, update, delete: if request.auth != null && request.auth.uid == uid;
+      }
+      match /planes/{planId} {
+        allow read, create, update, delete: if request.auth != null && request.auth.uid == uid;
+      }
+      match /preferencias/{settingsId} {
+        allow read, create, update, delete: if request.auth != null && request.auth.uid == uid;
+      }
+      match /mensajes_contacto/{messageId} {
+        allow read, create, update, delete: if request.auth != null && request.auth.uid == uid;
+      }
+      match /valoraciones/{ratingId} {
+        allow read, create, update, delete: if request.auth != null && request.auth.uid == uid;
+      }
+      match /perfiles/{profileId} {
+        allow read, create, update, delete: if request.auth != null && request.auth.uid == uid;
+      }
+    }
+
+    // Denegar expresamente las colecciones heredadas basadas en username.
+    match /mensajes_contacto/{docId} { allow read, write: if false; }
+    match /valoraciones/{docId} { allow read, write: if false; }
+    match /perfiles/{docId} { allow read, write: if false; }
+  }
+}

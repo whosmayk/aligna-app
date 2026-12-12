@@ -46,16 +46,25 @@ class UiPrefs @Inject constructor(
     fun getLang(): String = sp.getString("lang", "es") ?: "es"
     fun getTheme(): String = sp.getString("theme", "system") ?: "system"
     fun getModoUi(): String? = sp.getString("modo_ui", null)
+    fun getUpdatedAt(): Long = sp.getLong("ui_updated_at", 0L)
 
     fun setLang(l: String) {
-        sp.edit().putString("lang", l).apply()
+        sp.edit().putString("lang", l).putLong("ui_updated_at", System.currentTimeMillis()).apply()
     }
 
     fun setTheme(t: String) {
-        sp.edit().putString("theme", t).apply()
+        sp.edit().putString("theme", t).putLong("ui_updated_at", System.currentTimeMillis()).apply()
     }
 
     fun setModoUi(m: String?) {
         sp.edit().putString("modo_ui", m).apply()
+    }
+
+    fun applyFromSync(lang: String, theme: String, updatedAt: Long) {
+        sp.edit()
+            .putString("lang", lang)
+            .putString("theme", theme)
+            .putLong("ui_updated_at", updatedAt)
+            .apply()
     }
 }

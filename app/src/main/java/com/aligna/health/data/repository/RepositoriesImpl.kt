@@ -11,6 +11,7 @@ import com.aligna.health.data.seed.ExerciseSeed
 import com.aligna.health.data.seed.localizeContent
 import com.aligna.health.data.seed.localizeZone
 import com.aligna.health.data.prefs.UiPrefs
+import com.aligna.health.data.prefs.PrefsRepository
 import com.aligna.health.domain.model.Ejercicio
 import com.aligna.health.domain.model.Modo
 import com.aligna.health.domain.model.Plan
@@ -19,8 +20,11 @@ import com.aligna.health.domain.repository.EjercicioRepository
 import com.aligna.health.domain.repository.PlanRepository
 import com.aligna.health.domain.repository.SesionRepository
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import java.util.UUID
 import javax.inject.Inject
@@ -62,12 +66,21 @@ class EjercicioRepositoryImpl @Inject constructor(
 }
 
 @Singleton
+@OptIn(ExperimentalCoroutinesApi::class)
 class SesionRepositoryImpl @Inject constructor(
-    private val dao: SesionDao
+    private val dao: SesionDao,
+    private val prefs: PrefsRepository,
+    private val sync: AccountSyncRepository
 ) : SesionRepository {
-    override fun sesiones(): Flow<List<Sesion>> = dao.observar().map { list -> list.map { it.toDomain() } }
+    override fun sesiones(): Flow<List<Sesion>> = prefs.sessionUser.flatMapLatest { owner ->
+        if (owner == null) kotlinx.coroutines.flow.flowOf(emptyList())
+        else dao.observar(owner).map { list -> list.map { it.toDomain() } }
+    }
     override suspend fun guardar(sesion: Sesion) {
-        dao.insertar(SesionEntity(sesion.id, sesion.ejercicioId, sesion.fechaEpochMs, sesion.repsCorrectas, sesion.repsTotales, sesion.dolorOuEsfuerzo))
+        val owner = prefs.sessionUser.first() ?: return
+        val row = SesionEntity(sesion.id, sesion.ejercicioId, sesion.fechaEpochMs, sesion.repsCorrectas, sesion.repsTotales, sesion.dolorOuEsfuerzo, owner)
+        dao.insertar(row)
+        if (owner.isNotBlank()) sync.enqueueSession(owner, row)
     }
 
     suspend fun nueva(ejercicioId: String, correctas: Int, totales: Int, dolor: Int?): Sesion {
@@ -78,12 +91,21 @@ class SesionRepositoryImpl @Inject constructor(
 }
 
 @Singleton
+@OptIn(ExperimentalCoroutinesApi::class)
 class PlanRepositoryImpl @Inject constructor(
-    private val dao: PlanDao
+    private val dao: PlanDao,
+    private val prefs: PrefsRepository,
+    private val sync: AccountSyncRepository
 ) : PlanRepository {
-    override fun planes(): Flow<List<Plan>> = dao.observar().map { list -> list.map { it.toDomain() } }
+    override fun planes(): Flow<List<Plan>> = prefs.sessionUser.flatMapLatest { owner ->
+        if (owner == null) kotlinx.coroutines.flow.flowOf(emptyList())
+        else dao.observar(owner).map { list -> list.map { it.toDomain() } }
+    }
 
     suspend fun guardarActivo(nombre: String, ejercicioIds: List<String>, dias: List<Int>) {
-        dao.insertar(PlanEntity("activo", nombre, ejercicioIds.joinToString(","), dias.joinToString(",")))
+        val owner = prefs.sessionUser.first() ?: return
+        val row = PlanEntity("activo", nombre, ejercicioIds.joinToString(","), dias.joinToString(","), owner, System.currentTimeMillis())
+        dao.insertar(row)
+        if (owner.isNotBlank()) sync.enqueuePlan(owner, row)
     }
 }

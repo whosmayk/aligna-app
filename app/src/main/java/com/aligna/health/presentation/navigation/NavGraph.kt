@@ -1,5 +1,6 @@
 package com.aligna.health.presentation.navigation
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,12 +18,22 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
@@ -49,7 +60,8 @@ private val TABS = listOf(
 
 private val NO_CHROME = setOf(
     Routes.SPLASH, Routes.LOGIN, Routes.REGISTER, Routes.RECOVERY,
-    Routes.ONBOARDING, Routes.MODE_SELECTION
+    Routes.ONBOARDING, Routes.MODE_SELECTION, Routes.ACCOUNT_ONBOARDING,
+    Routes.ACCOUNT_MODE_SELECTION
 )
 
 /** Pantallas de enfoque total (ejercicio en curso): sin dock. */
@@ -78,8 +90,15 @@ fun AlignaNavGraph() {
     val showTabs = showChrome && !isFocusRoute(current)
     val isTopLevel = current in TABS.map { it.route }
     val authVm: AuthViewModel = hiltViewModel()
-    val sessionUser by authVm.session.collectAsState()
+    var routineIds by rememberSaveable { mutableStateOf(emptyList<String>()) }
+    var routineIndex by rememberSaveable { mutableIntStateOf(0) }
+    val sessionLabel by authVm.sessionLabel.collectAsState()
     val tokens = alignaTokens
+    var confirmExerciseExit by remember(current) { mutableStateOf(false) }
+
+    BackHandler(enabled = isFocusRoute(current)) {
+        confirmExerciseExit = true
+    }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -90,7 +109,10 @@ fun AlignaNavGraph() {
                     title = {},
                     navigationIcon = {
                         if (!isTopLevel) {
-                            IconButton(onClick = { nav.popBackStack() }) {
+                            IconButton(onClick = {
+                                if (isFocusRoute(current)) confirmExerciseExit = true
+                                else nav.popBackStack()
+                            }) {
                                 Icon(
                                     Icons.AutoMirrored.Filled.ArrowBack,
                                     contentDescription = stringResource(R.string.nav_cd_back),
@@ -102,8 +124,9 @@ fun AlignaNavGraph() {
                     actions = {
                         if (isTopLevel) {
                             AvatarButton(
-                                letter = sessionUser?.take(1) ?: "A",
+                            letter = sessionLabel?.take(1) ?: "A",
                                 onClick = { nav.navigate(Routes.PROFILE) },
+                                contentDescription = stringResource(R.string.profile_open),
                                 modifier = Modifier.padding(end = 8.dp)
                             )
                         }
@@ -135,19 +158,22 @@ fun AlignaNavGraph() {
                                 val selected = current == tab.route
                                 Surface(
                                     onClick = { goTab(nav, tab.route) },
+                                    modifier = Modifier.weight(1f).semantics { this.selected = selected; role = Role.Tab },
                                     shape = CircleShape,
                                     color = if (selected) tokens.neon else Color.Transparent,
                                     contentColor = if (selected) tokens.onNeon else tokens.dim,
-                                    modifier = Modifier.weight(1f)
                                 ) {
                                     Column(
-                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
                                         horizontalAlignment = Alignment.CenterHorizontally
                                     ) {
                                         Icon(tab.icon, contentDescription = null)
                                         Text(
                                             stringResource(tab.labelRes),
-                                            style = MaterialTheme.typography.labelSmall
+                                            style = MaterialTheme.typography.labelSmall,
+                                            maxLines = 1,
+                                            softWrap = false,
+                                            overflow = TextOverflow.Clip
                                         )
                                     }
                                 }
@@ -165,8 +191,8 @@ fun AlignaNavGraph() {
             ) {
                 composable(Routes.SPLASH) {
                     SplashScreen(
-                        onLoggedIn = {
-                            nav.navigate(Routes.MODE_SELECTION) {
+                        onLoggedIn = { needsOnboarding ->
+                            nav.navigate(if (needsOnboarding) Routes.ACCOUNT_ONBOARDING else Routes.MODE_SELECTION) {
                                 popUpTo(Routes.SPLASH) { inclusive = true }
                             }
                         },
@@ -179,8 +205,8 @@ fun AlignaNavGraph() {
                 }
                 composable(Routes.LOGIN) {
                     LoginScreen(
-                        onOk = {
-                            nav.navigate(Routes.MODE_SELECTION) {
+                        onOk = { needsOnboarding ->
+                            nav.navigate(if (needsOnboarding) Routes.ACCOUNT_ONBOARDING else Routes.MODE_SELECTION) {
                                 popUpTo(Routes.LOGIN) { inclusive = true }
                             }
                         },
@@ -190,8 +216,8 @@ fun AlignaNavGraph() {
                 }
                 composable(Routes.REGISTER) {
                     RegisterScreen(
-                        onOk = {
-                            nav.navigate(Routes.ONBOARDING) {
+                        onOk = { needsOnboarding ->
+                            nav.navigate(if (needsOnboarding) Routes.ACCOUNT_ONBOARDING else Routes.MODE_SELECTION) {
                                 popUpTo(Routes.REGISTER) { inclusive = true }
                             }
                         },
@@ -212,9 +238,33 @@ fun AlignaNavGraph() {
                 composable(Routes.MODE_SELECTION) { ModeSelectionScreen(onPick = {
                     nav.navigate(Routes.HOME) { popUpTo(Routes.MODE_SELECTION) { inclusive = true } }
                 }) }
+                composable(Routes.ACCOUNT_ONBOARDING) {
+                    OnboardingScreen(
+                        requireReview = true,
+                        onDone = { nav.navigate(Routes.ACCOUNT_MODE_SELECTION) }
+                    )
+                }
+                composable(Routes.ACCOUNT_MODE_SELECTION) {
+                    ModeSelectionScreen(
+                        requireChoice = true,
+                        onPick = {
+                            nav.navigate(Routes.HOME) {
+                                popUpTo(Routes.ACCOUNT_MODE_SELECTION) { inclusive = true }
+                            }
+                        }
+                    )
+                }
             composable(Routes.HOME) {
                 HomeScreen(
-                    onOpenDetail = { id -> nav.navigate(Routes.exerciseDetail(id)) }
+                    onOpenDetail = { id -> nav.navigate(Routes.exerciseDetail(id)) },
+                    onOpenPlans = { goTab(nav, Routes.PLANS) },
+                    onStartRoutine = { ids ->
+                        if (ids.isNotEmpty()) {
+                            routineIds = ids
+                            routineIndex = 0
+                            nav.navigate(Routes.cameraSession(ids.first()))
+                        }
+                    }
                 )
             }
                 composable(Routes.LIBRARY) { LibraryScreen(onOpen = { id -> nav.navigate(Routes.exerciseDetail(id)) }) }
@@ -223,7 +273,7 @@ fun AlignaNavGraph() {
                     arguments = listOf(navArgument("exerciseId") { type = NavType.StringType })
                 ) { backStack ->
                     val id = backStack.arguments?.getString("exerciseId").orEmpty()
-                    ExerciseDetailScreen(exerciseId = id, onStart = { nav.navigate(Routes.liveSession(id)) })
+                    ExerciseDetailScreen(exerciseId = id, onStart = { nav.navigate(Routes.cameraSession(id)) })
                 }
                 composable(
                     Routes.LIVE_SESSION,
@@ -233,7 +283,10 @@ fun AlignaNavGraph() {
                     LiveSessionScreen(
                         exerciseId = id,
                         onFinish = { reps -> nav.navigate(Routes.summary(id, reps)) },
-                        onOpenCamera = { nav.navigate(Routes.cameraSession(id)) }
+                        onOpenCamera = { nav.navigate(Routes.cameraSession(id)) },
+                        onRequestExit = { confirmExerciseExit = true },
+                        routineProgress = routineIds.getOrNull(routineIndex)?.takeIf { it == id }
+                            ?.let { (routineIndex + 1) to routineIds.size }
                     )
                 }
                 composable(
@@ -244,7 +297,10 @@ fun AlignaNavGraph() {
                     com.aligna.health.camera.CameraSessionScreen(
                         exerciseId = id,
                         onFinish = { reps -> nav.navigate(Routes.summary(id, reps)) },
-                        onManualFallback = { nav.popBackStack() }
+                        onManualFallback = { nav.popBackStack() },
+                        onRequestExit = { confirmExerciseExit = true },
+                        routineProgress = routineIds.getOrNull(routineIndex)?.takeIf { it == id }
+                            ?.let { (routineIndex + 1) to routineIds.size }
                     )
                 }
                 composable(
@@ -256,9 +312,25 @@ fun AlignaNavGraph() {
                 ) { backStack ->
                     val id = backStack.arguments?.getString("exerciseId").orEmpty()
                     val reps = backStack.arguments?.getInt("reps") ?: 0
-                    SummaryScreen(exerciseId = id, reps = reps, onDone = {
-                        nav.navigate(Routes.HOME) { popUpTo(Routes.HOME) { inclusive = true } }
-                    })
+                    val inRoutine = routineIds.getOrNull(routineIndex) == id
+                    SummaryScreen(
+                        exerciseId = id,
+                        reps = reps,
+                        routineProgress = if (inRoutine) (routineIndex + 1) to routineIds.size else null,
+                        onDone = {
+                            val nextIndex = routineIndex + 1
+                            if (inRoutine && nextIndex < routineIds.size) {
+                                routineIndex = nextIndex
+                                nav.navigate(Routes.cameraSession(routineIds[nextIndex])) {
+                                    popUpTo(Routes.HOME) { inclusive = false }
+                                }
+                            } else {
+                                routineIds = emptyList()
+                                routineIndex = 0
+                                nav.navigate(Routes.HOME) { popUpTo(Routes.HOME) { inclusive = true } }
+                            }
+                        }
+                    )
                 }
                 composable(Routes.HISTORY) { HistoryScreen() }
                 composable(Routes.PLANS) { PlansScreen() }
@@ -287,4 +359,39 @@ fun AlignaNavGraph() {
                 composable(Routes.HELP) { HelpScreen() }
             }
         }
+
+    if (confirmExerciseExit) {
+        AlertDialog(
+            onDismissRequest = { confirmExerciseExit = false },
+            title = { Text(stringResource(R.string.exercise_exit_title)) },
+            text = { Text(stringResource(R.string.exercise_exit_message)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        confirmExerciseExit = false
+                        if (routineIds.isNotEmpty()) {
+                            routineIds = emptyList()
+                            routineIndex = 0
+                            nav.popBackStack(Routes.HOME, inclusive = false)
+                        } else if (current?.startsWith("camera_session/") == true) {
+                            nav.popBackStack()
+                            nav.popBackStack()
+                        } else {
+                            nav.popBackStack()
+                        }
+                    },
+                    colors = ButtonDefaults.textButtonColors(
+                        contentColor = MaterialTheme.colorScheme.error
+                    )
+                ) {
+                    Text(stringResource(R.string.exercise_exit_confirm))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmExerciseExit = false }) {
+                    Text(stringResource(R.string.exercise_exit_cancel))
+                }
+            }
+        )
+    }
 }

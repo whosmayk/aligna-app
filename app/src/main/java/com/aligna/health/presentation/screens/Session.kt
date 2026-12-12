@@ -1,5 +1,6 @@
 package com.aligna.health.presentation.screens
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -11,6 +12,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.aligna.health.R
@@ -29,16 +32,21 @@ fun LiveSessionScreen(
     exerciseId: String,
     onFinish: (reps: Int) -> Unit,
     onOpenCamera: () -> Unit,
+    onRequestExit: () -> Unit,
+    routineProgress: Pair<Int, Int>? = null,
     vm: LiveSessionViewModel = hiltViewModel(),
     detailVm: DetailViewModel = hiltViewModel()
 ) {
+    BackHandler(onBack = onRequestExit)
     val seg by vm.segundos.collectAsState()
     val reps by vm.reps.collectAsState()
     val restLeft by vm.restLeft.collectAsState()
+    val restTotal by vm.restTotal.collectAsState()
     val restDefault by vm.restDefault.collectAsState()
     val ejercicio by detailVm.ejercicio(exerciseId).collectAsState(initial = null)
     val displayName = ejercicio?.nombre ?: exerciseId
     val tokens = alignaTokens
+    var showCameraPrep by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(Unit) { vm.iniciar() }
     DisposableEffect(Unit) { onDispose { vm.detener() } }
 
@@ -47,13 +55,20 @@ fun LiveSessionScreen(
         Modifier.fillMaxSize().padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        routineProgress?.let { (index, total) ->
+            Text(
+                stringResource(R.string.routine_progress, index, total),
+                style = MaterialTheme.typography.titleMedium,
+                color = tokens.neon
+            )
+        }
         // Landscape: métricas a la izquierda, acciones a la derecha.
         BoxWithConstraints(Modifier.weight(1f)) {
             val landscape = maxWidth > maxHeight
             if (resting) {
                 RestCountdownCard(
                     restLeft = restLeft ?: 0,
-                    restTotal = restDefault,
+                    restTotal = restTotal,
                     onAdd30 = { vm.addRestTime() },
                     onSkip = { vm.skipRest() },
                     onFinish = { onFinish(reps) },
@@ -83,7 +98,7 @@ fun LiveSessionScreen(
         if (!resting) {
             AlignaButton(
                 text = stringResource(R.string.session_camera_ai),
-                onClick = onOpenCamera
+                onClick = { showCameraPrep = true }
             )
             AlignaButton(
                 text = stringResource(R.string.session_rest),
@@ -96,6 +111,23 @@ fun LiveSessionScreen(
                 style = AlignaButtonStyle.Text
             )
         }
+    }
+    if (showCameraPrep) {
+        AlertDialog(
+            onDismissRequest = { showCameraPrep = false },
+            title = { Text(stringResource(R.string.cam_prep_title)) },
+            text = { Text(stringResource(R.string.cam_prep_body)) },
+            confirmButton = {
+                TextButton(onClick = { showCameraPrep = false; onOpenCamera() }) {
+                    Text(stringResource(R.string.cam_prep_continue))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showCameraPrep = false }) {
+                    Text(stringResource(R.string.action_cancel))
+                }
+            }
+        )
     }
 }
 
@@ -112,7 +144,7 @@ private fun TimerHero(seg: Int, displayName: String, hint: String?, modifier: Mo
             Text(displayName, style = MaterialTheme.typography.titleLarge)
             Spacer(Modifier.height(8.dp))
             Text(
-                String.format("%02d:%02d", seg / 60, seg % 60),
+                String.format(java.util.Locale.getDefault(), "%02d:%02d", seg / 60, seg % 60),
                 style = MaterialTheme.typography.displayLarge,
                 color = tokens.neon
             )
@@ -130,6 +162,8 @@ private fun TimerHero(seg: Int, displayName: String, hint: String?, modifier: Mo
 @Composable
 private fun RepCard(reps: Int, onAdd: () -> Unit, onSub: () -> Unit, modifier: Modifier = Modifier) {
     val tokens = alignaTokens
+    val addLabel = stringResource(R.string.session_rep_add)
+    val removeLabel = stringResource(R.string.session_rep_remove)
     GlassCard(modifier = modifier.fillMaxWidth()) {
         Row(
             Modifier.fillMaxWidth().padding(20.dp),
@@ -148,12 +182,14 @@ private fun RepCard(reps: Int, onAdd: () -> Unit, onSub: () -> Unit, modifier: M
                 OutlinedButton(
                     onClick = onSub,
                     enabled = reps > 0,
+                    modifier = Modifier.semantics { contentDescription = removeLabel },
                     shape = CircleShape,
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface)
                 ) { Text("−1") }
                 Button(
                     onClick = onAdd,
+                    modifier = Modifier.semantics { contentDescription = addLabel },
                     shape = CircleShape,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = tokens.neon,
@@ -170,6 +206,7 @@ fun SummaryScreen(
     exerciseId: String,
     reps: Int,
     onDone: () -> Unit,
+    routineProgress: Pair<Int, Int>? = null,
     vm: SummaryViewModel = hiltViewModel(),
     detailVm: DetailViewModel = hiltViewModel()
 ) {
@@ -193,6 +230,7 @@ fun SummaryScreen(
             Row(Modifier.fillMaxSize().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(stringResource(R.string.summary_title), style = MaterialTheme.typography.headlineLarge)
+                    routineProgress?.let { Text(stringResource(R.string.routine_progress, it.first, it.second), color = tokens.neon) }
                     GlassCard {
                         Column(Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                             Text("$reps", style = MaterialTheme.typography.displayLarge, color = tokens.neon)
@@ -221,6 +259,7 @@ fun SummaryScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Text(stringResource(R.string.summary_title), style = MaterialTheme.typography.headlineLarge)
+                routineProgress?.let { Text(stringResource(R.string.routine_progress, it.first, it.second), color = tokens.neon) }
                 GlassCard {
                     Column(
                         Modifier.fillMaxWidth().padding(20.dp),

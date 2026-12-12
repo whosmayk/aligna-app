@@ -36,6 +36,9 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import com.aligna.health.presentation.theme.alignaTokens
 
 /**
@@ -154,18 +157,20 @@ fun SegmentedControl(
     val tokens = alignaTokens
     Surface(
         modifier = modifier,
-        shape = CircleShape,
+        shape = RoundedCornerShape(20.dp),
         color = tokens.glass,
         border = BorderStroke(1.dp, tokens.glassBorder)
     ) {
         FlowRow(
-            modifier = Modifier.padding(4.dp),
-            horizontalArrangement = Arrangement.spacedBy(2.dp)
+            modifier = Modifier.padding(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             options.forEachIndexed { i, label ->
                 val on = i in selected
                 Surface(
                     onClick = { onToggle(i) },
+                    modifier = Modifier.semantics { this.selected = on },
                     shape = CircleShape,
                     color = if (on) tokens.neon else Color.Transparent,
                     contentColor = if (on) tokens.onNeon else tokens.dim
@@ -346,13 +351,14 @@ fun alignaFieldColors(): TextFieldColors {
 fun AvatarButton(
     letter: String,
     onClick: () -> Unit,
+    contentDescription: String,
     modifier: Modifier = Modifier,
     size: Dp = 44.dp
 ) {
     val tokens = alignaTokens
     Surface(
         onClick = onClick,
-        modifier = modifier.size(size),
+        modifier = modifier.size(size).semantics { this.contentDescription = contentDescription },
         shape = CircleShape,
         color = tokens.neonContainer,
         contentColor = tokens.onNeonContainer,

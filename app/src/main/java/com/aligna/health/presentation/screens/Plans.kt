@@ -41,9 +41,15 @@ fun PlansScreen(vm: PlansViewModel = hiltViewModel()) {
     val planes by vm.planes.collectAsState()
     val reminderOn by vm.reminderOn.collectAsState()
     val reminderHour by vm.reminderHour.collectAsState()
-    var sel by remember { mutableStateOf(setOf<String>()) }
-    var dias by remember { mutableStateOf(setOf<Int>()) }
+    val activo = planes.firstOrNull()
+    var sel by remember { mutableStateOf(emptySet<String>()) }
+    var dias by remember { mutableStateOf(emptySet<Int>()) }
+    LaunchedEffect(activo?.id, activo?.ejercicioIds, activo?.diasSemana) {
+        sel = activo?.ejercicioIds?.toSet() ?: emptySet()
+        dias = activo?.diasSemana?.toSet() ?: emptySet()
+    }
     var justSaved by remember { mutableStateOf(false) }
+    var saveFailed by remember { mutableStateOf(false) }
     var hour by remember(reminderHour) { mutableFloatStateOf(reminderHour.toFloat()) }
 
     var notifGranted by remember {
@@ -60,27 +66,34 @@ fun PlansScreen(vm: PlansViewModel = hiltViewModel()) {
         if (granted) vm.setReminder(true, hour.toInt())
     }
 
+    fun savePlan() {
+        vm.guardarPlan("Mi plan semanal", sel.toList(), dias.toList()) { ok ->
+            justSaved = ok
+            saveFailed = !ok
+            if (ok) { sel = emptySet(); dias = emptySet() }
+        }
+    }
+
     BoxWithConstraints(Modifier.fillMaxSize()) {
         if (maxWidth > maxHeight) {
             // Landscape: plan izq. + recordatorio der.
             Row(Modifier.fillMaxSize().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     PlansHeader(planes)
+                    ActivePlanSummary(activo, todos)
                     ExercisesCard(todos, sel, onToggle = { id, on ->
-                        justSaved = false
+                        justSaved = false; saveFailed = false
                         sel = if (on) sel + id else sel - id
                     })
                     DaysCard(
                         dias = dias,
-                        onToggleDay = { d -> justSaved = false; dias = if (d in dias) dias - d else dias + d },
-                        onSave = {
-                            vm.guardarPlan("Mi plan semanal", sel.toList(), dias.toList())
-                            sel = emptySet()
-                            dias = emptySet()
-                            justSaved = true
-                        },
+                        onToggleDay = { d -> justSaved = false; saveFailed = false; dias = if (d in dias) dias - d else dias + d },
+                        onSave = ::savePlan,
                         saveEnabled = sel.isNotEmpty() && dias.isNotEmpty(),
-                        justSaved = justSaved
+                        justSaved = justSaved,
+                        saveFailed = saveFailed,
+                        canEdit = activo != null,
+                        missingSelection = sel.isEmpty() || dias.isEmpty()
                     )
                 }
                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -104,21 +117,20 @@ fun PlansScreen(vm: PlansViewModel = hiltViewModel()) {
         } else {
             Column(Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 PlansHeader(planes)
+                ActivePlanSummary(activo, todos)
                 ExercisesCard(todos, sel, onToggle = { id, on ->
-                    justSaved = false
+                        justSaved = false; saveFailed = false
                     sel = if (on) sel + id else sel - id
                 })
                 DaysCard(
                     dias = dias,
-                    onToggleDay = { d -> justSaved = false; dias = if (d in dias) dias - d else dias + d },
+                    onToggleDay = { d -> justSaved = false; saveFailed = false; dias = if (d in dias) dias - d else dias + d },
                     saveEnabled = sel.isNotEmpty() && dias.isNotEmpty(),
                     justSaved = justSaved,
-                    onSave = {
-                        vm.guardarPlan("Mi plan semanal", sel.toList(), dias.toList())
-                        sel = emptySet()
-                        dias = emptySet()
-                        justSaved = true
-                    }
+                    onSave = ::savePlan,
+                    saveFailed = saveFailed,
+                    canEdit = activo != null,
+                    missingSelection = sel.isEmpty() || dias.isEmpty()
                 )
                 ReminderCard(
                     reminderOn = reminderOn,
@@ -149,6 +161,35 @@ private fun PlansHeader(planes: List<Plan>) {
             planes.firstOrNull()?.nombre ?: stringResource(R.string.plan_none)
         )
     )
+}
+
+@Composable
+private fun ActivePlanSummary(plan: Plan?, ejercicios: List<Ejercicio>) {
+    val labels = remember { dayLabels() }
+    GlassCard {
+        Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            SectionLabel(stringResource(if (plan == null) R.string.plan_no_active_title else R.string.plan_active_title))
+            if (plan == null) {
+                Text(stringResource(R.string.plan_no_active_body), style = MaterialTheme.typography.bodyMedium)
+            } else {
+                Text(plan.nombre, style = MaterialTheme.typography.titleLarge)
+                Text(
+                    labels.filter { (_, day) -> day in plan.diasSemana }.joinToString(" · ") { it.first }
+                        .ifBlank { stringResource(R.string.plan_no_days) },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = alignaTokens.neon
+                )
+                HorizontalDivider(color = alignaTokens.glassBorder)
+                SectionLabel(stringResource(R.string.plan_exercises))
+                val nombres = plan.ejercicioIds.mapNotNull { id -> ejercicios.firstOrNull { it.id == id }?.nombre }
+                if (nombres.isEmpty()) {
+                    Text(stringResource(R.string.plan_no_exercises), style = MaterialTheme.typography.bodyMedium)
+                } else {
+                    nombres.forEach { nombre -> Text("•  $nombre", style = MaterialTheme.typography.bodyMedium) }
+                }
+            }
+        }
+    }
 }
 
 @Composable
@@ -184,12 +225,21 @@ private fun ExercisesCard(todos: List<Ejercicio>, sel: Set<String>, onToggle: (S
 }
 
 @Composable
-private fun DaysCard(dias: Set<Int>, onToggleDay: (Int) -> Unit, onSave: () -> Unit, saveEnabled: Boolean, justSaved: Boolean) {
+private fun DaysCard(
+    dias: Set<Int>, onToggleDay: (Int) -> Unit, onSave: () -> Unit,
+    saveEnabled: Boolean, justSaved: Boolean, saveFailed: Boolean,
+    canEdit: Boolean, missingSelection: Boolean
+) {
     val tokens = alignaTokens
     val labels = remember { dayLabels() }
     GlassCard {
         Column(Modifier.padding(20.dp)) {
             SectionLabel(stringResource(R.string.plan_days))
+            Text(
+                stringResource(if (canEdit) R.string.plan_edit_hint else R.string.plan_create_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = tokens.dim
+            )
             SegmentedControl(
                 options = labels.map { it.first },
                 selected = dias.map { it - 1 }.toSet(),
@@ -198,10 +248,13 @@ private fun DaysCard(dias: Set<Int>, onToggleDay: (Int) -> Unit, onSave: () -> U
             )
             Spacer(Modifier.height(12.dp))
             AlignaButton(
-                text = stringResource(R.string.plan_save),
+                text = stringResource(if (canEdit) R.string.plan_save_changes else R.string.plan_save),
                 onClick = onSave,
                 enabled = saveEnabled
             )
+            if (!saveEnabled && missingSelection) {
+                Text(stringResource(R.string.plan_selection_required), color = tokens.warn, style = MaterialTheme.typography.bodySmall)
+            }
             if (justSaved) {
                 Spacer(Modifier.height(8.dp))
                 Text(
@@ -209,6 +262,10 @@ private fun DaysCard(dias: Set<Int>, onToggleDay: (Int) -> Unit, onSave: () -> U
                     color = tokens.ok,
                     style = MaterialTheme.typography.bodySmall
                 )
+            }
+            if (saveFailed) {
+                Spacer(Modifier.height(8.dp))
+                Text(stringResource(R.string.plan_save_error), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
             }
         }
     }

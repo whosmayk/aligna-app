@@ -13,62 +13,51 @@ import javax.inject.Inject
 @HiltViewModel
 class AuthViewModel @Inject constructor(
     private val auth: AuthRepository,
-    prefs: PrefsRepository
+    private val prefs: PrefsRepository
 ) : ViewModel() {
     val session: StateFlow<String?> =
-        prefs.sessionUser.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
-    val lastUser: StateFlow<String?> =
-        prefs.lastUser.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+        auth.session.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+    val sessionLabel: StateFlow<String?> =
+        prefs.sessionLabel.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+
+    suspend fun needsAccountOnboarding(uid: String): Boolean = prefs.needsAccountOnboarding(uid)
 
     private val _result = MutableStateFlow<AuthResult?>(null)
     val result: StateFlow<AuthResult?> = _result
-
     private val _isBusy = MutableStateFlow(false)
     val isBusy: StateFlow<Boolean> = _isBusy
 
+    init {
+        viewModelScope.launch {
+            auth.session.filterNotNull().distinctUntilChanged().collect { auth.restoreSession(it) }
+        }
+    }
+
     fun clearResult() { _result.value = null }
 
-    /** Error de biometría del sistema (huella fallida/cancelada): se muestra como texto. */
-    fun bioError() { _result.value = AuthResult.Error("bio") }
-
-    fun register(u: String, pin: String, pin2: String, recovery: String) = viewModelScope.launch {
-        _isBusy.value = true
-        _result.value = when {
-            u.isBlank() || pin.isBlank() || recovery.isBlank() -> AuthResult.Error("empty")
-            pin.length != 4 || !pin.all { it.isDigit() } -> AuthResult.Error("pin")
-            pin != pin2 -> AuthResult.Error("mismatch")
-            else -> auth.register(u, pin, recovery)
+    fun register(email: String, password: String, confirm: String, name: String) = runAuth {
+        when {
+            email.isBlank() || password.isBlank() || confirm.isBlank() || name.isBlank() -> AuthResult.Error("empty")
+            password != confirm -> AuthResult.Error("mismatch")
+            else -> auth.register(email, password, name)
         }
-        _isBusy.value = false
     }
 
-    fun login(u: String, pin: String) = viewModelScope.launch {
-        _isBusy.value = true
-        _result.value = when {
-            u.isBlank() || pin.isBlank() -> AuthResult.Error("empty")
-            else -> auth.login(u, pin)
-        }
-        _isBusy.value = false
+    fun login(email: String, password: String) = runAuth {
+        if (email.isBlank() || password.isBlank()) AuthResult.Error("empty") else auth.login(email, password)
     }
 
-    fun recover(u: String, word: String, pin: String) = viewModelScope.launch {
-        _isBusy.value = true
-        _result.value = when {
-            u.isBlank() || word.isBlank() || pin.isBlank() -> AuthResult.Error("empty")
-            pin.length != 4 || !pin.all { it.isDigit() } -> AuthResult.Error("pin")
-            else -> auth.recover(u, word, pin)
-        }
-        _isBusy.value = false
+    fun recover(email: String) = runAuth {
+        if (email.isBlank()) AuthResult.Error("empty") else auth.recover(email)
     }
 
-    /** Llamar solo tras éxito del BiometricPrompt del sistema. */
-    fun biometricLogin() = viewModelScope.launch {
-        _isBusy.value = true
-        val last = lastUser.value ?: return@launch.also { _isBusy.value = false }
-        auth.loginWithStored(last)
-        _result.value = AuthResult.Ok
-        _isBusy.value = false
-    }
-
+    fun checkVerification() = runAuth { auth.refreshEmailVerification() }
+    fun resendVerification() = runAuth { auth.resendVerification() }
     fun logout() = viewModelScope.launch { auth.logout() }
+
+    private fun runAuth(block: suspend () -> AuthResult) = viewModelScope.launch {
+        _isBusy.value = true
+        _result.value = try { block() } catch (_: Exception) { AuthResult.Error("unknown") }
+        _isBusy.value = false
+    }
 }

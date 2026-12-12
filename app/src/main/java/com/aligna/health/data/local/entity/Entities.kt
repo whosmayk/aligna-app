@@ -1,6 +1,7 @@
 package com.aligna.health.data.local.entity
 
 import androidx.room.Entity
+import androidx.room.ColumnInfo
 import androidx.room.PrimaryKey
 
 @Entity(tableName = "ejercicios")
@@ -21,13 +22,16 @@ data class SesionEntity(
     val fechaEpochMs: Long,
     val repsCorrectas: Int,
     val repsTotales: Int,
-    val dolorOuEsfuerzo: Int?
+    val dolorOuEsfuerzo: Int?,
+    @ColumnInfo(defaultValue = "''") val ownerUid: String = ""
 )
 
-@Entity(tableName = "planes")
+@Entity(tableName = "planes", primaryKeys = ["id", "ownerUid"])
 data class PlanEntity(
-    @PrimaryKey val id: String,
+    val id: String,
     val nombre: String,
     val ejercicioIdsCsv: String,
-    val diasCsv: String
+    val diasCsv: String,
+    @ColumnInfo(defaultValue = "''") val ownerUid: String = "",
+    @ColumnInfo(defaultValue = "0") val updatedAt: Long = 0L
 )

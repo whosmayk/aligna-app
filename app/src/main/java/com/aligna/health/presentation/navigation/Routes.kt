@@ -7,6 +7,8 @@ object Routes {
     const val RECOVERY = "recovery"
     const val ONBOARDING = "onboarding"
     const val MODE_SELECTION = "mode_selection"
+    const val ACCOUNT_ONBOARDING = "account_onboarding"
+    const val ACCOUNT_MODE_SELECTION = "account_mode_selection"
     const val HOME = "home"
     const val LIBRARY = "library"
     const val EXERCISE_DETAIL = "exercise_detail/{exerciseId}"

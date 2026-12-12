@@ -2,6 +2,7 @@ package com.aligna.health.presentation.screens
 
 import android.content.Intent
 import android.net.Uri
+import android.widget.Toast
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -38,6 +39,7 @@ import com.aligna.health.presentation.components.GlassCard
 import com.aligna.health.presentation.components.ListRow
 import com.aligna.health.presentation.components.MetricTile
 import com.aligna.health.presentation.components.ScreenHeader
+import com.aligna.health.presentation.components.AccountSyncCard
 import com.aligna.health.presentation.components.SectionLabel
 import com.aligna.health.presentation.components.alignaFieldColors
 import com.aligna.health.presentation.navigation.Routes
@@ -50,9 +52,11 @@ import java.text.SimpleDateFormat
 import java.util.*
 import kotlinx.coroutines.launch
 
-private const val SUPPORT_PHONE = "+5215500000000"
-private const val SUPPORT_EMAIL = "soporte@aligna.health"
-private const val SUPPORT_WA = "5215500000000"
+// Datos demostrativos deliberadamente no asignados. Reemplazar con los datos
+// oficiales antes de distribuir una versión pública.
+private const val SUPPORT_PHONE = "+525500000000"
+private const val SUPPORT_EMAIL = "soporte@aligna.example"
+private const val SUPPORT_WA = "525500000000"
 
 /** Contacto: apps externas (WhatsApp, correo, llamada, SMS) + mensajes CRUD en la nube. */
 @Composable
@@ -66,6 +70,7 @@ fun ContactScreen(cloudVm: CloudViewModel = hiltViewModel()) {
     val scope = rememberCoroutineScope()
     var pendingDelete by remember { mutableStateOf<CloudMessage?>(null) }
     val noAppMsg = stringResource(R.string.contact_no_app)
+    val whatsappRequiredMsg = stringResource(R.string.contact_whatsapp_required)
     val deleteErrorMsg = stringResource(R.string.contact_delete_error)
     val tokens = alignaTokens
 
@@ -79,19 +84,59 @@ fun ContactScreen(cloudVm: CloudViewModel = hiltViewModel()) {
         }
     }
 
+    fun openWhatsApp(uri: String) {
+        val opened = listOf("com.whatsapp", "com.whatsapp.w4b").any { packageName ->
+            runCatching {
+                ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(uri)).setPackage(packageName))
+            }.isSuccess
+        }
+        if (!opened) {
+            Toast.makeText(ctx, whatsappRequiredMsg, Toast.LENGTH_LONG).show()
+        }
+    }
+
+    fun openEmail() {
+        val uri = "mailto:$SUPPORT_EMAIL?subject=${Uri.encode("Soporte Aligna")}" +
+            "&body=${Uri.encode("Hola Aligna, necesito ayuda.\n\n")}"
+        try {
+            ctx.startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse(uri)))
+        } catch (_: Exception) {
+            scope.launch { snackbar.showSnackbar(noAppMsg) }
+        }
+    }
+
+    fun openDialer() {
+        try {
+            ctx.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$SUPPORT_PHONE")))
+        } catch (_: Exception) {
+            scope.launch { snackbar.showSnackbar(noAppMsg) }
+        }
+    }
+
+    fun openSms() {
+        try {
+            ctx.startActivity(
+                Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:$SUPPORT_PHONE"))
+                    .putExtra("sms_body", "Hola Aligna, necesito ayuda.")
+            )
+        } catch (_: Exception) {
+            scope.launch { snackbar.showSnackbar(noAppMsg) }
+        }
+    }
+
     @Composable
     fun Channels() {
         ContactRow(Icons.Filled.Send, stringResource(R.string.contact_whatsapp)) {
-            open("https://wa.me/$SUPPORT_WA?text=${Uri.encode("Hola Aligna, necesito ayuda")}")
+            openWhatsApp("https://wa.me/$SUPPORT_WA?text=${Uri.encode("Hola Aligna, necesito ayuda")}")
         }
         ContactRow(Icons.Filled.Email, stringResource(R.string.contact_email)) {
-            open("mailto:$SUPPORT_EMAIL?subject=${Uri.encode("Soporte Aligna")}")
+            openEmail()
         }
         ContactRow(Icons.Filled.Call, stringResource(R.string.contact_call)) {
-            open("tel:$SUPPORT_PHONE")
+            openDialer()
         }
         ContactRow(Icons.Filled.Email, stringResource(R.string.contact_sms)) {
-            open("smsto:$SUPPORT_PHONE")
+            openSms()
         }
     }
 
@@ -339,13 +384,14 @@ fun ProfileScreen(
     val name by vm.username.collectAsState()
     val since by vm.memberSince.collectAsState()
     val sesiones by history.sesiones.collectAsState()
+    val syncStatus by vm.syncStatus.collectAsState()
     val modo by settingsVm.modo.collectAsState()
     var editing by remember { mutableStateOf(false) }
     var draft by remember(name) { mutableStateOf(name.orEmpty()) }
     var justSaved by remember { mutableStateOf(false) }
     var nameError by remember { mutableStateOf(false) }
 
-    // Sincronizado automático: nombre + modo + conteo (la salud nunca sale).
+    // El perfil se sincroniza aparte; sesiones/plan/preferencias también usan AccountSyncRepository.
     LaunchedEffect(name, modo, sesiones.size) {
         val u = name ?: return@LaunchedEffect
         cloudVm.syncProfile(mapOf("name" to u, "mode" to (modo ?: ""), "sessions" to sesiones.size))
@@ -366,6 +412,7 @@ fun ProfileScreen(
                     UserCard(name, editing, draft, justSaved, nameError,
                         onDraft = { draft = it; justSaved = false; nameError = false },
                         onEdit = { editing = it }, onSave = ::saveName)
+                    AccountSyncCard(syncStatus)
                     MetricTile(
                         value = "${sesiones.size}",
                         label = stringResource(R.string.profile_sessions),
@@ -391,6 +438,7 @@ fun ProfileScreen(
                 UserCard(name, editing, draft, justSaved, nameError,
                     onDraft = { draft = it; justSaved = false; nameError = false },
                     onEdit = { editing = it }, onSave = ::saveName)
+                AccountSyncCard(syncStatus)
                 MetricTile(
                     value = "${sesiones.size}",
                     label = stringResource(R.string.profile_sessions),

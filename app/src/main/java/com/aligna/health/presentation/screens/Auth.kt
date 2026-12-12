@@ -1,7 +1,5 @@
 package com.aligna.health.presentation.screens
 
-import androidx.biometric.BiometricManager
-import androidx.biometric.BiometricPrompt
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
@@ -10,13 +8,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
-import androidx.core.content.ContextCompat
-import androidx.fragment.app.FragmentActivity
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.aligna.health.R
 import com.aligna.health.data.repository.AuthResult
@@ -29,24 +24,29 @@ import com.aligna.health.presentation.vm.AuthViewModel
 import kotlinx.coroutines.delay
 
 fun errorText(code: String): Int = when (code) {
-    "pin" -> R.string.auth_error_pin
+    "email" -> R.string.auth_error_email
+    "password" -> R.string.auth_error_password
     "mismatch" -> R.string.auth_error_mismatch
-    "exists" -> R.string.auth_error_user_exists
+    "exists" -> R.string.auth_error_exists
     "invalid" -> R.string.auth_error_invalid
-    "recovery" -> R.string.auth_error_recovery
-    "bio" -> R.string.auth_bio_error
-    else -> R.string.auth_error_empty
+    "network" -> R.string.auth_error_network
+    "provider" -> R.string.auth_error_provider
+    else -> R.string.auth_error_unknown
 }
 
 @Composable
-fun SplashScreen(onLoggedIn: () -> Unit, onLogin: () -> Unit, vm: AuthViewModel = hiltViewModel()) {
+fun SplashScreen(
+    onLoggedIn: (needsOnboarding: Boolean) -> Unit,
+    onLogin: () -> Unit,
+    vm: AuthViewModel = hiltViewModel()
+) {
     val session by vm.session.collectAsState()
     var decided by remember { mutableStateOf(false) }
     LaunchedEffect(session) {
-        delay(1200)
+        delay(1000)
         if (!decided) {
             decided = true
-            if (session != null) onLoggedIn() else onLogin()
+            if (session != null) onLoggedIn(vm.needsAccountOnboarding(session!!)) else onLogin()
         }
     }
     BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -57,11 +57,7 @@ fun SplashScreen(onLoggedIn: () -> Unit, onLogin: () -> Unit, vm: AuthViewModel 
                 Spacer(Modifier.width(32.dp))
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text("Aligna", style = MaterialTheme.typography.displaySmall)
-                    Text(
-                        stringResource(R.string.app_tagline),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = alignaTokens.dim
-                    )
+                    Text(stringResource(R.string.app_tagline), style = MaterialTheme.typography.bodyMedium, color = alignaTokens.dim)
                     Spacer(Modifier.height(16.dp))
                     CircularProgressIndicator(color = alignaTokens.neon)
                 }
@@ -71,11 +67,7 @@ fun SplashScreen(onLoggedIn: () -> Unit, onLogin: () -> Unit, vm: AuthViewModel 
                 BrandMark(boxSize = 112.dp)
                 Spacer(Modifier.height(20.dp))
                 Text("Aligna", style = MaterialTheme.typography.displaySmall)
-                Text(
-                    stringResource(R.string.app_tagline),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = alignaTokens.dim
-                )
+                Text(stringResource(R.string.app_tagline), style = MaterialTheme.typography.bodyMedium, color = alignaTokens.dim)
                 Spacer(Modifier.height(20.dp))
                 CircularProgressIndicator(color = alignaTokens.neon)
             }
@@ -85,148 +77,67 @@ fun SplashScreen(onLoggedIn: () -> Unit, onLogin: () -> Unit, vm: AuthViewModel 
 
 @Composable
 fun LoginScreen(
-    onOk: () -> Unit,
+    onOk: (needsOnboarding: Boolean) -> Unit,
     onRegister: () -> Unit,
     onRecovery: () -> Unit,
     vm: AuthViewModel = hiltViewModel()
 ) {
-    val ctx = LocalContext.current
-    val activity = ctx as? FragmentActivity
     val result by vm.result.collectAsState()
     val busy by vm.isBusy.collectAsState()
-    val lastUser by vm.lastUser.collectAsState()
-
-    val bioOk = remember {
-        BiometricManager.from(ctx).canAuthenticate(
-            BiometricManager.Authenticators.BIOMETRIC_STRONG or
-                BiometricManager.Authenticators.BIOMETRIC_WEAK
-        ) == BiometricManager.BIOMETRIC_SUCCESS
-    }
-
-    LaunchedEffect(result) { if (result is AuthResult.Ok) { vm.clearResult(); onOk() } }
-
-    fun launchBio() {
-        val act = activity ?: return
-        val prompt = BiometricPrompt(
-            act,
-            ContextCompat.getMainExecutor(ctx),
-            object : BiometricPrompt.AuthenticationCallback() {
-                override fun onAuthenticationSucceeded(r: BiometricPrompt.AuthenticationResult) {
-                    vm.biometricLogin()
-                }
-                override fun onAuthenticationError(code: Int, err: CharSequence) {
-                    vm.bioError()
-                }
-                override fun onAuthenticationFailed() {
-                    vm.bioError()
-                }
-            }
-        )
-        prompt.authenticate(
-            BiometricPrompt.PromptInfo.Builder()
-                .setTitle(ctx.getString(R.string.auth_biometric_title))
-                .setSubtitle(ctx.getString(R.string.auth_biometric_sub))
-                .setNegativeButtonText(ctx.getString(R.string.action_cancel))
-                .build()
-        )
-    }
-
-    var user by remember { mutableStateOf("") }
-    var pin by remember { mutableStateOf("") }
-    AuthScaffold(title = stringResource(R.string.auth_welcome)) {
-        OutlinedTextField(
-            value = user, onValueChange = { user = it },
-            label = { Text(stringResource(R.string.auth_username)) },
-            modifier = Modifier.fillMaxWidth(), singleLine = true,
-            shape = MaterialTheme.shapes.medium, colors = alignaFieldColors()
-        )
-        OutlinedTextField(
-            value = pin, onValueChange = { if (it.length <= 4) pin = it.filter(Char::isDigit) },
-            label = { Text(stringResource(R.string.auth_pin)) },
-            modifier = Modifier.fillMaxWidth(), singleLine = true,
-            visualTransformation = PasswordVisualTransformation(),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
-            shape = MaterialTheme.shapes.medium, colors = alignaFieldColors()
-        )
-        (result as? AuthResult.Error)?.let {
-            Text(stringResource(errorText(it.code)), color = MaterialTheme.colorScheme.error)
+    val session by vm.session.collectAsState()
+    LaunchedEffect(result, session) {
+        if (result is AuthResult.Ok && session != null) {
+            val needsOnboarding = vm.needsAccountOnboarding(session!!)
+            vm.clearResult()
+            onOk(needsOnboarding)
         }
-        AlignaButton(
-            text = stringResource(R.string.action_login),
-            onClick = { vm.login(user, pin) },
-            loading = busy
-        )
-        if (lastUser != null) {
-            AlignaButton(
-                text = if (bioOk) stringResource(R.string.auth_biometric)
-                else stringResource(R.string.bio_unavailable),
-                onClick = { launchBio() },
-                enabled = bioOk,
-                style = AlignaButtonStyle.Ghost
-            )
+    }
+    var email by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
+    AuthScaffold(title = stringResource(R.string.auth_welcome)) {
+        if (result is AuthResult.VerificationRequired) {
+            VerificationNotice(result as AuthResult.VerificationRequired, busy, vm)
+        } else {
+            AuthField(email, { email = it }, R.string.auth_email, email = true)
+            AuthField(password, { password = it }, R.string.auth_password, password = true)
+            AuthError(result)
+            AlignaButton(text = stringResource(R.string.action_login), onClick = { vm.login(email, password) }, loading = busy)
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-            AlignaButton(
-                text = stringResource(R.string.auth_forgot),
-                onClick = onRecovery,
-                modifier = Modifier.weight(1f),
-                style = AlignaButtonStyle.Text
-            )
-            AlignaButton(
-                text = stringResource(R.string.auth_no_account),
-                onClick = onRegister,
-                modifier = Modifier.weight(1f),
-                style = AlignaButtonStyle.Text
-            )
+            AlignaButton(text = stringResource(R.string.auth_forgot), onClick = onRecovery, modifier = Modifier.weight(1f), style = AlignaButtonStyle.Text)
+            AlignaButton(text = stringResource(R.string.auth_no_account), onClick = onRegister, modifier = Modifier.weight(1f), style = AlignaButtonStyle.Text)
         }
     }
 }
 
 @Composable
-fun RegisterScreen(onOk: () -> Unit, onLogin: () -> Unit, vm: AuthViewModel = hiltViewModel()) {
+fun RegisterScreen(onOk: (needsOnboarding: Boolean) -> Unit, onLogin: () -> Unit, vm: AuthViewModel = hiltViewModel()) {
     val result by vm.result.collectAsState()
     val busy by vm.isBusy.collectAsState()
-    var user by remember { mutableStateOf("") }
-    var pin by remember { mutableStateOf("") }
-    var pin2 by remember { mutableStateOf("") }
-    var recovery by remember { mutableStateOf("") }
-
-    LaunchedEffect(result) { if (result is AuthResult.Ok) { vm.clearResult(); onOk() } }
-
-    AuthScaffold(title = stringResource(R.string.action_register)) {
-        OutlinedTextField(value = user, onValueChange = { user = it },
-            label = { Text(stringResource(R.string.auth_username)) },
-            modifier = Modifier.fillMaxWidth(), singleLine = true,
-            shape = MaterialTheme.shapes.medium, colors = alignaFieldColors())
-        OutlinedTextField(value = pin, onValueChange = { if (it.length <= 4) pin = it.filter(Char::isDigit) },
-            label = { Text(stringResource(R.string.auth_pin)) },
-            modifier = Modifier.fillMaxWidth(), singleLine = true,
-            visualTransformation = PasswordVisualTransformation(),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
-            shape = MaterialTheme.shapes.medium, colors = alignaFieldColors())
-        OutlinedTextField(value = pin2, onValueChange = { if (it.length <= 4) pin2 = it.filter(Char::isDigit) },
-            label = { Text(stringResource(R.string.auth_pin_repeat)) },
-            modifier = Modifier.fillMaxWidth(), singleLine = true,
-            visualTransformation = PasswordVisualTransformation(),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
-            shape = MaterialTheme.shapes.medium, colors = alignaFieldColors())
-        OutlinedTextField(value = recovery, onValueChange = { recovery = it },
-            label = { Text(stringResource(R.string.auth_recovery_word)) },
-            modifier = Modifier.fillMaxWidth(), singleLine = true,
-            shape = MaterialTheme.shapes.medium, colors = alignaFieldColors())
-        (result as? AuthResult.Error)?.let {
-            Text(stringResource(errorText(it.code)), color = MaterialTheme.colorScheme.error)
+    val session by vm.session.collectAsState()
+    LaunchedEffect(result, session) {
+        if (result is AuthResult.Ok && session != null) {
+            val needsOnboarding = vm.needsAccountOnboarding(session!!)
+            vm.clearResult()
+            onOk(needsOnboarding)
         }
-        AlignaButton(
-            text = stringResource(R.string.action_register),
-            onClick = { vm.register(user, pin, pin2, recovery) },
-            loading = busy
-        )
-        AlignaButton(
-            text = stringResource(R.string.auth_have_account),
-            onClick = onLogin,
-            style = AlignaButtonStyle.Text
-        )
+    }
+    var name by remember { mutableStateOf("") }
+    var email by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
+    var confirm by remember { mutableStateOf("") }
+    AuthScaffold(title = stringResource(R.string.action_register)) {
+        if (result is AuthResult.VerificationRequired) {
+            VerificationNotice(result as AuthResult.VerificationRequired, busy, vm)
+        } else {
+            AuthField(name, { name = it }, R.string.auth_display_name)
+            AuthField(email, { email = it }, R.string.auth_email, email = true)
+            AuthField(password, { password = it }, R.string.auth_password, password = true)
+            AuthField(confirm, { confirm = it }, R.string.auth_password_repeat, password = true)
+            AuthError(result)
+            AlignaButton(text = stringResource(R.string.action_register), onClick = { vm.register(email, password, confirm, name) }, loading = busy)
+        }
+        AlignaButton(text = stringResource(R.string.auth_have_account), onClick = onLogin, style = AlignaButtonStyle.Text)
     }
 }
 
@@ -234,67 +145,50 @@ fun RegisterScreen(onOk: () -> Unit, onLogin: () -> Unit, vm: AuthViewModel = hi
 fun RecoveryScreen(onOk: () -> Unit, onLogin: () -> Unit, vm: AuthViewModel = hiltViewModel()) {
     val result by vm.result.collectAsState()
     val busy by vm.isBusy.collectAsState()
-    var user by remember { mutableStateOf("") }
-    var word by remember { mutableStateOf("") }
-    var pin by remember { mutableStateOf("") }
-    var recovered by remember { mutableStateOf(false) }
-
-    // Ojo: no limpiar el resultado dentro del mismo efecto que lo observa,
-    // cambiar la key reinicia el efecto y mataría el delay antes de navegar.
-    LaunchedEffect(result) {
-        if (result is AuthResult.Ok && !recovered) {
-            recovered = true
-        }
-    }
-    LaunchedEffect(recovered) {
-        if (recovered) {
-            delay(1400)
-            vm.clearResult()
-            onOk()
-        }
-    }
-
+    var email by remember { mutableStateOf("") }
     AuthScaffold(title = stringResource(R.string.auth_recovery_title)) {
-        Text(
-            stringResource(R.string.auth_recovery_hint),
-            style = MaterialTheme.typography.bodyMedium,
-            color = alignaTokens.dim
-        )
-        OutlinedTextField(value = user, onValueChange = { user = it },
-            label = { Text(stringResource(R.string.auth_username)) },
-            modifier = Modifier.fillMaxWidth(), singleLine = true,
-            shape = MaterialTheme.shapes.medium, colors = alignaFieldColors())
-        OutlinedTextField(value = word, onValueChange = { word = it },
-            label = { Text(stringResource(R.string.auth_recovery_word)) },
-            modifier = Modifier.fillMaxWidth(), singleLine = true,
-            shape = MaterialTheme.shapes.medium, colors = alignaFieldColors())
-        OutlinedTextField(value = pin, onValueChange = { if (it.length <= 4) pin = it.filter(Char::isDigit) },
-            label = { Text(stringResource(R.string.auth_new_pin)) },
-            modifier = Modifier.fillMaxWidth(), singleLine = true,
-            visualTransformation = PasswordVisualTransformation(),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
-            shape = MaterialTheme.shapes.medium, colors = alignaFieldColors())
-        (result as? AuthResult.Error)?.let {
-            Text(stringResource(errorText(it.code)), color = MaterialTheme.colorScheme.error)
-        }
-        if (recovered) {
-            Text(
-                stringResource(R.string.auth_recovered_ok),
-                color = alignaTokens.ok
-            )
-        }
-        AlignaButton(
-            text = stringResource(R.string.action_save),
-            onClick = { vm.recover(user, word, pin) },
-            enabled = !recovered,
-            loading = busy
-        )
-        AlignaButton(
-            text = stringResource(R.string.auth_have_account),
-            onClick = onLogin,
-            style = AlignaButtonStyle.Text
-        )
+        Text(stringResource(R.string.auth_recovery_hint), color = alignaTokens.dim)
+        AuthField(email, { email = it }, R.string.auth_email, email = true)
+        AuthError(result)
+        if (result is AuthResult.ResetSent) Text(stringResource(R.string.auth_reset_sent), color = alignaTokens.ok)
+        AlignaButton(text = stringResource(R.string.action_save), onClick = { vm.recover(email) }, loading = busy)
+        AlignaButton(text = stringResource(R.string.auth_have_account), onClick = onLogin, style = AlignaButtonStyle.Text)
     }
+}
+
+@Composable
+private fun VerificationNotice(value: AuthResult.VerificationRequired, busy: Boolean, vm: AuthViewModel) {
+    Text(stringResource(R.string.auth_verification_title), style = MaterialTheme.typography.titleMedium)
+    Text(stringResource(R.string.auth_verification_message, value.email), color = alignaTokens.dim)
+    AlignaButton(text = stringResource(R.string.auth_check_verified), onClick = vm::checkVerification, loading = busy)
+    AlignaButton(text = stringResource(R.string.auth_resend_verification), onClick = vm::resendVerification, style = AlignaButtonStyle.Ghost, loading = busy)
+    AuthError(vm.result.collectAsState().value)
+}
+
+@Composable
+private fun AuthError(result: AuthResult?) {
+    (result as? AuthResult.Error)?.let { Text(stringResource(errorText(it.code)), color = MaterialTheme.colorScheme.error) }
+}
+
+@Composable
+private fun AuthField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    label: Int,
+    email: Boolean = false,
+    password: Boolean = false
+) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        label = { Text(stringResource(label)) },
+        modifier = Modifier.fillMaxWidth(),
+        singleLine = true,
+        visualTransformation = if (password) PasswordVisualTransformation() else androidx.compose.ui.text.input.VisualTransformation.None,
+        keyboardOptions = KeyboardOptions(keyboardType = when { password -> KeyboardType.Password; email -> KeyboardType.Email; else -> KeyboardType.Text }),
+        shape = MaterialTheme.shapes.medium,
+        colors = alignaFieldColors()
+    )
 }
 
 @Composable

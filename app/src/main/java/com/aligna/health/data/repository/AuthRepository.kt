@@ -1,57 +1,152 @@
 package com.aligna.health.data.repository
 
-import com.aligna.health.data.local.dao.UserDao
-import com.aligna.health.data.local.entity.UserEntity
 import com.aligna.health.data.prefs.PrefsRepository
-import java.security.MessageDigest
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
+import com.google.firebase.auth.FirebaseAuthInvalidUserException
+import com.google.firebase.auth.FirebaseAuthException
+import com.google.firebase.auth.FirebaseAuthUserCollisionException
+import com.google.firebase.auth.FirebaseAuthWeakPasswordException
+import com.google.firebase.auth.UserProfileChangeRequest
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
 import javax.inject.Singleton
 
 sealed interface AuthResult {
     data object Ok : AuthResult
     data class Error(val code: String) : AuthResult
+    data class VerificationRequired(val email: String) : AuthResult
+    data class ResetSent(val email: String) : AuthResult
 }
 
-/** Autenticación 100% local: PIN con SHA-256 + palabra de recuperación. Sin servidores. */
+/** Firebase Auth es la identidad remota; Room conserva validación de cuentas heredadas locales. */
 @Singleton
 class AuthRepository @Inject constructor(
-    private val users: UserDao,
-    private val prefs: PrefsRepository
+    private val prefs: PrefsRepository,
+    private val sync: AccountSyncRepository
 ) {
-    fun sha256(s: String): String {
-        val d = MessageDigest.getInstance("SHA-256").digest(s.toByteArray())
-        return d.joinToString("") { "%02x".format(it) }
-    }
+    private val auth: FirebaseAuth get() = FirebaseAuth.getInstance()
 
-    suspend fun register(username: String, pin: String, recovery: String): AuthResult {
-        val u = username.trim()
-        if (u.isEmpty() || pin.length != 4 || !pin.all { it.isDigit() } || recovery.isBlank()) {
-            return AuthResult.Error(if (u.isEmpty() || recovery.isBlank()) "empty" else "pin")
+    val session: Flow<String?> = callbackFlow {
+        val listener = FirebaseAuth.AuthStateListener { firebase ->
+            val user = firebase.currentUser
+            trySend(user?.takeIf { it.isEmailVerified }?.uid)
         }
-        if (users.byUsername(u) != null) return AuthResult.Error("exists")
-        users.insert(UserEntity(u, sha256("$u:$pin"), recovery.trim().lowercase(), System.currentTimeMillis()))
-        prefs.setSession(u)
-        return AuthResult.Ok
+        auth.addAuthStateListener(listener)
+        awaitClose { auth.removeAuthStateListener(listener) }
     }
 
-    suspend fun login(username: String, pin: String): AuthResult {
-        val u = users.byUsername(username.trim()) ?: return AuthResult.Error("invalid")
-        if (u.pinHash != sha256("${u.username}:$pin")) return AuthResult.Error("invalid")
-        prefs.setSession(u.username)
-        return AuthResult.Ok
+    suspend fun register(email: String, password: String, displayName: String): AuthResult {
+        return try {
+        if (!validEmail(email)) return AuthResult.Error("email")
+        if (password.length < 8) return AuthResult.Error("password")
+        if (displayName.isBlank()) return AuthResult.Error("empty")
+        val user = auth.createUserWithEmailAndPassword(email.trim(), password).await().user
+            ?: return AuthResult.Error("unknown")
+        user.updateProfile(UserProfileChangeRequest.Builder().setDisplayName(displayName.trim()).build()).await()
+        user.sendEmailVerification().await()
+        AuthResult.VerificationRequired(user.email ?: email.trim())
+    } catch (e: Exception) {
+        mapError(e)
+    }
     }
 
-    suspend fun recover(username: String, word: String, newPin: String): AuthResult {
-        val u = users.byUsername(username.trim()) ?: return AuthResult.Error("recovery")
-        if (u.recoveryWord != word.trim().lowercase()) return AuthResult.Error("recovery")
-        if (newPin.length != 4 || !newPin.all { it.isDigit() }) return AuthResult.Error("pin")
-        users.updatePin(u.username, sha256("${u.username}:$newPin"))
-        prefs.setSession(u.username)
-        return AuthResult.Ok
+    suspend fun login(email: String, password: String): AuthResult {
+        return try {
+        if (!validEmail(email) || password.isBlank()) return AuthResult.Error("invalid")
+        val user = auth.signInWithEmailAndPassword(email.trim(), password).await().user
+            ?: return AuthResult.Error("invalid")
+        user.reload().await()
+        val refreshed = auth.currentUser ?: return AuthResult.Error("invalid")
+        if (!refreshed.isEmailVerified) {
+            AuthResult.VerificationRequired(refreshed.email ?: email.trim())
+        } else {
+            finishVerifiedUser(refreshed.uid, refreshed.email, refreshed.displayName)
+            AuthResult.Ok
+        }
+    } catch (e: Exception) {
+        mapError(e)
+    }
     }
 
-    suspend fun logout() = prefs.setSession(null)
+    suspend fun refreshEmailVerification(): AuthResult {
+        return try {
+        val user = auth.currentUser ?: return AuthResult.Error("invalid")
+        user.reload().await()
+        val refreshed = auth.currentUser ?: return AuthResult.Error("invalid")
+        if (!refreshed.isEmailVerified) return AuthResult.VerificationRequired(refreshed.email.orEmpty())
+        finishVerifiedUser(refreshed.uid, refreshed.email, refreshed.displayName)
+        AuthResult.Ok
+    } catch (e: Exception) {
+        mapError(e)
+    }
+    }
 
-    /** Reabre sesión para un usuario ya verificado (tras BiometricPrompt OK). */
-    suspend fun loginWithStored(username: String) = prefs.setSession(username)
+    suspend fun resendVerification(): AuthResult {
+        return try {
+        val user = auth.currentUser ?: return AuthResult.Error("invalid")
+        user.sendEmailVerification().await()
+        AuthResult.VerificationRequired(user.email.orEmpty())
+    } catch (e: Exception) {
+        mapError(e)
+    }
+    }
+
+    suspend fun recover(email: String): AuthResult {
+        return try {
+        if (!validEmail(email)) return AuthResult.Error("email")
+        auth.sendPasswordResetEmail(email.trim()).await()
+        AuthResult.ResetSent(email.trim())
+    } catch (e: Exception) {
+        mapError(e)
+    }
+    }
+
+    suspend fun logout() {
+        auth.signOut()
+        prefs.setSession(null)
+    }
+
+    suspend fun restoreSession(uid: String) {
+        val user = auth.currentUser?.takeIf { it.uid == uid && it.isEmailVerified } ?: return
+        prefs.setSession(uid, user.displayName?.takeIf { it.isNotBlank() } ?: user.email ?: "Aligna")
+        runCatching { sync.sync(uid) }
+    }
+
+    suspend fun updateDisplayName(value: String): Boolean = runCatching {
+        val user = auth.currentUser ?: return false
+        user.updateProfile(UserProfileChangeRequest.Builder().setDisplayName(value.trim()).build()).await()
+        prefs.setSession(user.uid, value.trim())
+        true
+    }.getOrDefault(false)
+
+    suspend fun memberSince(): Long? = auth.currentUser?.metadata?.creationTimestamp
+
+    private suspend fun finishVerifiedUser(uid: String, email: String?, displayName: String?) {
+        prefs.setSession(uid, displayName?.takeIf { it.isNotBlank() } ?: email ?: "Aligna")
+        // El acceso no se bloquea por una caída temporal de Firestore: Room sigue siendo local-first.
+        runCatching { sync.sync(uid) }
+    }
+
+    private fun validEmail(value: String): Boolean =
+        value.trim().matches(Regex("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"))
+
+    private fun mapError(error: Throwable): AuthResult.Error {
+        val root = generateSequence(error) { it.cause }.last()
+        val code = when (root) {
+            is FirebaseAuthUserCollisionException -> "exists"
+            is FirebaseAuthWeakPasswordException -> "password"
+            is FirebaseAuthInvalidCredentialsException, is FirebaseAuthInvalidUserException -> "invalid"
+            else -> when {
+                root.message?.contains("network", ignoreCase = true) == true -> "network"
+                root is FirebaseAuthException && root.errorCode.contains("OPERATION_NOT_ALLOWED") -> "provider"
+                root.message?.contains("email", ignoreCase = true) == true -> "email"
+                else -> "unknown"
+            }
+        }
+        return AuthResult.Error(code)
+    }
 }

@@ -18,6 +18,7 @@ import com.aligna.health.presentation.components.AlignaButton
 import com.aligna.health.presentation.components.AlignaButtonStyle
 import com.aligna.health.presentation.components.GlassCard
 import com.aligna.health.presentation.components.ScreenHeader
+import com.aligna.health.presentation.components.AccountSyncCard
 import com.aligna.health.presentation.components.SectionLabel
 import com.aligna.health.presentation.components.SegmentedControl
 import com.aligna.health.presentation.theme.alignaTokens
@@ -40,6 +41,7 @@ fun SettingsScreen(
     val modo by vm.modo.collectAsState()
     val name by profileVm.username.collectAsState()
     val sesiones by history.sesiones.collectAsState()
+    val syncStatus by vm.syncStatus.collectAsState()
 
     // Sincronizado automático del perfil al cambiar el modo (silencioso).
     LaunchedEffect(name, modo, sesiones.size) {
@@ -65,6 +67,7 @@ fun SettingsScreen(
                         activity?.recreate()
                     })
                     SessionCard(degraded, onDegraded = { vm.setDegraded(it) })
+                    AccountSyncCard(syncStatus)
                 }
                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     MedicalCard()
@@ -89,6 +92,7 @@ fun SettingsScreen(
                     activity?.recreate()
                 })
                 SessionCard(degraded, onDegraded = { vm.setDegraded(it) })
+                AccountSyncCard(syncStatus)
                 MedicalCard()
                 AboutCard()
                 AlignaButton(

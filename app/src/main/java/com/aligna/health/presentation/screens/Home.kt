@@ -13,9 +13,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import java.util.Calendar
+import java.text.DateFormatSymbols
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.aligna.health.R
 import com.aligna.health.domain.model.Ejercicio
+import com.aligna.health.domain.model.Plan
 import com.aligna.health.presentation.components.AlignaButton
 import com.aligna.health.presentation.components.GlassCard
 import com.aligna.health.presentation.components.ListRow
@@ -30,9 +33,12 @@ import com.aligna.health.presentation.vm.HomeViewModel
 @Composable
 fun HomeScreen(
     onOpenDetail: (String) -> Unit,
+    onOpenPlans: () -> Unit,
+    onStartRoutine: (List<String>) -> Unit,
     vm: HomeViewModel = hiltViewModel()
 ) {
     val plan by vm.planHoy.collectAsState()
+    val planActivo by vm.planActivo.collectAsState()
     val racha by vm.racha.collectAsState()
     val modo by vm.modo.collectAsState()
     val modeLabel = stringResource(
@@ -46,8 +52,9 @@ fun HomeScreen(
             Row(Modifier.fillMaxSize().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     ScreenHeader(title = modeLabel, subtitle = stringResource(R.string.app_tagline))
+                    planActivo?.let { ActivePlanCard(it, onOpenPlans) }
                     if (hasPlan) {
-                        ContinueHero(count = plan.size, onContinue = { plan.firstOrNull()?.let { onOpenDetail(it.id) } })
+                        ContinueHero(count = plan.size, onContinue = { onStartRoutine(plan.map { it.id }) })
                         TilesRow(racha = racha, count = plan.size)
                     } else {
                         HeroContent(modeLabel = modeLabel, racha = racha)
@@ -63,7 +70,7 @@ fun HomeScreen(
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     item { SectionLabel(stringResource(R.string.home_plan_today)) }
-                    planContent(plan, onOpenDetail)
+                    planContent(plan, planActivo != null, onOpenDetail)
                 }
             }
         } else {
@@ -73,14 +80,15 @@ fun HomeScreen(
                 contentPadding = PaddingValues(top = 4.dp, bottom = 16.dp)
             ) {
                 item { ScreenHeader(title = modeLabel, subtitle = stringResource(R.string.app_tagline)) }
+                planActivo?.let { active -> item { ActivePlanCard(active, onOpenPlans) } }
                 if (hasPlan) {
-                    item { ContinueHero(count = plan.size, onContinue = { plan.firstOrNull()?.let { onOpenDetail(it.id) } }) }
+                    item { ContinueHero(count = plan.size, onContinue = { onStartRoutine(plan.map { it.id }) }) }
                     item { TilesRow(racha = racha, count = plan.size) }
                 } else {
                     item { HeroContent(modeLabel = modeLabel, racha = racha) }
                 }
                 item { SectionLabel(stringResource(R.string.home_plan_today)) }
-                planContent(plan, onOpenDetail)
+                planContent(plan, planActivo != null, onOpenDetail)
                 item {
                     Text(
                         stringResource(R.string.footer_note),
@@ -95,19 +103,20 @@ fun HomeScreen(
 
 private fun androidx.compose.foundation.lazy.LazyListScope.planContent(
     plan: List<Ejercicio>,
+    hasActivePlan: Boolean,
     onOpenDetail: (String) -> Unit
 ) {
     if (plan.isEmpty()) {
         item {
             GlassCard {
                 Text(
-                    stringResource(R.string.empty_plan_today),
+                    stringResource(if (hasActivePlan) R.string.home_no_training_today else R.string.empty_plan_today),
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.padding(20.dp)
                 )
             }
         }
-        item { HowItWorksCard() }
+        if (!hasActivePlan) item { HowItWorksCard() }
     } else {
         items(plan, key = { it.id }) { e ->
             ListRow(
@@ -126,6 +135,40 @@ private fun androidx.compose.foundation.lazy.LazyListScope.planContent(
             )
         }
     }
+}
+
+@Composable
+private fun ActivePlanCard(plan: Plan, onOpenPlans: () -> Unit) {
+    val nextDay = nextTrainingDay(plan.diasSemana)
+    GlassCard {
+        Column(
+            Modifier.fillMaxWidth().padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            SectionLabel(stringResource(R.string.home_active_plan))
+            Text(plan.nombre, style = MaterialTheme.typography.titleMedium)
+            Text(
+                stringResource(R.string.home_active_plan_exercises, plan.ejercicioIds.size),
+                style = MaterialTheme.typography.bodySmall,
+                color = alignaTokens.dim
+            )
+            val nextText = when {
+                nextDay < 0 -> stringResource(R.string.home_no_training_days)
+                nextDay == Calendar.getInstance().get(Calendar.DAY_OF_WEEK) -> stringResource(R.string.home_next_training_today)
+                else -> stringResource(R.string.home_next_training, DateFormatSymbols.getInstance().shortWeekdays[nextDay].replaceFirstChar { it.uppercase() })
+            }
+            Text(nextText, style = MaterialTheme.typography.bodyMedium)
+            TextButton(onClick = onOpenPlans) {
+                Text(stringResource(R.string.home_view_plan), color = alignaTokens.neon)
+            }
+        }
+    }
+}
+
+private fun nextTrainingDay(days: List<Int>): Int {
+    if (days.isEmpty()) return -1
+    val today = Calendar.getInstance().get(Calendar.DAY_OF_WEEK)
+    return (0..7).map { ((today - 1 + it) % 7) + 1 }.firstOrNull { it in days } ?: -1
 }
 
 @Composable
@@ -188,7 +231,7 @@ private fun ContinueHero(count: Int, onContinue: () -> Unit) {
                 )
             }
             Spacer(Modifier.height(12.dp))
-            AlignaButton(text = stringResource(R.string.home_continue_plan), onClick = onContinue)
+            AlignaButton(text = stringResource(R.string.home_start_routine), onClick = onContinue)
         }
     }
 }

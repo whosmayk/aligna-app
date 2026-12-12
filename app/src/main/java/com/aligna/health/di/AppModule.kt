@@ -6,10 +6,10 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.room.Room
 import com.aligna.health.AlignaApp
 import com.aligna.health.data.local.AppDatabase
+import com.aligna.health.data.local.MIGRATION_3_4
 import com.aligna.health.data.local.dao.EjercicioDao
 import com.aligna.health.data.local.dao.PlanDao
 import com.aligna.health.data.local.dao.SesionDao
-import com.aligna.health.data.local.dao.UserDao
 import com.aligna.health.data.repository.EjercicioRepositoryImpl
 import com.aligna.health.data.repository.PlanRepositoryImpl
 import com.aligna.health.data.repository.SesionRepositoryImpl
@@ -31,7 +31,7 @@ object AppModule {
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): AppDatabase =
         Room.databaseBuilder(context, AppDatabase::class.java, "aligna.db")
-            .fallbackToDestructiveMigration()
+            .addMigrations(MIGRATION_3_4)
             .build()
 
     @Provides
@@ -42,9 +42,6 @@ object AppModule {
 
     @Provides
     fun providePlanDao(db: AppDatabase): PlanDao = db.planDao()
-
-    @Provides
-    fun provideUserDao(db: AppDatabase): UserDao = db.userDao()
 
     @Provides
     @Singleton

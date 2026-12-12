@@ -2,44 +2,43 @@ package com.aligna.health.presentation.vm
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.aligna.health.data.local.dao.UserDao
-import com.aligna.health.data.local.entity.UserEntity
 import com.aligna.health.data.prefs.PrefsRepository
 import com.aligna.health.data.repository.AuthRepository
+import com.aligna.health.data.repository.AccountSyncRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.*
 import javax.inject.Inject
+import kotlinx.coroutines.flow.flowOf
 
 @HiltViewModel
+@OptIn(ExperimentalCoroutinesApi::class)
 class ProfileViewModel @Inject constructor(
-    private val users: UserDao,
     private val auth: AuthRepository,
-    prefs: PrefsRepository
+    prefs: PrefsRepository,
+    private val sync: AccountSyncRepository
 ) : ViewModel() {
     val username: StateFlow<String?> =
-        prefs.sessionUser.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+        prefs.sessionLabel.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
-    val memberSince: StateFlow<String?> = prefs.sessionUser.flatMapLatest { u ->
+    val memberSince: StateFlow<String?> = auth.session.flatMapLatest { uid ->
         flow {
             val fmt = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
-            emit(u?.let { users.byUsername(it)?.let { fmt.format(Date(it.createdAt)) } })
+            emit(uid?.let { auth.memberSince()?.let { created -> fmt.format(Date(created)) } })
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+
+    val syncStatus = prefs.sessionUser.flatMapLatest { uid ->
+        uid?.let(sync::observeStatus) ?: flowOf(AccountSyncRepository.SyncStatus.CHECKING)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), AccountSyncRepository.SyncStatus.CHECKING)
 
     fun rename(newName: String, onDone: (Boolean) -> Unit = {}) = viewModelScope.launch {
         val clean = newName.trim()
         val current = username.value ?: return@launch.also { onDone(false) }
-        if (clean.isEmpty() || clean == current || users.byUsername(clean) != null) {
-            onDone(false)
-            return@launch
-        }
-        val old = users.byUsername(current) ?: return@launch.also { onDone(false) }
-        users.insert(UserEntity(clean, old.pinHash, old.recoveryWord, old.createdAt))
-        users.delete(old)
-        auth.loginWithStored(clean)
-        onDone(true)
+        if (clean.isEmpty() || clean == current) return@launch.also { onDone(false) }
+        onDone(auth.updateDisplayName(clean))
     }
 }

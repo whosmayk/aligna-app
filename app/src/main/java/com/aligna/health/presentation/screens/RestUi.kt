@@ -43,12 +43,15 @@ fun RestCountdownCard(
                 stroke = 14.dp
             ) {
                 Text(
-                    String.format("%02d:%02d", restLeft / 60, restLeft % 60),
+                    String.format(java.util.Locale.getDefault(), "%02d:%02d", restLeft / 60, restLeft % 60),
                     style = MaterialTheme.typography.displayMedium,
                     color = tokens.neon
                 )
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 AlignaButton(
                     text = stringResource(R.string.rest_add_30),
                     onClick = onAdd30,
@@ -56,13 +59,13 @@ fun RestCountdownCard(
                     style = AlignaButtonStyle.Ghost
                 )
                 AlignaButton(
-                    text = stringResource(R.string.rest_skip),
+                    text = stringResource(R.string.rest_continue),
                     onClick = onSkip,
                     modifier = Modifier.weight(1f)
                 )
             }
             AlignaButton(
-                text = stringResource(R.string.action_finish),
+                text = stringResource(R.string.action_finish_exercise),
                 onClick = onFinish,
                 style = AlignaButtonStyle.Text
             )

@@ -27,13 +27,12 @@ class VoiceCoach(context: Context) {
         tts = TextToSpeech(appCtx) { status ->
             if (status == TextToSpeech.SUCCESS) {
                 val t = tts ?: run { _engineOk.value = false; return@TextToSpeech }
-                if ((t.engines?.size ?: 0) == 0) {
-                    _engineOk.value = false
-                    return@TextToSpeech
-                }
                 val es = t.setLanguage(Locale("es", "ES"))
                 if (es == TextToSpeech.LANG_MISSING_DATA || es == TextToSpeech.LANG_NOT_SUPPORTED) {
-                    t.language = Locale.ENGLISH
+                    val def = t.setLanguage(Locale.getDefault())
+                    if (def == TextToSpeech.LANG_MISSING_DATA || def == TextToSpeech.LANG_NOT_SUPPORTED) {
+                        t.setLanguage(Locale.US)
+                    }
                 }
                 t.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
                     override fun onStart(id: String?) { }
@@ -50,13 +49,13 @@ class VoiceCoach(context: Context) {
 
     /**
      * Dice [text] si pasó [minIntervalMs] desde la última vez que se dijo [key]
-     * y han pasado al menos 2 s desde cualquier otro aviso.
+     * y han pasado al menos 1.5 s desde cualquier otro aviso.
      */
-    fun say(text: String, key: String = text, minIntervalMs: Long = 12_000, flush: Boolean = false) {
+    fun say(text: String, key: String = text, minIntervalMs: Long = 4_000, flush: Boolean = false) {
         if (!enabled || !ready) return
         val now = System.currentTimeMillis()
         if (now - (lastSpoken[key] ?: 0) < minIntervalMs) return
-        if (now - lastAny < 2000) return
+        if (now - lastAny < 1500) return
         lastSpoken[key] = now
         lastAny = now
         tts?.speak(text, if (flush) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD, null, key + now)

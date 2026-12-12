@@ -1,5 +1,6 @@
 package com.aligna.health.camera
 
+import androidx.activity.compose.BackHandler
 import android.Manifest
 import android.content.pm.PackageManager
 import android.util.Size
@@ -9,6 +10,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.Preview
+import androidx.camera.core.UseCase
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import androidx.compose.foundation.BorderStroke
@@ -47,33 +49,34 @@ import kotlinx.coroutines.launch
 import java.util.concurrent.Executors
 
 /**
- * Fase 2: sesión con cámara + IA.
- * - Físico: CameraX + PoseLandmarkerHelper (modelo descargado una vez) + overlay + reglas + reps.
- * - Emulador: FakePoseProvider (demo del flujo sin cámara real).
- * - Sin permiso / sin modelo / modo degradado: indica volver al modo manual.
+ * Fase 2: sesión con cámara + IA directa.
+ * - Físico: CameraX + PoseLandmarkerHelper + overlay + reglas + reps.
+ * - Sin permiso / sin modelo / modo degradado: aviso o fallback.
  */
 @Composable
 fun CameraSessionScreen(
     exerciseId: String,
     onFinish: (reps: Int) -> Unit,
     onManualFallback: () -> Unit,
+    onRequestExit: () -> Unit,
+    routineProgress: Pair<Int, Int>? = null,
     settings: SettingsViewModel = hiltViewModel(),
     detailVm: DetailViewModel = hiltViewModel()
 ) {
+    BackHandler(onBack = onRequestExit)
     val ctx = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current
     val scope = rememberCoroutineScope()
     val tokens = alignaTokens
+    val emulator = remember { isEmulator() }
     val degraded by settings.degraded.collectAsState()
-    // Demo por defecto en emulador; conmutable manualmente para probar ambos caminos.
-    var demo by rememberSaveable { mutableStateOf(isEmulator()) }
 
     var pose by remember { mutableStateOf<Pose?>(null) }
     var eval by remember { mutableStateOf(Evaluation.ok()) }
     var reps by remember { mutableIntStateOf(0) }
     var seg by remember { mutableIntStateOf(0) }
-    // Descanso: congela timers/conteo, oculta la cámara y muestra cuenta atrás.
     var restLeft by rememberSaveable { mutableIntStateOf(0) }
+    var restTotal by rememberSaveable { mutableIntStateOf(0) }
     var restActive by rememberSaveable { mutableStateOf(false) }
     val restDefault by settings.restSecs.collectAsState()
     var prevCodes by remember { mutableStateOf(setOf<String>()) }
@@ -84,6 +87,7 @@ fun CameraSessionScreen(
     val engineOk by coach.engineOk.collectAsState()
     var modelState by remember { mutableStateOf<ModelState>(ModelState.Idle) }
     var iaError by remember { mutableStateOf<String?>(null) }
+    var cameraError by remember { mutableStateOf(false) }
     var hasPermission by remember {
         mutableStateOf(
             ContextCompat.checkSelfPermission(ctx, Manifest.permission.CAMERA) ==
@@ -94,11 +98,18 @@ fun CameraSessionScreen(
         ActivityResultContracts.RequestPermission()
     ) { granted -> hasPermission = granted }
 
+    // Lanzar solicitud de permiso automáticamente al entrar si no está concedido
+    LaunchedEffect(Unit) {
+        if (!hasPermission) {
+            permissionLauncher.launch(Manifest.permission.CAMERA)
+        }
+    }
+
     val counter = remember { RepCounter() }
     val helper = remember { PoseLandmarkerHelper(onPose = { pose = it }, onError = { iaError = it }) }
     val modelManager = remember { ModelManager(ctx) }
 
-    // Evaluación + conteo + voz ante cada pose (real o simulada). Pausado en descanso.
+    // Evaluación + conteo + voz ante cada pose real. Pausado en descanso.
     LaunchedEffect(pose, exerciseId, restActive) {
         if (restActive) return@LaunchedEffect
         val p = pose
@@ -107,15 +118,11 @@ fun CameraSessionScreen(
         val newWarns = eval.issues.filter { it.status == FeedbackStatus.WARN && it.code !in prevCodes }
         prevCodes = codes
         eval.issues.firstOrNull { it.status == FeedbackStatus.BAD }?.let {
-            coach.say(it.text(ctx), key = it.code, minIntervalMs = 12_000)
+            coach.say(it.text(ctx), key = it.code, minIntervalMs = 4_000)
         } ?: newWarns.firstOrNull()?.let {
-            coach.say(it.text(ctx), key = it.code, minIntervalMs = 20_000)
+            coach.say(it.text(ctx), key = it.code, minIntervalMs = 6_000)
         }
-        val progress = if (demo) {
-            FakePoseProvider.progress(System.currentTimeMillis())
-        } else {
-            p?.let { repProgress(exerciseId, it) }
-        }
+        val progress = p?.let { repProgress(exerciseId, it) }
         reps = counter.update(progress)
     }
 
@@ -156,9 +163,16 @@ fun CameraSessionScreen(
     }
 
     fun startRest(secs: Int) {
-        restLeft = secs.coerceIn(5, 600)
+        restTotal = secs.coerceIn(5, 600)
+        restLeft = restTotal
         restActive = true
         coach.say(ctx.getString(R.string.voice_rest), key = "rest", minIntervalMs = 0)
+    }
+
+    fun addRestTime(extraSecs: Int = 30) {
+        val add = minOf(extraSecs.coerceAtLeast(0), 600 - restLeft, 600 - restTotal)
+        restLeft += add
+        restTotal = (restTotal + add).coerceAtMost(600)
     }
 
     fun skipRest() {
@@ -167,27 +181,22 @@ fun CameraSessionScreen(
         coach.say(ctx.getString(R.string.voice_go), key = "go", minIntervalMs = 0)
     }
 
-    // Bucle demo en emulador (pausado en descanso para no sumar reps)
-    LaunchedEffect(demo, restActive) {
-        if (demo && !restActive) {
-            while (true) {
-                pose = FakePoseProvider.pose(System.currentTimeMillis())
-                delay(66)
-            }
-        }
-    }
-
-    // Cámara real solo en físico con permiso
-    LaunchedEffect(hasPermission, demo) {
-        if (!demo && hasPermission && !degraded) {
+    // Cargar modelo MediaPipe
+    LaunchedEffect(hasPermission) {
+        if (hasPermission && !degraded && !emulator) {
             scope.launch(Dispatchers.IO) {
                 val file = modelManager.ensureModel()
-                if (file == null) return@launch
+                if (file == null) {
+                    launch(Dispatchers.Main) { modelState = modelManager.state.value }
+                    return@launch
+                }
                 launch(Dispatchers.Main) {
                     modelState = ModelState.Ready
                     helper.init(ctx, file, useGpu = false)
                 }
             }
+        } else if (emulator) {
+            helper.close()
         }
     }
     DisposableEffect(Unit) {
@@ -217,7 +226,7 @@ fun CameraSessionScreen(
         return
     }
 
-    if (!demo && !hasPermission) {
+    if (!hasPermission) {
         Column(
             Modifier.fillMaxSize().padding(24.dp),
             verticalArrangement = Arrangement.Center,
@@ -250,16 +259,19 @@ fun CameraSessionScreen(
         FeedbackStatus.BAD -> tokens.bad
     }
 
-    // En descanso se oculta la cámara (se libera sola) y se muestra el timer.
+    // En descanso se oculta la cámara y se muestra el timer.
     if (restActive) {
         Column(
             Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.Center
         ) {
+            routineProgress?.let { (index, total) ->
+                Text(stringResource(R.string.routine_progress, index, total), color = tokens.neon)
+            }
             RestCountdownCard(
                 restLeft = restLeft,
-                restTotal = restDefault,
-                onAdd30 = { restLeft = (restLeft + 30).coerceAtMost(600) },
+                restTotal = restTotal,
+                onAdd30 = ::addRestTime,
                 onSkip = ::skipRest,
                 onFinish = { onFinish(reps) }
             )
@@ -269,10 +281,10 @@ fun CameraSessionScreen(
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         if (maxWidth > maxHeight) {
-            // Landscape: visor izq. + panel der. (ideal con trípode en físico).
+            // Landscape: visor izq. + panel der.
             Row(Modifier.fillMaxSize()) {
                 SessionViewer(
-                    demo = demo,
+                    emulator = emulator,
                     helper = helper,
                     pose = pose,
                     eval = eval,
@@ -280,6 +292,11 @@ fun CameraSessionScreen(
                     showMini = showMini,
                     modelState = modelState,
                     iaError = iaError,
+                    cameraError = cameraError,
+                    routineProgress = routineProgress,
+                    onManualFallback = onManualFallback,
+                    onCameraError = { cameraError = true },
+                    onCameraReady = { cameraError = false },
                     bannerColor = bannerColor,
                     modifier = Modifier.weight(1.6f)
                 )
@@ -292,7 +309,6 @@ fun CameraSessionScreen(
                     ) {
                         SessionPanel(
                             reps = reps, seg = seg, eval = eval,
-                            demo = demo, onDemo = { demo = !demo; pose = null },
                             voiceOn = voiceOn, onVoice = { voiceOn = !voiceOn },
                             engineOk = engineOk,
                             showMini = showMini, onMini = { showMini = !showMini },
@@ -306,7 +322,7 @@ fun CameraSessionScreen(
         } else {
             Column(Modifier.fillMaxSize()) {
                 SessionViewer(
-                    demo = demo,
+                    emulator = emulator,
                     helper = helper,
                     pose = pose,
                     eval = eval,
@@ -314,6 +330,11 @@ fun CameraSessionScreen(
                     showMini = showMini,
                     modelState = modelState,
                     iaError = iaError,
+                    cameraError = cameraError,
+                    routineProgress = routineProgress,
+                    onManualFallback = onManualFallback,
+                    onCameraError = { cameraError = true },
+                    onCameraReady = { cameraError = false },
                     bannerColor = bannerColor,
                     modifier = Modifier.weight(1f)
                 )
@@ -325,7 +346,6 @@ fun CameraSessionScreen(
                     ) {
                         SessionPanel(
                             reps = reps, seg = seg, eval = eval,
-                            demo = demo, onDemo = { demo = !demo; pose = null },
                             voiceOn = voiceOn, onVoice = { voiceOn = !voiceOn },
                             engineOk = engineOk,
                             showMini = showMini, onMini = { showMini = !showMini },
@@ -341,7 +361,7 @@ fun CameraSessionScreen(
 
 @Composable
 private fun SessionViewer(
-    demo: Boolean,
+    emulator: Boolean,
     helper: PoseLandmarkerHelper,
     pose: Pose?,
     eval: Evaluation,
@@ -349,20 +369,24 @@ private fun SessionViewer(
     showMini: Boolean,
     modelState: ModelState,
     iaError: String?,
+    cameraError: Boolean,
+    routineProgress: Pair<Int, Int>?,
+    onManualFallback: () -> Unit,
+    onCameraError: () -> Unit,
+    onCameraReady: () -> Unit,
     bannerColor: Color,
     modifier: Modifier = Modifier
 ) {
     val tokens = alignaTokens
     Box(modifier) {
-        if (!demo) {
-            CameraPreview(
-                modifier = Modifier.fillMaxSize(),
-                onFrame = { bmp -> helper.detect(bmp) }
-            )
-        } else {
-            Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface))
-        }
-        PoseOverlay(pose = pose, status = eval.status)
+        CameraPreview(
+            modifier = Modifier.fillMaxSize(),
+            analyzeFrames = !emulator,
+            onFrame = { bmp -> helper.detect(bmp) },
+            onError = onCameraError,
+            onReady = onCameraReady
+        )
+        PoseOverlay(pose = pose, status = eval.status, isFrontCamera = true)
         videoUrl?.let { url ->
             if (showMini) {
                 Surface(
@@ -375,18 +399,64 @@ private fun SessionViewer(
                 }
             }
         }
-        if (!demo) {
-            when (modelState) {
-                is ModelState.Downloading -> CircularProgressIndicator(
-                    Modifier.align(Alignment.Center), color = tokens.neon
+        if (emulator) {
+            Surface(
+                modifier = Modifier.align(Alignment.TopCenter).padding(10.dp),
+                color = Color.Black.copy(alpha = 0.72f),
+                contentColor = Color.White,
+                shape = MaterialTheme.shapes.medium
+            ) {
+                Text(
+                    stringResource(R.string.camera_emulator_ai_notice),
+                    style = MaterialTheme.typography.labelMedium,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
                 )
-                else -> Unit
-            }
-            iaError?.let {
-                Text(it, color = Color.White, modifier = Modifier.align(Alignment.BottomCenter).padding(8.dp))
             }
         }
-        // Píldora de estado flotante: fondo oscuro + borde semántico.
+        when (modelState) {
+            is ModelState.Downloading -> CircularProgressIndicator(
+                Modifier.align(Alignment.Center), color = tokens.neon
+            )
+            else -> Unit
+        }
+        iaError?.let {
+            Text(it, color = Color.White, modifier = Modifier.align(Alignment.BottomCenter).padding(8.dp))
+        }
+        routineProgress?.let { (index, total) ->
+            Surface(
+                modifier = Modifier.align(Alignment.TopStart).padding(10.dp),
+                color = Color.Black.copy(alpha = 0.72f),
+                contentColor = Color.White,
+                shape = MaterialTheme.shapes.medium
+            ) {
+                Text(
+                    stringResource(R.string.routine_progress, index, total),
+                    style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+                )
+            }
+        }
+        if (cameraError || iaError != null || modelState is ModelState.Error) {
+            Surface(
+                modifier = Modifier.align(Alignment.Center).padding(20.dp),
+                color = MaterialTheme.colorScheme.surface,
+                shape = MaterialTheme.shapes.large
+            ) {
+                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        stringResource(if (cameraError) R.string.camera_unavailable else R.string.camera_ai_unavailable),
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                    Text(stringResource(R.string.camera_unavailable_hint), style = MaterialTheme.typography.bodyMedium)
+                    AlignaButton(
+                        text = stringResource(R.string.session_manual_btn),
+                        onClick = onManualFallback,
+                        style = AlignaButtonStyle.Ghost
+                    )
+                }
+            }
+        }
+        // Píldora de estado flotante
         Surface(
             modifier = Modifier.align(Alignment.BottomCenter).padding(12.dp),
             color = Color.Black.copy(alpha = 0.72f),
@@ -395,8 +465,7 @@ private fun SessionViewer(
             border = BorderStroke(1.dp, bannerColor)
         ) {
             Text(
-                (if (demo) "[DEMO] " else "") +
-                    (eval.issues.firstOrNull()?.localized() ?: stringResource(R.string.banner_ok)),
+                eval.issues.firstOrNull()?.localized() ?: stringResource(R.string.banner_ok),
                 style = MaterialTheme.typography.titleSmall,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)
             )
@@ -409,8 +478,6 @@ private fun SessionPanel(
     reps: Int,
     seg: Int,
     eval: Evaluation,
-    demo: Boolean,
-    onDemo: () -> Unit,
     voiceOn: Boolean,
     onVoice: () -> Unit,
     engineOk: Boolean?,
@@ -422,14 +489,12 @@ private fun SessionPanel(
 ) {
     val tokens = alignaTokens
     val toggleLabels = listOf(
-        stringResource(R.string.chip_demo),
         stringResource(if (engineOk == false) R.string.voice_nd else R.string.chip_voice),
         stringResource(R.string.chip_video)
     )
     val toggleOn = buildSet {
-        if (demo) add(0)
-        if (voiceOn && engineOk != false) add(1)
-        if (showMini) add(2)
+        if (voiceOn && engineOk != false) add(0)
+        if (showMini) add(1)
     }
     Column(modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(
@@ -444,7 +509,7 @@ private fun SessionPanel(
                     color = tokens.neon
                 )
                 Text(
-                    String.format("%02d:%02d", seg / 60, seg % 60),
+                    String.format(java.util.Locale.getDefault(), "%02d:%02d", seg / 60, seg % 60),
                     style = MaterialTheme.typography.bodyMedium,
                     color = tokens.dim
                 )
@@ -468,9 +533,8 @@ private fun SessionPanel(
             selected = toggleOn,
             onToggle = { i ->
                 when (i) {
-                    0 -> onDemo()
-                    1 -> if (engineOk != false) onVoice()
-                    2 -> onMini()
+                    0 -> if (engineOk != false) onVoice()
+                    1 -> onMini()
                 }
             },
             modifier = Modifier.fillMaxWidth()
@@ -485,11 +549,6 @@ private fun SessionPanel(
     }
 }
 
-/**
- * Selector tolerante: prefiere frontal, si no trasera, si no la primera
- * disponible (algunos emuladores exponen cámara sin LensFacing y el
- * DEFAULT_FRONT_CAMERA estricto falla en silencio dejándola en negro).
- */
 private fun resolveSelector(provider: ProcessCameraProvider): CameraSelector {
     val infos = runCatching { provider.availableCameraInfos }.getOrNull().orEmpty()
     return when {
@@ -506,7 +565,10 @@ private fun resolveSelector(provider: ProcessCameraProvider): CameraSelector {
 @Composable
 private fun CameraPreview(
     modifier: Modifier = Modifier,
-    onFrame: (android.graphics.Bitmap) -> Unit
+    analyzeFrames: Boolean,
+    onFrame: (android.graphics.Bitmap) -> Unit,
+    onError: () -> Unit,
+    onReady: () -> Unit
 ) {
     val ctx = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current
@@ -532,30 +594,45 @@ private fun CameraPreview(
         update = { previewView ->
             val future = ProcessCameraProvider.getInstance(ctx)
             future.addListener({
-                val provider = future.get()
-                val preview = Preview.Builder().build().also {
-                    it.setSurfaceProvider(previewView.surfaceProvider)
-                }
-                val analysis = ImageAnalysis.Builder()
-                    .setTargetResolution(Size(640, 480))
-                    .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
-                    .build()
-                    .also { ia ->
-                        ia.setAnalyzer(executor) { image ->
-                            try {
-                                onFrame(image.toBitmap())
-                            } catch (_: Exception) {
-                            } finally {
-                                image.close()
-                            }
-                        }
-                    }
                 try {
+                    val provider = future.get()
+                    val preview = Preview.Builder().build().also {
+                        it.setSurfaceProvider(previewView.surfaceProvider)
+                    }
+                    val useCases = if (analyzeFrames) {
+                        val analysis = ImageAnalysis.Builder()
+                            .setTargetResolution(Size(640, 480))
+                            .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
+                            .build()
+                            .also { ia ->
+                                ia.setAnalyzer(executor) { image ->
+                                    try {
+                                        val rawBitmap = image.toBitmap()
+                                        val rotation = image.imageInfo.rotationDegrees
+                                        val bitmap = if (rotation != 0) {
+                                            val matrix = android.graphics.Matrix().apply { postRotate(rotation.toFloat()) }
+                                            android.graphics.Bitmap.createBitmap(rawBitmap, 0, 0, rawBitmap.width, rawBitmap.height, matrix, true)
+                                        } else {
+                                            rawBitmap
+                                        }
+                                        onFrame(bitmap)
+                                    } catch (_: Exception) {
+                                    } finally {
+                                        image.close()
+                                    }
+                                }
+                            }
+                        arrayOf<UseCase>(preview, analysis)
+                    } else {
+                        arrayOf<UseCase>(preview)
+                    }
                     provider.unbindAll()
                     provider.bindToLifecycle(
-                        lifecycle, resolveSelector(provider), preview, analysis
+                        lifecycle, resolveSelector(provider), *useCases
                     )
+                    onReady()
                 } catch (_: Exception) {
+                    onError()
                 }
             }, ContextCompat.getMainExecutor(ctx))
         }

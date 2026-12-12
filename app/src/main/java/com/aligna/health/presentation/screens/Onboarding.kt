@@ -28,15 +28,21 @@ import com.aligna.health.presentation.theme.alignaTokens
 import com.aligna.health.presentation.vm.OnboardingViewModel
 
 @Composable
-fun OnboardingScreen(onDone: () -> Unit, vm: OnboardingViewModel = hiltViewModel()) {
+fun OnboardingScreen(
+    onDone: () -> Unit,
+    requireReview: Boolean = false,
+    vm: OnboardingViewModel = hiltViewModel()
+) {
     val ok by vm.disclaimerOk.collectAsState()
     var showDisclaimer by remember { mutableStateOf(false) }
 
-    LaunchedEffect(ok) { if (ok) onDone() }
+    LaunchedEffect(ok, requireReview) { if (ok && !requireReview) onDone() }
 
     if (showDisclaimer) MedicalDisclaimerDialog(onAccept = {
-        vm.acceptDisclaimer()
-        showDisclaimer = false
+        vm.acceptDisclaimer {
+            showDisclaimer = false
+            if (requireReview) onDone()
+        }
     })
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -133,9 +139,13 @@ private fun OnboardingBullet(icon: ImageVector, text: String) {
 }
 
 @Composable
-fun ModeSelectionScreen(onPick: () -> Unit, vm: OnboardingViewModel = hiltViewModel()) {
+fun ModeSelectionScreen(
+    onPick: (String?) -> Unit,
+    requireChoice: Boolean = false,
+    vm: OnboardingViewModel = hiltViewModel()
+) {
     val modoSet by vm.modoSet.collectAsState()
-    LaunchedEffect(modoSet) { if (modoSet != null) onPick() }
+    LaunchedEffect(modoSet, requireChoice) { if (!requireChoice && modoSet != null) onPick(modoSet) }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         if (maxWidth > maxHeight) {
             // Landscape: tarjetas lado a lado.
@@ -153,7 +163,7 @@ fun ModeSelectionScreen(onPick: () -> Unit, vm: OnboardingViewModel = hiltViewMo
                             title = stringResource(R.string.mode_rehab),
                             desc = stringResource(R.string.mode_rehab_desc),
                             icon = Icons.Filled.SelfImprovement,
-                            onClick = { vm.setModo("REHABILITACION"); onPick() }
+                            onClick = { vm.chooseMode("REHABILITACION", requireChoice) { onPick("REHABILITACION") } }
                         )
                     }
                     Box(Modifier.weight(1f)) {
@@ -161,7 +171,7 @@ fun ModeSelectionScreen(onPick: () -> Unit, vm: OnboardingViewModel = hiltViewMo
                             title = stringResource(R.string.mode_training),
                             desc = stringResource(R.string.mode_training_desc),
                             icon = Icons.Filled.Bolt,
-                            onClick = { vm.setModo("ENTRENAMIENTO"); onPick() }
+                            onClick = { vm.chooseMode("ENTRENAMIENTO", requireChoice) { onPick("ENTRENAMIENTO") } }
                         )
                     }
                 }
@@ -179,14 +189,14 @@ fun ModeSelectionScreen(onPick: () -> Unit, vm: OnboardingViewModel = hiltViewMo
                     title = stringResource(R.string.mode_rehab),
                     desc = stringResource(R.string.mode_rehab_desc),
                     icon = Icons.Filled.SelfImprovement,
-                    onClick = { vm.setModo("REHABILITACION"); onPick() }
+                    onClick = { vm.chooseMode("REHABILITACION", requireChoice) { onPick("REHABILITACION") } }
                 )
                 Spacer(Modifier.height(12.dp))
                 ModeCard(
                     title = stringResource(R.string.mode_training),
                     desc = stringResource(R.string.mode_training_desc),
                     icon = Icons.Filled.Bolt,
-                    onClick = { vm.setModo("ENTRENAMIENTO"); onPick() }
+                    onClick = { vm.chooseMode("ENTRENAMIENTO", requireChoice) { onPick("ENTRENAMIENTO") } }
                 )
             }
         }

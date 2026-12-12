@@ -13,7 +13,7 @@ import com.aligna.health.analysis.Pose
 import com.aligna.health.presentation.theme.alignaTokens
 
 @Composable
-fun PoseOverlay(pose: Pose?, status: FeedbackStatus, modifier: Modifier = Modifier) {
+fun PoseOverlay(pose: Pose?, status: FeedbackStatus, isFrontCamera: Boolean = true, modifier: Modifier = Modifier) {
     val tokens = alignaTokens
     val color = when (status) {
         FeedbackStatus.OK -> tokens.ok
@@ -25,21 +25,25 @@ fun PoseOverlay(pose: Pose?, status: FeedbackStatus, modifier: Modifier = Modifi
         val w = size.width
         val h = size.height
         POSE_CONNECTIONS.forEach { (a, b) ->
+            if (a < 11 || b < 11) return@forEach
             val pa = pose.getOrNull(a) ?: return@forEach
             val pb = pose.getOrNull(b) ?: return@forEach
             if (pa.visibility < 0.3f || pb.visibility < 0.3f) return@forEach
+            val ax = if (isFrontCamera) 1f - pa.x else pa.x
+            val bx = if (isFrontCamera) 1f - pb.x else pb.x
             drawLine(
                 color = color,
-                start = Offset(pa.x * w, pa.y * h),
-                end = Offset(pb.x * w, pb.y * h),
+                start = Offset(ax * w, pa.y * h),
+                end = Offset(bx * w, pb.y * h),
                 strokeWidth = 8f
             )
         }
-        pose.forEach {
-            if (it.visibility >= 0.3f) {
-                drawCircle(color = Color.White, radius = 10f, center = Offset(it.x * w, it.y * h))
+        pose.forEachIndexed { index, it ->
+            if (index >= 11 && it.visibility >= 0.3f) {
+                val cx = if (isFrontCamera) 1f - it.x else it.x
+                drawCircle(color = Color.White, radius = 10f, center = Offset(cx * w, it.y * h))
                 drawCircle(
-                    color = color, radius = 10f, center = Offset(it.x * w, it.y * h),
+                    color = color, radius = 10f, center = Offset(cx * w, it.y * h),
                     style = Stroke(width = 4f)
                 )
             }
