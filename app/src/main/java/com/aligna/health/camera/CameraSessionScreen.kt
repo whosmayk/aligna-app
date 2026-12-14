@@ -68,7 +68,6 @@ fun CameraSessionScreen(
     val lifecycle = LocalLifecycleOwner.current
     val scope = rememberCoroutineScope()
     val tokens = alignaTokens
-    val emulator = remember { isEmulator() }
     val degraded by settings.degraded.collectAsState()
 
     var pose by remember { mutableStateOf<Pose?>(null) }
@@ -182,8 +181,8 @@ fun CameraSessionScreen(
     }
 
     // Cargar modelo MediaPipe
-    LaunchedEffect(hasPermission) {
-        if (hasPermission && !degraded && !emulator) {
+    LaunchedEffect(hasPermission, degraded) {
+        if (hasPermission && !degraded) {
             scope.launch(Dispatchers.IO) {
                 val file = modelManager.ensureModel()
                 if (file == null) {
@@ -195,7 +194,7 @@ fun CameraSessionScreen(
                     helper.init(ctx, file, useGpu = false)
                 }
             }
-        } else if (emulator) {
+        } else {
             helper.close()
         }
     }
@@ -284,7 +283,6 @@ fun CameraSessionScreen(
             // Landscape: visor izq. + panel der.
             Row(Modifier.fillMaxSize()) {
                 SessionViewer(
-                    emulator = emulator,
                     helper = helper,
                     pose = pose,
                     eval = eval,
@@ -322,7 +320,6 @@ fun CameraSessionScreen(
         } else {
             Column(Modifier.fillMaxSize()) {
                 SessionViewer(
-                    emulator = emulator,
                     helper = helper,
                     pose = pose,
                     eval = eval,
@@ -361,7 +358,6 @@ fun CameraSessionScreen(
 
 @Composable
 private fun SessionViewer(
-    emulator: Boolean,
     helper: PoseLandmarkerHelper,
     pose: Pose?,
     eval: Evaluation,
@@ -381,7 +377,7 @@ private fun SessionViewer(
     Box(modifier) {
         CameraPreview(
             modifier = Modifier.fillMaxSize(),
-            analyzeFrames = !emulator,
+            analyzeFrames = true,
             onFrame = { bmp -> helper.detect(bmp) },
             onError = onCameraError,
             onReady = onCameraReady
@@ -397,20 +393,6 @@ private fun SessionViewer(
                 ) {
                     VideoPlayer(url, modifier = Modifier.fillMaxSize())
                 }
-            }
-        }
-        if (emulator) {
-            Surface(
-                modifier = Modifier.align(Alignment.TopCenter).padding(10.dp),
-                color = Color.Black.copy(alpha = 0.72f),
-                contentColor = Color.White,
-                shape = MaterialTheme.shapes.medium
-            ) {
-                Text(
-                    stringResource(R.string.camera_emulator_ai_notice),
-                    style = MaterialTheme.typography.labelMedium,
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
-                )
             }
         }
         when (modelState) {

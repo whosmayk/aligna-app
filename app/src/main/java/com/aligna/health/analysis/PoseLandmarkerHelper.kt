@@ -86,6 +86,9 @@ class PoseLandmarkerHelper(
                 .build()
             landmarker = PoseLandmarker.createFromOptions(context, options)
             true
+        } catch (e: UnsatisfiedLinkError) {
+            onError("MediaPipe no está disponible para la arquitectura de este emulador: ${e.message}")
+            false
         } catch (e: Exception) {
             onError("No se pudo iniciar la IA: ${e.message}")
             false
