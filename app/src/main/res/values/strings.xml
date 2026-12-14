@@ -173,6 +173,7 @@
     <string name="cam_continue_no_cam">Seguir sin cámara</string>
     <string name="banner_ok">¡Buena técnica! Sigue así</string>
     <string name="reps_ia_count">Reps IA: %d</string>
+    <string name="session_plank_time">Tiempo de plancha</string>
     <string name="issues_count">%d avisos</string>
     <string name="chip_demo">Demo</string>
     <string name="chip_video">Video</string>

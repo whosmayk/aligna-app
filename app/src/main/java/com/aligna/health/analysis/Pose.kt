@@ -42,6 +42,35 @@ val POSE_CONNECTIONS = listOf(
 
 typealias Pose = List<PosePoint>
 
+private data class Vector3(val x: Double, val y: Double, val z: Double) {
+    operator fun minus(other: Vector3) = Vector3(x - other.x, y - other.y, z - other.z)
+    fun dot(other: Vector3) = x * other.x + y * other.y + z * other.z
+    fun length() = kotlin.math.sqrt(dot(this))
+    fun unit(): Vector3? = length().takeIf { it > 1e-6 }?.let { Vector3(x / it, y / it, z / it) }
+}
+
+private fun PosePoint.vector() = Vector3(
+    (worldX ?: x).toDouble(),
+    (worldY ?: y).toDouble(),
+    (worldZ ?: z).toDouble()
+)
+
+private fun Pose.lateralAxis(): Vector3? {
+    val left = getOrNull(Joints.L_SHOULDER)?.vector() ?: return null
+    val right = getOrNull(Joints.R_SHOULDER)?.vector() ?: return null
+    return (right - left).unit()
+}
+
+private fun Pose.outwardRatio(startIndex: Int, endIndex: Int, side: Int): Double? {
+    val axis = lateralAxis() ?: return null
+    val start = getOrNull(startIndex)?.vector() ?: return null
+    val end = getOrNull(endIndex)?.vector() ?: return null
+    val movement = end - start
+    val length = movement.length().takeIf { it > 1e-6 } ?: return null
+    val outwardSign = if (side == Joints.L_HIP || side == Joints.L_ELBOW) -1.0 else 1.0
+    return movement.dot(axis) * outwardSign / length
+}
+
 fun Pose.isVisible(vararg idx: Int, min: Float = 0.5f): Boolean =
     idx.all { it in indices && this[it].visibility >= min }
 
@@ -102,6 +131,42 @@ fun Pose.elbowAngle(side: Int): Double? {
         Triple(Joints.R_SHOULDER, Joints.R_ELBOW, Joints.R_WRIST)
     }
     return if (isVisible(shoulder, elbow, wrist)) angle(shoulder, elbow, wrist) else null
+}
+
+fun Pose.ankleAngle(side: Int): Double? {
+    val (knee, ankle, foot) = if (side == Joints.L_ANKLE) {
+        Triple(Joints.L_KNEE, Joints.L_ANKLE, Joints.L_FOOT_INDEX)
+    } else {
+        Triple(Joints.R_KNEE, Joints.R_ANKLE, Joints.R_FOOT_INDEX)
+    }
+    return if (isVisible(knee, ankle, foot)) angle(knee, ankle, foot) else null
+}
+
+/** Elevación lateral de la pierna relativa al eje hombro-cadera. */
+fun Pose.hipAbductionProgress(side: Int): Float? {
+    val (hip, knee) = if (side == Joints.L_HIP) Joints.L_HIP to Joints.L_KNEE else Joints.R_HIP to Joints.R_KNEE
+    if (!isVisible(hip, knee, Joints.L_SHOULDER, Joints.R_SHOULDER)) return null
+    return outwardRatio(hip, knee, side)?.let { ((it - 0.12) / 0.55).toFloat().coerceIn(0f, 1f) }
+}
+
+/** Rotación externa estimada por el desplazamiento lateral del antebrazo con el codo fijo. */
+fun Pose.shoulderRotationProgress(side: Int): Float? {
+    val (shoulder, elbow, wrist, hip) = if (side == Joints.L_ELBOW) {
+        listOf(Joints.L_SHOULDER, Joints.L_ELBOW, Joints.L_WRIST, Joints.L_HIP)
+    } else {
+        listOf(Joints.R_SHOULDER, Joints.R_ELBOW, Joints.R_WRIST, Joints.R_HIP)
+    }
+    if (!isVisible(shoulder, elbow, wrist, hip, Joints.L_SHOULDER, Joints.R_SHOULDER)) return null
+    val flex = elbowAngle(side) ?: return null
+    if (flex !in 55.0..125.0) return null
+    val axis = lateralAxis() ?: return null
+    val leftHip = getOrNull(Joints.L_HIP)?.vector() ?: return null
+    val rightHip = getOrNull(Joints.R_HIP)?.vector() ?: return null
+    val hipWidth = (rightHip - leftHip).length().takeIf { it > 1e-6 } ?: return null
+    val elbowPoint = this[elbow].vector()
+    val hipPoint = this[hip].vector()
+    if (kotlin.math.abs((elbowPoint - hipPoint).dot(axis)) > hipWidth * 0.75) return null
+    return outwardRatio(elbow, wrist, elbow)?.let { ((it + 0.1) / 0.45).toFloat().coerceIn(0f, 1f) }
 }
 
 /** Inclinación del torso respecto a la vertical (grados). 0 = vertical. */

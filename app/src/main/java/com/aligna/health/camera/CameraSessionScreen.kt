@@ -105,6 +105,8 @@ fun CameraSessionScreen(
     }
 
     val counter = remember { RepCounter() }
+    val leftCounter = remember { RepCounter() }
+    val rightCounter = remember { RepCounter() }
     val helper = remember { PoseLandmarkerHelper(onPose = { pose = it }, onError = { iaError = it }) }
     val modelManager = remember { ModelManager(ctx) }
 
@@ -114,7 +116,7 @@ fun CameraSessionScreen(
         val p = pose
         val postureEvaluation = evaluatePose(exerciseId, p)
         val currentEvaluation = if (
-            postureEvaluation.issues.isEmpty() && !supportsAutomaticRepCount(exerciseId)
+            postureEvaluation.issues.isEmpty() && !supportsAutomaticRepCount(exerciseId) && exerciseId != "plank"
         ) Evaluation.unsupported() else postureEvaluation
         eval = currentEvaluation
         val codes = eval.issues.map { it.code }.toSet()
@@ -125,10 +127,23 @@ fun CameraSessionScreen(
         } ?: newWarns.firstOrNull()?.let {
             coach.say(it.text(ctx), key = it.code, minIntervalMs = 6_000)
         }
-        val progress = p
-            ?.takeIf { currentEvaluation.status != FeedbackStatus.BAD }
-            ?.let { repProgress(exerciseId, it) }
-        reps = counter.update(progress)
+        val validPose = p?.takeIf { currentEvaluation.status != FeedbackStatus.BAD }
+        if (usesPerSideRepCounter(exerciseId)) {
+            val (leftSide, rightSide) = when (exerciseId) {
+                "shoulder-rotation" -> Joints.L_ELBOW to Joints.R_ELBOW
+                "seated-knee-extension" -> Joints.L_KNEE to Joints.R_KNEE
+                else -> Joints.L_HIP to Joints.R_HIP
+            }
+            val leftProgress = validPose?.let { repProgressForSide(exerciseId, it, leftSide) }
+            val rightProgress = validPose?.let { repProgressForSide(exerciseId, it, rightSide) }
+            counter.update(null)
+            reps = leftCounter.update(leftProgress) + rightCounter.update(rightProgress)
+        } else {
+            leftCounter.update(null)
+            rightCounter.update(null)
+            val progress = validPose?.let { repProgress(exerciseId, it) }
+            reps = counter.update(progress)
+        }
     }
 
     // Hito de voz cada 5 reps + primera rep
@@ -312,7 +327,7 @@ fun CameraSessionScreen(
                         modifier = Modifier.fillMaxHeight()
                     ) {
                         SessionPanel(
-                            reps = reps, seg = seg, eval = eval,
+                            exerciseId = exerciseId, reps = reps, seg = seg, eval = eval,
                             voiceOn = voiceOn, onVoice = { voiceOn = !voiceOn },
                             engineOk = engineOk,
                             showMini = showMini, onMini = { showMini = !showMini },
@@ -348,7 +363,7 @@ fun CameraSessionScreen(
                         shape = MaterialTheme.shapes.large
                     ) {
                         SessionPanel(
-                            reps = reps, seg = seg, eval = eval,
+                            exerciseId = exerciseId, reps = reps, seg = seg, eval = eval,
                             voiceOn = voiceOn, onVoice = { voiceOn = !voiceOn },
                             engineOk = engineOk,
                             showMini = showMini, onMini = { showMini = !showMini },
@@ -463,6 +478,7 @@ private fun SessionViewer(
 
 @Composable
 private fun SessionPanel(
+    exerciseId: String,
     reps: Int,
     seg: Int,
     eval: Evaluation,
@@ -492,7 +508,8 @@ private fun SessionPanel(
         ) {
             Column {
                 Text(
-                    stringResource(R.string.reps_ia_count, reps),
+                    if (exerciseId == "plank") stringResource(R.string.session_plank_time)
+                    else stringResource(R.string.reps_ia_count, reps),
                     style = MaterialTheme.typography.displaySmall,
                     color = tokens.neon
                 )

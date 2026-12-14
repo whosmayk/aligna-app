@@ -35,8 +35,22 @@ class RepCounter(
 
 fun supportsAutomaticRepCount(exerciseId: String): Boolean = exerciseId in setOf(
     "squat", "assisted-squat", "lunge", "pushup", "shoulder-press", "shoulder-flexion",
-    "romanian-deadlift", "bent-over-row", "glute-bridge"
+    "shoulder-rotation", "romanian-deadlift", "bent-over-row", "glute-bridge",
+    "seated-knee-extension", "hip-abduction", "heel-raises"
 )
+
+fun usesPerSideRepCounter(exerciseId: String): Boolean = exerciseId in setOf(
+    "shoulder-rotation", "seated-knee-extension", "hip-abduction"
+)
+
+fun repProgressForSide(exerciseId: String, pose: Pose, side: Int): Float? = when (exerciseId) {
+    "shoulder-rotation" -> pose.shoulderRotationProgress(side)
+    "seated-knee-extension" -> pose.kneeAngle(side)?.let {
+        ((170.0 - it) / 85.0).toFloat().coerceIn(0f, 1f)
+    }
+    "hip-abduction" -> pose.hipAbductionProgress(side)
+    else -> null
+}
 
 private fun Pose.minimumElbowAngle(): Double? =
     listOfNotNull(elbowAngle(Joints.L_ELBOW), elbowAngle(Joints.R_ELBOW)).minOrNull()
@@ -73,7 +87,10 @@ fun repProgress(exerciseId: String, pose: Pose): Float? = when (exerciseId) {
     }
     "glute-bridge" ->
         pose.hipAngle()?.let { ((it - 90.0) / 80.0).toFloat().coerceIn(0f, 1f) }
-    // Ejercicios estáticos o cuya trayectoria no se puede inferir con fiabilidad desde estos landmarks.
-    "plank", "heel-raises", "hip-abduction", "shoulder-rotation", "seated-knee-extension" -> null
+    "heel-raises" -> listOfNotNull(
+        pose.ankleAngle(Joints.L_ANKLE), pose.ankleAngle(Joints.R_ANKLE)
+    ).maxOrNull()?.let { ((it - 95.0) / 50.0).toFloat().coerceIn(0f, 1f) }
+    // La plancha es estática; los movimientos por lado se cuentan con repProgressForSide.
+    "plank", "hip-abduction", "shoulder-rotation", "seated-knee-extension" -> null
     else -> null
 }

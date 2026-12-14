@@ -172,6 +172,7 @@
     <string name="cam_continue_no_cam">Continue without camera</string>
     <string name="banner_ok">Great form! Keep going</string>
     <string name="reps_ia_count">AI reps: %d</string>
+    <string name="session_plank_time">Plank time</string>
     <string name="issues_count">%d warnings</string>
     <string name="chip_demo">Demo</string>
     <string name="chip_video">Video</string>
