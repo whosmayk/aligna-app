@@ -45,7 +45,7 @@ fun ExerciseDetailScreen(
     Column(Modifier.fillMaxSize()) {
         // Landscape: video a la izquierda, contenido a la derecha.
         BoxWithConstraints(Modifier.weight(1f)) {
-            val landscape = maxWidth > maxHeight
+            val landscape = this.maxWidth > this.maxHeight
             if (landscape) {
                 Row(Modifier.fillMaxSize().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                     GlassCard(modifier = Modifier.weight(1f)) {

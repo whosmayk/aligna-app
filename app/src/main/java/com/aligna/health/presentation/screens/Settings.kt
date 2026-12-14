@@ -52,7 +52,7 @@ fun SettingsScreen(
     val activity = LocalContext.current as? Activity
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        if (maxWidth > maxHeight) {
+        if (this.maxWidth > this.maxHeight) {
             // Landscape: prefs izq. + info/salir der.
             Row(Modifier.fillMaxSize().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {

@@ -35,7 +35,7 @@ fun LibraryScreen(onOpen: (String) -> Unit, vm: LibraryViewModel = hiltViewModel
     var q by remember { mutableStateOf("") }
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val landscape = maxWidth > maxHeight
+        val landscape = this.maxWidth > this.maxHeight
         val cols = if (landscape) 2 else 1
         LazyVerticalGrid(
             columns = GridCells.Fixed(cols),

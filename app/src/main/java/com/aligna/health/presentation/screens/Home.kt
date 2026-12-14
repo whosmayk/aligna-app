@@ -47,7 +47,7 @@ fun HomeScreen(
 
     val hasPlan = plan.isNotEmpty()
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        if (maxWidth > maxHeight) {
+        if (this.maxWidth > this.maxHeight) {
             // Landscape: cabecera+héroe+tiles izq. scrolleable + plan der. scrolleable.
             Row(Modifier.fillMaxSize().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {

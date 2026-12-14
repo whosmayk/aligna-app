@@ -64,7 +64,7 @@ fun LiveSessionScreen(
         }
         // Landscape: métricas a la izquierda, acciones a la derecha.
         BoxWithConstraints(Modifier.weight(1f)) {
-            val landscape = maxWidth > maxHeight
+            val landscape = this.maxWidth > this.maxHeight
             if (resting) {
                 RestCountdownCard(
                     restLeft = restLeft ?: 0,
@@ -225,7 +225,7 @@ fun SummaryScreen(
     }
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        if (maxWidth > maxHeight) {
+        if (this.maxWidth > this.maxHeight) {
             // Landscape: resultado izq. + dolor/guardar der.
             Row(Modifier.fillMaxSize().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {

@@ -46,7 +46,7 @@ fun OnboardingScreen(
     })
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        if (maxWidth > maxHeight) {
+        if (this.maxWidth > this.maxHeight) {
             // Landscape: marca + bullets izq. + CTA der.
             Row(Modifier.fillMaxSize().padding(24.dp), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
                 Column(
@@ -147,7 +147,7 @@ fun ModeSelectionScreen(
     val modoSet by vm.modoSet.collectAsState()
     LaunchedEffect(modoSet, requireChoice) { if (!requireChoice && modoSet != null) onPick(modoSet) }
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        if (maxWidth > maxHeight) {
+        if (this.maxWidth > this.maxHeight) {
             // Landscape: tarjetas lado a lado.
             Column(
                 Modifier.fillMaxSize().padding(24.dp).verticalScroll(rememberScrollState()),

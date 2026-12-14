@@ -31,7 +31,7 @@ fun HistoryScreen(vm: HistoryViewModel = hiltViewModel()) {
     val tokens = alignaTokens
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        if (maxWidth > maxHeight) {
+        if (this.maxWidth > this.maxHeight) {
             // Landscape: stats izq. + lista der., cada lado scrolleable.
             Row(Modifier.fillMaxSize().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Column(

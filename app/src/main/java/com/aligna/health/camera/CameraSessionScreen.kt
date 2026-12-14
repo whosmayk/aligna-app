@@ -300,7 +300,7 @@ fun CameraSessionScreen(
     }
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        if (maxWidth > maxHeight) {
+        if (this.maxWidth > this.maxHeight) {
             // Landscape: visor izq. + panel der.
             Row(Modifier.fillMaxSize()) {
                 SessionViewer(

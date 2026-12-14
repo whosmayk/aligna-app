@@ -50,7 +50,7 @@ fun SplashScreen(
         }
     }
     BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        val landscape = maxWidth > maxHeight
+        val landscape = this.maxWidth > this.maxHeight
         if (landscape) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 BrandMark(boxSize = 112.dp)
@@ -194,7 +194,7 @@ private fun AuthField(
 @Composable
 private fun AuthScaffold(title: String, content: @Composable ColumnScope.() -> Unit) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        if (maxWidth > maxHeight) {
+        if (this.maxWidth > this.maxHeight) {
             // Landscape: formulario con scroll izq. + marca der.
             Row(Modifier.fillMaxSize().padding(24.dp), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
                 Column(
