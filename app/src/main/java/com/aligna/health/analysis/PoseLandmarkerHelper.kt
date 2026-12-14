@@ -33,7 +33,10 @@ class PoseLandmarkerHelper(
     private var fpsWindowStart = System.currentTimeMillis()
 
     private fun smoothPose(newPose: Pose?, alpha: Float = 0.65f): Pose? {
-        if (newPose == null) return lastPose
+        if (newPose == null) {
+            lastPose = null
+            return null
+        }
         val prev = lastPose
         if (prev == null || prev.size != newPose.size) {
             lastPose = newPose
@@ -46,7 +49,11 @@ class PoseLandmarkerHelper(
                 PosePoint(
                     x = alpha * cur.x + (1 - alpha) * p.x,
                     y = alpha * cur.y + (1 - alpha) * p.y,
-                    visibility = cur.visibility
+                    visibility = cur.visibility,
+                    z = alpha * cur.z + (1 - alpha) * p.z,
+                    worldX = smooth(cur.worldX, p.worldX, alpha),
+                    worldY = smooth(cur.worldY, p.worldY, alpha),
+                    worldZ = smooth(cur.worldZ, p.worldZ, alpha)
                 )
             } else {
                 cur
@@ -75,8 +82,18 @@ class PoseLandmarkerHelper(
                 .setMinPosePresenceConfidence(0.5f)
                 .setMinTrackingConfidence(0.5f)
                 .setResultListener { result, _ ->
-                    val rawPose = result.landmarks().firstOrNull()?.map {
-                        PosePoint(it.x(), it.y(), it.visibility().orElse(1f))
+                    val world = result.worldLandmarks().firstOrNull()
+                    val rawPose = result.landmarks().firstOrNull()?.mapIndexed { index, it ->
+                        val worldPoint = world?.getOrNull(index)
+                        PosePoint(
+                            x = it.x(),
+                            y = it.y(),
+                            visibility = it.visibility().orElseGet { it.presence().orElse(0f) },
+                            z = it.z(),
+                            worldX = worldPoint?.x(),
+                            worldY = worldPoint?.y(),
+                            worldZ = worldPoint?.z()
+                        )
                     }
                     val pose = smoothPose(rawPose)
                     tickFps()
@@ -115,6 +132,9 @@ class PoseLandmarkerHelper(
             fpsWindowStart = now
         }
     }
+
+    private fun smooth(current: Float?, previous: Float?, alpha: Float): Float? =
+        if (current != null && previous != null) alpha * current + (1 - alpha) * previous else current
 
     fun close() {
         try { landmarker?.close() } catch (_: Exception) { }

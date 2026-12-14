@@ -235,7 +235,10 @@
     <string name="help_2">• Mantenha o corpo inteiro visível.</string>
     <string name="help_3">• Se a IA não vê você, use o modo manual.</string>
     <string name="rule_no_person">Fique em frente à câmera com o corpo inteiro visível</string>
-    <string name="rule_knee_deep">Desça um pouco mais (joelho %d°)</string>
+    <string name="rule_pose_unclear">Não consigo ver as articulações necessárias. Afaste-se e mostre o corpo inteiro.</string>
+    <string name="rule_exercise_unsupported">A contagem automática não está disponível para este movimento.</string>
+    <string name="rule_elbow_position">Mantenha o cotovelo controlado e próximo ao corpo.</string>
+    <string name="rule_knee_deep">Não desça tanto (joelho %d°)</string>
     <string name="rule_torso">Endireite o tronco (%d°)</string>
     <string name="rule_valgus">Joelhos para fora, seguem o pé</string>
     <string name="rule_hip_sag">Quadril alinhado, não desça</string>

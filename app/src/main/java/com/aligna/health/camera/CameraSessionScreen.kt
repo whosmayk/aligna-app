@@ -112,7 +112,11 @@ fun CameraSessionScreen(
     LaunchedEffect(pose, exerciseId, restActive) {
         if (restActive) return@LaunchedEffect
         val p = pose
-        eval = evaluatePose(exerciseId, p)
+        val postureEvaluation = evaluatePose(exerciseId, p)
+        val currentEvaluation = if (
+            postureEvaluation.issues.isEmpty() && !supportsAutomaticRepCount(exerciseId)
+        ) Evaluation.unsupported() else postureEvaluation
+        eval = currentEvaluation
         val codes = eval.issues.map { it.code }.toSet()
         val newWarns = eval.issues.filter { it.status == FeedbackStatus.WARN && it.code !in prevCodes }
         prevCodes = codes
@@ -121,7 +125,9 @@ fun CameraSessionScreen(
         } ?: newWarns.firstOrNull()?.let {
             coach.say(it.text(ctx), key = it.code, minIntervalMs = 6_000)
         }
-        val progress = p?.let { repProgress(exerciseId, it) }
+        val progress = p
+            ?.takeIf { currentEvaluation.status != FeedbackStatus.BAD }
+            ?.let { repProgress(exerciseId, it) }
         reps = counter.update(progress)
     }
 

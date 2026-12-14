@@ -235,7 +235,10 @@
     <string name="help_2">• Keep your full body visible.</string>
     <string name="help_3">• If the AI can\'t see you, use manual mode.</string>
     <string name="rule_no_person">Face the camera with your full body visible</string>
-    <string name="rule_knee_deep">Go a bit lower (knee %d°)</string>
+    <string name="rule_pose_unclear">I can’t see the joints needed. Step back and show your full body.</string>
+    <string name="rule_exercise_unsupported">Automatic rep counting is not available for this movement.</string>
+    <string name="rule_elbow_position">Keep your elbow controlled and close to your body.</string>
+    <string name="rule_knee_deep">Don’t go so low (knee %d°)</string>
     <string name="rule_torso">Straighten your torso (%d°)</string>
     <string name="rule_valgus">Push knees out, track over feet</string>
     <string name="rule_hip_sag">Keep hips level, don\'t sag</string>

@@ -1,9 +1,15 @@
 package com.aligna.health.analysis
 
-import com.aligna.health.analysis.AngleCalculator.angleDeg
-
-/** Punto 2D normalizado (0..1) con visibilidad. Independiente de MediaPipe para testear sin SDK. */
-data class PosePoint(val x: Float, val y: Float, val visibility: Float = 1f)
+/** Landmark de imagen y, cuando existe, su posición 3D estimada en metros. */
+data class PosePoint(
+    val x: Float,
+    val y: Float,
+    val visibility: Float = 1f,
+    val z: Float = 0f,
+    val worldX: Float? = null,
+    val worldY: Float? = null,
+    val worldZ: Float? = null
+)
 
 /** Índices BlazePose-33 usados por MediaPipe Pose Landmarker. */
 object Joints {
@@ -20,6 +26,10 @@ object Joints {
     const val R_KNEE = 26
     const val L_ANKLE = 27
     const val R_ANKLE = 28
+    const val L_HEEL = 29
+    const val R_HEEL = 30
+    const val L_FOOT_INDEX = 31
+    const val R_FOOT_INDEX = 32
 }
 
 /** Conexiones para dibujar el esqueleto. */
@@ -37,7 +47,17 @@ fun Pose.isVisible(vararg idx: Int, min: Float = 0.5f): Boolean =
 
 private fun Pose.angle(a: Int, b: Int, c: Int): Double {
     val A = this[a]; val B = this[b]; val C = this[c]
-    return angleDeg(A.x, A.y, B.x, B.y, C.x, C.y)
+    if (A.worldX != null && A.worldY != null && A.worldZ != null &&
+        B.worldX != null && B.worldY != null && B.worldZ != null &&
+        C.worldX != null && C.worldY != null && C.worldZ != null
+    ) {
+        return AngleCalculator.angleDeg3d(
+            A.worldX, A.worldY, A.worldZ,
+            B.worldX, B.worldY, B.worldZ,
+            C.worldX, C.worldY, C.worldZ
+        )
+    }
+    return AngleCalculator.angleDeg3d(A.x, A.y, A.z, B.x, B.y, B.z, C.x, C.y, C.z)
 }
 
 /** Ángulo de rodilla (promedio ambas). 180 = extendida, ~90 = sentadilla profunda. */
@@ -48,6 +68,15 @@ fun Pose.kneeAngle(): Double? {
     val l = if (isVisible(Joints.L_HIP, Joints.L_KNEE, Joints.L_ANKLE)) angle(Joints.L_HIP, Joints.L_KNEE, Joints.L_ANKLE) else null
     val r = if (isVisible(Joints.R_HIP, Joints.R_KNEE, Joints.R_ANKLE)) angle(Joints.R_HIP, Joints.R_KNEE, Joints.R_ANKLE) else null
     return averageOf(l, r)
+}
+
+fun Pose.kneeAngle(side: Int): Double? {
+    val (hip, knee, ankle) = if (side == Joints.L_KNEE) {
+        Triple(Joints.L_HIP, Joints.L_KNEE, Joints.L_ANKLE)
+    } else {
+        Triple(Joints.R_HIP, Joints.R_KNEE, Joints.R_ANKLE)
+    }
+    return if (isVisible(hip, knee, ankle)) angle(hip, knee, ankle) else null
 }
 
 /** Ángulo de cadera (tronco-muslo). 180 = de pie recto. */
@@ -66,6 +95,15 @@ fun Pose.elbowAngle(): Double? {
     return averageOf(l, r)
 }
 
+fun Pose.elbowAngle(side: Int): Double? {
+    val (shoulder, elbow, wrist) = if (side == Joints.L_ELBOW) {
+        Triple(Joints.L_SHOULDER, Joints.L_ELBOW, Joints.L_WRIST)
+    } else {
+        Triple(Joints.R_SHOULDER, Joints.R_ELBOW, Joints.R_WRIST)
+    }
+    return if (isVisible(shoulder, elbow, wrist)) angle(shoulder, elbow, wrist) else null
+}
+
 /** Inclinación del torso respecto a la vertical (grados). 0 = vertical. */
 fun Pose.torsoLean(): Double? {
     val ls = getOrNull(Joints.L_SHOULDER) ?: return null
@@ -73,14 +111,32 @@ fun Pose.torsoLean(): Double? {
     val lh = getOrNull(Joints.L_HIP) ?: return null
     val rh = getOrNull(Joints.R_HIP) ?: return null
     if (!isVisible(Joints.L_SHOULDER, Joints.R_SHOULDER, Joints.L_HIP, Joints.R_HIP)) return null
-    val midShX = (ls.x + rs.x) / 2
-    val midShY = (ls.y + rs.y) / 2
-    val midHipX = (lh.x + rh.x) / 2
-    val midHipY = (lh.y + rh.y) / 2
+    val hasWorld = listOf(ls, rs, lh, rh).all {
+        it.worldX != null && it.worldY != null && it.worldZ != null
+    }
+    val midShX = if (hasWorld) (ls.worldX!! + rs.worldX!!) / 2 else (ls.x + rs.x) / 2
+    val midHipX = if (hasWorld) (lh.worldX!! + rh.worldX!!) / 2 else (lh.x + rh.x) / 2
+    val midShY = if (hasWorld) (ls.worldY!! + rs.worldY!!) / 2 else (ls.y + rs.y) / 2
+    val midHipY = if (hasWorld) (lh.worldY!! + rh.worldY!!) / 2 else (lh.y + rh.y) / 2
     val dx = (midShX - midHipX).toDouble()
-    val dy = (midHipY - midShY).toDouble() // y crece hacia abajo: tronco arriba => dy > 0
+    val dy = (if (hasWorld) midShY - midHipY else midHipY - midShY).toDouble()
+    val midShZ = if (hasWorld) (ls.worldZ!! + rs.worldZ!!) / 2 else (ls.z + rs.z) / 2
+    val midHipZ = if (hasWorld) (lh.worldZ!! + rh.worldZ!!) / 2 else (lh.z + rh.z) / 2
+    val dz = (midShZ - midHipZ).toDouble()
     if (dy <= 0) return 90.0
-    return Math.toDegrees(kotlin.math.atan2(kotlin.math.abs(dx), dy).toDouble())
+    return Math.toDegrees(kotlin.math.atan2(kotlin.math.sqrt(dx * dx + dz * dz), dy))
+}
+
+/** Elevación del brazo: 0° junto al cuerpo, ~90° horizontal, ~180° arriba. */
+fun Pose.shoulderElevation(): Double? {
+    val left = if (isVisible(Joints.L_HIP, Joints.L_SHOULDER, Joints.L_WRIST)) {
+        angle(Joints.L_HIP, Joints.L_SHOULDER, Joints.L_WRIST)
+    } else null
+    val right = if (isVisible(Joints.R_HIP, Joints.R_SHOULDER, Joints.R_WRIST)) {
+        angle(Joints.R_HIP, Joints.R_SHOULDER, Joints.R_WRIST)
+    } else null
+    if (left == null && right == null) return null
+    return listOfNotNull(left, right).maxOrNull()
 }
 
 /** Valgo de rodilla: desplazamiento lateral de rodilla vs línea cadera-tobillo (0..1, aprox). */
