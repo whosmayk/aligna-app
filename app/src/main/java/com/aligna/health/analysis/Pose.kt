@@ -119,12 +119,15 @@ fun Pose.torsoLean(): Double? {
     val midShY = if (hasWorld) (ls.worldY!! + rs.worldY!!) / 2 else (ls.y + rs.y) / 2
     val midHipY = if (hasWorld) (lh.worldY!! + rh.worldY!!) / 2 else (lh.y + rh.y) / 2
     val dx = (midShX - midHipX).toDouble()
-    val dy = (if (hasWorld) midShY - midHipY else midHipY - midShY).toDouble()
+    // El eje vertical de los world landmarks puede tener cualquiera de los dos signos;
+    // el ángulo con la vertical depende de la magnitud, no de esa convención.
+    val vertical = kotlin.math.abs((midShY - midHipY).toDouble())
     val midShZ = if (hasWorld) (ls.worldZ!! + rs.worldZ!!) / 2 else (ls.z + rs.z) / 2
     val midHipZ = if (hasWorld) (lh.worldZ!! + rh.worldZ!!) / 2 else (lh.z + rh.z) / 2
     val dz = (midShZ - midHipZ).toDouble()
-    if (dy <= 0) return 90.0
-    return Math.toDegrees(kotlin.math.atan2(kotlin.math.sqrt(dx * dx + dz * dz), dy))
+    val horizontal = kotlin.math.sqrt(dx * dx + dz * dz)
+    if (vertical < 1e-6) return 90.0
+    return Math.toDegrees(kotlin.math.atan2(horizontal, vertical))
 }
 
 /** Elevación del brazo: 0° junto al cuerpo, ~90° horizontal, ~180° arriba. */
