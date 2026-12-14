@@ -6,8 +6,8 @@ package com.aligna.health.analysis
  * Cuenta una rep al volver a < [lowBand] tras superar [highBand].
  */
 class RepCounter(
-    private val highBand: Float = 0.8f,
-    private val lowBand: Float = 0.2f
+    private val highBand: Float = 0.7f,
+    private val lowBand: Float = 0.3f
 ) {
     var count: Int = 0
         private set
