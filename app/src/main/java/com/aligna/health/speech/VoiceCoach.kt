@@ -11,6 +11,7 @@ import java.util.Locale
  */
 class VoiceCoach(context: Context) {
     private val appCtx = context.applicationContext
+    private val appLanguage = context.resources.configuration.locales[0].language.lowercase(Locale.ROOT)
     private var tts: TextToSpeech? = null
     private var ready = false
     private val lastSpoken = mutableMapOf<String, Long>()
@@ -27,12 +28,10 @@ class VoiceCoach(context: Context) {
         tts = TextToSpeech(appCtx) { status ->
             if (status == TextToSpeech.SUCCESS) {
                 val t = tts ?: run { _engineOk.value = false; return@TextToSpeech }
-                val es = t.setLanguage(Locale("es", "ES"))
-                if (es == TextToSpeech.LANG_MISSING_DATA || es == TextToSpeech.LANG_NOT_SUPPORTED) {
-                    val def = t.setLanguage(Locale.getDefault())
-                    if (def == TextToSpeech.LANG_MISSING_DATA || def == TextToSpeech.LANG_NOT_SUPPORTED) {
-                        t.setLanguage(Locale.US)
-                    }
+                if (!selectAppLanguage(t)) {
+                    ready = false
+                    _engineOk.value = false
+                    return@TextToSpeech
                 }
                 t.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
                     override fun onStart(id: String?) { }
@@ -44,6 +43,22 @@ class VoiceCoach(context: Context) {
             } else {
                 _engineOk.value = false
             }
+        }
+    }
+
+    /** Nunca cambia a una voz de otro idioma si el motor carece de la voz seleccionada. */
+    private fun selectAppLanguage(engine: TextToSpeech): Boolean {
+        val preferred = when (appLanguage) {
+            "es" -> listOf(Locale("es", "ES"), Locale("es", "MX"))
+            "en" -> listOf(Locale("en", "US"), Locale.UK)
+            "pt" -> listOf(Locale("pt", "BR"), Locale("pt", "PT"))
+            else -> listOf(Locale.forLanguageTag(appLanguage))
+        }
+        val installed = engine.availableLanguages.orEmpty()
+            .filter { it.language.equals(appLanguage, ignoreCase = true) }
+            .sortedBy { it.toLanguageTag() }
+        return (preferred + installed).distinct().any { locale ->
+            engine.setLanguage(locale) >= TextToSpeech.LANG_AVAILABLE
         }
     }
 
