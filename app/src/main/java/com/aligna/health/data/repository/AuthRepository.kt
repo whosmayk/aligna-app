@@ -1,5 +1,7 @@
 package com.aligna.health.data.repository
 
+import android.util.Log
+import com.aligna.health.BuildConfig
 import com.aligna.health.data.prefs.PrefsRepository
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
@@ -135,7 +137,12 @@ class AuthRepository @Inject constructor(
         value.trim().matches(Regex("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"))
 
     private fun mapError(error: Throwable): AuthResult.Error {
-        val root = generateSequence(error) { it.cause }.last()
+        val chain = generateSequence(error) { it.cause }.toList()
+        val root = chain.last()
+        val firebaseError = chain.filterIsInstance<FirebaseAuthException>().firstOrNull()
+        if (BuildConfig.DEBUG) {
+            Log.w("AlignaAuth", "Authentication request failed: ${firebaseError?.errorCode ?: root.javaClass.simpleName}")
+        }
         val code = when (root) {
             is FirebaseAuthUserCollisionException -> "exists"
             is FirebaseAuthWeakPasswordException -> "password"

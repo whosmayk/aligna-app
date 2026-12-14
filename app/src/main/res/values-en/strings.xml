@@ -65,7 +65,7 @@
     <string name="auth_error_pin">PIN must be 4 digits</string>
     <string name="auth_error_mismatch">PINs do not match</string>
     <string name="auth_error_user_exists">Username already exists</string>
-    <string name="auth_error_invalid">Wrong username or PIN</string>
+    <string name="auth_error_invalid">Incorrect email or password</string>
     <string name="auth_error_recovery">Wrong recovery data</string>
     <string name="auth_biometric">Sign in with fingerprint</string>
     <string name="auth_biometric_title">Unlock Aligna</string>

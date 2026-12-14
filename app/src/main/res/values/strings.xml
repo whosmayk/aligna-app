@@ -65,7 +65,7 @@
     <string name="auth_error_pin">El PIN debe tener 4 dígitos</string>
     <string name="auth_error_mismatch">Los PIN no coinciden</string>
     <string name="auth_error_user_exists">Ese usuario ya existe</string>
-    <string name="auth_error_invalid">Usuario o PIN incorrectos</string>
+    <string name="auth_error_invalid">Correo o contraseña incorrectos</string>
     <string name="auth_error_recovery">Datos de recuperación incorrectos</string>
     <string name="auth_biometric">Entrar con huella</string>
     <string name="auth_biometric_title">Desbloquear Aligna</string>
