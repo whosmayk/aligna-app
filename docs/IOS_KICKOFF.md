@@ -5,12 +5,19 @@
 >
 > Leyenda: **[V]** verificado leyendo el código en `adf9f76` · **[I]** inferido o criterio de diseño, hay que comprobarlo al implementar.
 
+## Decisiones de Miguel (2026-12-16)
+
+1. **Sin usuarios de producción**, solo pruebas: no hay migración de cuentas locales; se puede borrar la tabla `usuarios` sin más.
+2. **Videos:** se descarta depender de videos pesados. Se prefiere **animaciones simples** del ejercicio, o en su defecto videos más ligeros. Recomendación en 3.3 punto 1: esqueleto animado desde keyframes en `shared/`.
+3. **Idioma en iOS:** sigue el idioma del sistema (sin selector interno).
+4. **Eliminar cuenta en Android:** sí; lo implementa otro hilo. iOS lo hará con el mismo diseño (2.7).
+
 ## 0. Resumen ejecutivo
 
 1. **Repo:** monorepo `whosmayk/aligna-app`, pero **no mover Android ahora**. Añadir `ios/` y `shared/` junto al proyecto Android actual; mover a `android/` solo después, cuando no haya PRs abiertos y iOS tenga forma (sección 1.3).
-2. **Cuentas:** mismo proyecto Firebase (`aligna-258c5`), nueva app iOS, mismo esquema Firestore. Un cambio previo es necesario: **hoy la app no tiene «borrar cuenta»** [V] y Apple lo exige para publicar en App Store (sección 2.7). Conviene hacerlo en Android y iOS a la vez.
-3. **Cuentas locales (PIN/palabra de recuperación):** en el código actual **ya no se usan**. La tabla Room `usuarios` (`UserEntity` con `pinHash`/`recoveryWord`) existe pero ningún DAO, repositorio ni pantalla la lee o escribe [V]. iOS no necesita migración: nació sin ellas. Falta limpiar la tabla en Android (sección 2.5).
-4. **Paridad:** 22 rutas y ~14 capacidades transversales mapeadas en la sección 3. Los bloqueos reales son: videos `.webm` (AVPlayer no los reproduce), integración de MediaPipe en iOS y el cambio de idioma dentro de la app.
+2. **Cuentas:** mismo proyecto Firebase (`aligna-258c5`), nueva app iOS, mismo esquema Firestore. Un cambio previo es necesario: **hoy la app no tiene «borrar cuenta»** [V] y Apple lo exige para publicar en App Store (sección 2.7). Android lo recibe en otro hilo; iOS reutiliza el mismo diseño.
+3. **Cuentas locales (PIN/palabra de recuperación):** en el código actual **ya no se usan**. La tabla Room `usuarios` (`UserEntity` con `pinHash`/`recoveryWord`) existe pero ningún DAO, repositorio ni pantalla la lee o escribe [V]. iOS no necesita migración: nació sin ellas. Se puede borrar la tabla en Android sin migrar nada: no hubo usuarios de producción (sección 2.5).
+4. **Paridad:** 22 rutas y ~14 capacidades transversales mapeadas en la sección 3. Los bloqueos reales son: los videos `.webm` (AVPlayer no los reproduce; se sustituyen por animaciones, ver 3.3) y la integración de MediaPipe en iOS.
 5. **Primer paso concreto:** esqueleto de `shared/` (ejercicios, umbrales, strings) + proyecto Xcode vacío con Firebase Auth funcionando contra el mismo proyecto Firebase.
 
 ---
@@ -129,15 +136,15 @@ Mismo flujo que Android [V]:
 
 Consecuencias y propuesta:
 - **iOS:** nada que migrar. No se implementa PIN, palabra de recuperación ni biometría de login.
-- **Android:** si hubo usuarios con cuenta solo-local antes de la versión con Firebase, **sus datos locales con `ownerUid` antiguo/«» no se asocian a ninguna cuenta nueva** [I: no verificado qué ocurre con filas de `ownerUid = ""`; revisar `SesionDao.porOwner` antes de decidir]. Decisión pendiente de Miguel: ¿había usuarios reales con cuentas locales? Si fueron solo pruebas del equipo, basta ignorar.
-- **Limpieza recomendada (PR Android aparte):** migración Room 4→5 que haga `DROP TABLE usuarios`, para no conservar `pinHash`/`recoveryWord` huérfanos. Actualizar `AGENTS.md` (auth, biometría, versión de MediaPipe, regla de Firestore).
+- **Android:** si hubo usuarios con cuenta solo-local antes de la versión con Firebase, **sus datos locales con `ownerUid` antiguo/«» no se asocian a ninguna cuenta nueva** [I: no verificado qué ocurre con filas de `ownerUid = ""`; revisar `SesionDao.porOwner` antes de decidir]. **Decidido:** no hubo usuarios de producción, solo pruebas; basta ignorar esas filas.
+- **Limpieza recomendada (PR Android aparte, sin migración de datos):** migración Room 4→5 que haga `DROP TABLE usuarios`, para no conservar `pinHash`/`recoveryWord` huérfanos. Actualizar `AGENTS.md` (auth, biometría, versión de MediaPipe, regla de Firestore).
 - **Recuperación de acceso:** única vía = correo de restablecimiento de Firebase (`sendPasswordResetEmail`), igual en ambas plataformas. Ya no hay «palabra de recuperación».
 
 ### 2.6 Datos antes de iniciar sesión
 `RepositoriesImpl` solo guarda sesiones/planes si hay `sessionUser` [V: `prefs.sessionUser.first() ?: return`]. Es decir, **la app exige cuenta para persistir historial**. iOS replica esto para no divergir. Si en el futuro se quiere «modo invitado», es una decisión de producto para ambas plataformas, no solo iOS.
 
-### 2.7 Borrado de cuenta (requisito de App Store) — **faltante en ambas plataformas**
-Apple exige que toda app que permita crear cuenta permita **iniciar el borrado dentro de la app** (guideline 5.1.1(v)) [I: verificar texto vigente al enviar]. Google Play pide algo equivalente (borrado de cuenta y de datos, con enlace web). Propuesta común:
+### 2.7 Borrado de cuenta (requisito de App Store) — Android lo implementa otro hilo; iOS usa el mismo diseño
+Apple exige que toda app que permita crear cuenta permita **iniciar el borrado dentro de la app** (guideline 5.1.1(v)) [I: verificar texto vigente al enviar]. Google Play pide algo equivalente (borrado de cuenta y de datos, con enlace web). Propuesta común (el hilo de Android debería seguirla para que ambas plataformas se comporten igual):
 1. Pantalla `Perfil → Eliminar cuenta` con aviso claro y confirmación.
 2. **Reautenticación** (contraseña) porque `user.delete()` exige login reciente.
 3. Borrar los datos de Firestore: las seis subcolecciones conocidas (`sesiones`, `planes`, `preferencias`, `perfiles`, `valoraciones`, `mensajes_contacto`). Firestore no borra subcolecciones en cascada; desde el cliente hay que listar y borrar por lotes. Las reglas actuales ya lo permiten (`delete` por uid) [V]. Alternativa más robusta: la extensión de Firebase «Delete User Data» (requiere plan Blaze) [I].
@@ -202,7 +209,7 @@ Equivalente iOS propuesto: SwiftUI + SwiftData (iOS 17+, iPhone 15 Pro Max lo cu
 | Voz (TTS) | `VoiceCoach` con `engineOk`, sigue el idioma elegido | `AVSpeechSynthesizer` | No iniciado | B |
 | Recordatorio diario | `ReminderWorker` (WorkManager, canal `aligna_reminders`), hora configurable | `UNUserNotificationCenter` con trigger de calendario repetido | No iniciado | B |
 | Permisos | CAMERA, POST_NOTIFICATIONS; manifiesto mínimo | `NSCameraUsageDescription`, notificaciones | No iniciado | B |
-| Idioma ES/EN/PT en la app | `LocaleManager` (cambio dentro de la app) | `.xcstrings` + override propio de bundle/locale | No iniciado | **M-A** |
+| Idioma ES/EN/PT en la app | `LocaleManager` (cambio dentro de la app) | **Idioma del sistema** (decidido): `.xcstrings`, sin selector interno | No iniciado | B |
 | Tema claro/oscuro/sistema + modo (aqua/volt) | `Theme.kt`, tokens `LocalAlignaTokens`, Space Grotesk | `Color` assets + `preferredColorScheme`; misma fuente (OFL) | No iniciado | B |
 | Disclaimer médico | `Disclaimer.kt`, visible desde el inicio | Igual | No iniciado | B |
 | Modo degradado (sin cámara) | `DEGRADED` + `FakePoseProvider` en emulador | Modo manual; en simulador no hay cámara | No iniciado | B |
@@ -214,11 +221,20 @@ Equivalente iOS propuesto: SwiftUI + SwiftData (iOS 17+, iPhone 15 Pro Max lo cu
 
 ### 3.3 Riesgos específicos de paridad
 
-1. **Videos `.webm`.** Las 11 URLs del seed apuntan a Wikimedia Commons en `.webm` [V]; `AVPlayer` no reproduce WebM de forma nativa [I]. Además `AGENTS.md` dice «MP4 H.264 720p on-demand», pero el seed no lo cumple [V]. Opciones: (a) transcodificar a MP4 H.264 y alojarlos (decidir dónde; no empaquetar según regla de `AGENTS.md`), (b) tener `videoUrl` con variante `mp4` además de `webm`. Se resuelve en `shared/exercises.json`, y beneficia a Android. Además hay un error conocido: «Puente de glúteo» muestra el video de elevación de piernas [V: `glute-bridge` usa `LEGRAISE`].
+1. **Videos `.webm` → animaciones.** Las 11 URLs del seed apuntan a Wikimedia Commons en `.webm` [V]; `AVPlayer` no reproduce WebM de forma nativa [I], dependen de internet y `AGENTS.md` dice «MP4 H.264 720p», que el seed no cumple [V]. Además «Puente de glúteo» muestra el video de elevación de piernas [V: `glute-bridge` usa `LEGRAISE`] y varios ejercicios reutilizan videos ajenos (p. ej. «Elevación de talones» usa un burpee) [V]. Miguel prefiere animaciones simples o videos más ligeros. Opciones:
+
+   | Opción | Peso | Offline | Compartido | Esfuerzo | Comentario |
+   |---|---|---|---|---|---|
+   | **A. Esqueleto animado desde keyframes en `shared/`** | KB (un JSON por ejercicio) | Sí | Sí, mismo JSON | Medio | Cada ejercicio = lista de poses clave (landmarks 2D normalizados o ángulos) e interpolación. Se dibuja con Canvas en Compose y en SwiftUI, reutilizando la lógica de `PoseOverlay`. Coincide con lo que el usuario ve en la sesión con cámara. Sin dependencias. |
+   | B. Lottie (JSON vectorial) | Decenas de KB | Sí | Sí (`lottie-android`, `lottie-ios`) | Alto | Mejor aspecto, pero hay que diseñar 14 animaciones en After Effects/LottieFiles y se añade una librería a cada plataforma. |
+   | C. Videos MP4 H.264 480p, 5–10 s en bucle | 0,3–1 MB c/u | Solo si se empaquetan | Sí | Medio | Mínimo cambio de código, pero hay que producirlos o conseguirlos con licencia y alojarlos. |
+   | D. Mantener Wikimedia `.webm` | 1–10 MB c/u | No | No en iOS | — | Se descarta: no corre en iOS y no es offline. |
+
+   **Recomendación: A.** Es offline, diminuta, idéntica en ambas plataformas, no requiere diseñador ni librerías y reaprovecha el esqueleto que la app ya dibuja. Para generarlos: partir de los umbrales de `ExerciseRules` (por ejemplo sentadilla de ~170° a 85° de rodilla) para crear 2–4 poses clave por ejercicio, revisar el resultado en pantalla y ajustar a mano. Si más adelante se quiere más pulido, Lottie (B) puede sustituir solo la capa de dibujo sin cambiar el modelo de datos. Contrato sugerido: `shared/animations/<exerciseId>.json` con `{ "fps": 30, "loop": true, "keyframes": [{ "t": 0.0, "landmarks": [[x,y], ...33] }, ...] }`, y una prueba de que todo `exerciseId` de `exercises.json` tiene su animación. Impacto: `videoUrl` deja de usarse en la UI del detalle; corrige de paso los videos equivocados.
 2. **MediaPipe en iOS.** Distribución mediante CocoaPods [I, comprobar si ya hay Swift Package oficial al empezar]. Si bloquea, el plan B es Apple Vision (`VNDetectHumanBodyPoseRequest`), que da 19 puntos y no los 33 de MediaPipe, y eso cambia los cálculos: las reglas actuales usan landmarks de 33 puntos (`FakePose` de 33) [V]. Recomendación: mantener MediaPipe para que los resultados coincidan con Android.
 3. **Modelo de pose.** El modelo *lite* se descarga sin checksum en Android [V `ModelManager`]; el PR #1 pasa a *heavy* con SHA-256. iOS debe usar **el mismo modelo y versión** o los ángulos divergen. Mientras tanto, el modelo puede empaquetarse en el bundle iOS (el requisito de offline lo favorece) [I].
 4. **Divergencia de reglas.** Con dos implementaciones, la mejor defensa son pruebas de oro: JSON con poses de entrada y evaluación esperada; Android las ejecuta con JUnit (hoy `AnalysisTest` tiene solo 7 pruebas [V según notas]) e iOS con XCTest.
-5. **Idioma dentro de la app.** iOS sigue por defecto el idioma del sistema; cambiarlo en la app exige envolver `Bundle`/`Locale`. Alternativa aceptable: abrir Ajustes de iOS para cambiar el idioma de la app (disponible desde iOS 13) y que `preferencias.language` solo se sincronice como preferencia de contenido (ejercicios, voz) [I]. Decisión de producto.
+5. **Idioma.** Decidido: iOS sigue el idioma del sistema, sin selector interno. Consecuencia para la sincronización: el campo `preferencias.language` lo escribe y lee Android; iOS **no debe sobrescribirlo** con el idioma del sistema (lo leerá solo como informativo, o lo ignorará) para no cambiar el idioma de Android desde el iPhone. Los idiomas soportados siguen siendo es/en/pt; el resto cae a inglés [I]. La voz (TTS) usa el idioma del sistema.
 6. **Simulador sin cámara.** Igual que el emulador Android: la verificación real necesita el iPhone 15 Pro Max conectado por cable [I].
 7. **Firma con Apple ID gratuito.** La app expira cada 7 días y limita a 3 apps por dispositivo; para demo de la universidad es suficiente.
 
@@ -231,14 +247,14 @@ Equivalente iOS propuesto: SwiftUI + SwiftData (iOS 17+, iPhone 15 Pro Max lo cu
 ## 4. Orden de los primeros pasos
 
 **Fase 0 — Preparación (sin tocar Android)**
-1. Decidir las 3 preguntas abiertas: (a) ¿hubo usuarios reales con cuentas locales?, (b) política del `google-services.json`/`GoogleService-Info.plist`, (c) idioma in-app vs idioma del sistema en iOS.
+1. Decidir la política del `google-services.json`/`GoogleService-Info.plist` (único punto abierto de arranque; las otras ya están decididas arriba).
 2. Fusionar o cerrar los PRs #1 y #2 de Android para tener `main` estable; compilar en el Mac.
 3. Abrir este PR de documentación.
 
 **Fase 1 — Contratos compartidos (`shared/`)**
 4. Extraer `exercises.json` (14 ejercicios, ids, modo, zona, nivel) desde `ExerciseSeed`/`ExerciseContent`, y `thresholds.json` desde `ExerciseRules`. Solo datos y verificar que Android puede leerlos o que un script los compara con el seed.
 5. Escribir `shared/firestore/schema.md` con la tabla de 2.3 y una versión de esquema.
-6. Convertir videos a MP4 o añadir la variante, y corregir el video de «Puente de glúteo».
+6. Definir el formato `shared/animations/*.json` y generar las 14 animaciones de esqueleto (sección 3.3); sustituyen a los videos y corrigen los equivocados.
 
 **Fase 2 — Esqueleto iOS**
 7. Crear `ios/` (Xcode, SwiftUI, iOS 17+, bundle `com.aligna.health`), firma con Apple ID, correr en el iPhone.
@@ -261,12 +277,11 @@ Equivalente iOS propuesto: SwiftUI + SwiftData (iOS 17+, iPhone 15 Pro Max lo cu
 
 ---
 
-## 5. Preguntas abiertas para Miguel
-1. ¿Existen usuarios con cuentas solo-locales (PIN) que haya que rescatar, o se pueden descartar?
-2. ¿Dónde alojar los videos en MP4 (repositorio, Firebase Storage, otro)? Hoy dependen de Wikimedia.
-3. ¿Idioma de la app: seguir al sistema en iOS o replicar el selector interno?
-4. ¿Se acepta añadir «Eliminar cuenta» a Android en el mismo ciclo?
-5. ¿Versionado: un solo número de producto para ambas plataformas o independientes?
+## 5. Preguntas abiertas
+Resueltas (ver «Decisiones de Miguel» arriba): usuarios locales, videos, idioma en iOS, eliminar cuenta en Android. Siguen abiertas:
+1. Política de `google-services.json` / `GoogleService-Info.plist` (versionar ambos con la clave restringida, o ninguno) (2.2).
+2. Versionado: un solo número de producto para ambas plataformas o independientes (1.4).
+3. ¿Se aprueba la opción A (esqueleto animado) para los ejercicios, o se prefiere Lottie?
 
 ## 6. Qué se revisó para este documento
 Lectura de `Routes.kt`, `AuthRepository.kt`, `AccountSyncRepository.kt`, `CloudRepository.kt`, `Entities.kt`, `UserEntity.kt`, `AppDatabase.kt`, `PrefsRepository.kt`, `ExerciseSeed.kt`, `ExerciseRules.kt`, `ModelManager.kt`, `NavGraph.kt`, `firestore.rules`, `app/build.gradle.kts`, `settings.gradle.kts`, `AGENTS.md`. **No se compiló ni se ejecutó nada.** Las afirmaciones sobre iOS, App Store y MediaPipe iOS son [I] y deben verificarse con la documentación vigente al empezar cada fase.
