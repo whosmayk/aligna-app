@@ -24,6 +24,9 @@ class PoseLandmarkerHelper(
     private val onError: (String) -> Unit = {}
 ) {
     private var landmarker: PoseLandmarker? = null
+    // detect() corre en el hilo de cámara; init()/close() en Main. Sin este candado,
+    // cambiar de modelo cierra el landmarker en pleno detectAsync (SIGSEGV nativo).
+    private val lock = Any()
     private var lastTs = 0L
     private var lastPose: Pose? = null
 
@@ -106,7 +109,8 @@ class PoseLandmarkerHelper(
                 }
                 .setErrorListener { e -> onError(e.message ?: "error de inferencia") }
                 .build()
-            landmarker = PoseLandmarker.createFromOptions(context, options)
+            val created = PoseLandmarker.createFromOptions(context, options)
+            synchronized(lock) { landmarker = created }
             true
         } catch (e: UnsatisfiedLinkError) {
             onError("MediaPipe no está disponible para la arquitectura de este emulador: ${e.message}")
@@ -118,13 +122,15 @@ class PoseLandmarkerHelper(
     }
 
     fun detect(bitmap: Bitmap) {
-        val lm = landmarker ?: return
-        val now = System.currentTimeMillis()
-        if (now - lastTs < 33) return // ~30 fps máx para ahorrar batería
-        lastTs = now
-        try {
-            lm.detectAsync(BitmapImageBuilder(bitmap).build(), now)
-        } catch (_: Exception) {
+        synchronized(lock) {
+            val lm = landmarker ?: return
+            val now = System.currentTimeMillis()
+            if (now - lastTs < 33) return // ~30 fps máx para ahorrar batería
+            lastTs = now
+            try {
+                lm.detectAsync(BitmapImageBuilder(bitmap).build(), now)
+            } catch (_: Exception) {
+            }
         }
     }
 
@@ -154,8 +160,10 @@ class PoseLandmarkerHelper(
     fun close() {
         logBenchmark()
         bench.clear()
-        try { landmarker?.close() } catch (_: Exception) { }
-        landmarker = null
+        synchronized(lock) {
+            try { landmarker?.close() } catch (_: Exception) { }
+            landmarker = null
+        }
         lastPose = null
     }
 }
