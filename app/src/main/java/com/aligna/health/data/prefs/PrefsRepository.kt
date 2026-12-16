@@ -75,6 +75,12 @@ class PrefsRepository @Inject constructor(
         it[K.SETTINGS_UPDATED] = System.currentTimeMillis()
     }
 
+    /** Tras borrar la cuenta. Idioma y tema del teléfono se conservan (no identifican a nadie). */
+    suspend fun clearAccountData() {
+        store.edit { it.clear() }
+        ui.clearAccountData()
+    }
+
     data class AccountSettings(
         val mode: String?, val restSecs: Int, val language: String, val theme: String, val updatedAt: Long
     )

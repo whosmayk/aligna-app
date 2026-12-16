@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import com.aligna.health.data.local.entity.EjercicioEntity
 import com.aligna.health.data.local.entity.PlanEntity
 import com.aligna.health.data.local.entity.SesionEntity
@@ -49,4 +50,24 @@ interface PlanDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertar(items: List<PlanEntity>)
+}
+
+/** Borrado de los datos de una cuenta; las filas sin dueño son restos de versiones antiguas. */
+@Dao
+interface AccountDao {
+    @Query("DELETE FROM sesiones WHERE ownerUid = :ownerUid OR ownerUid = ''")
+    suspend fun borrarSesiones(ownerUid: String)
+
+    @Query("DELETE FROM planes WHERE ownerUid = :ownerUid OR ownerUid = ''")
+    suspend fun borrarPlanes(ownerUid: String)
+
+    @Query("DELETE FROM usuarios")
+    suspend fun borrarCuentasHeredadas()
+
+    @Transaction
+    suspend fun borrarDatos(ownerUid: String) {
+        borrarSesiones(ownerUid)
+        borrarPlanes(ownerUid)
+        borrarCuentasHeredadas()
+    }
 }

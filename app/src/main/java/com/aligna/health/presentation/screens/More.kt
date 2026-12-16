@@ -480,6 +480,22 @@ private fun HubRows(onNavigate: (String) -> Unit, onLogout: () -> Unit) {
             }
         }
     )
+    ListRow(
+        title = stringResource(R.string.delete_account_title),
+        onClick = { onNavigate(Routes.DELETE_ACCOUNT) },
+        leading = {
+            Surface(
+                shape = CircleShape,
+                color = MaterialTheme.colorScheme.errorContainer,
+                contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                modifier = Modifier.size(44.dp)
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(Icons.Filled.Delete, contentDescription = null)
+                }
+            }
+        }
+    )
     Text(
         stringResource(R.string.app_version, BuildConfig.VERSION_NAME),
         style = MaterialTheme.typography.bodySmall,

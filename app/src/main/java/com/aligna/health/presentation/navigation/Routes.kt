@@ -23,6 +23,7 @@ object Routes {
     const val PROFILE = "profile"
     const val TERMS = "terms"
     const val HELP = "help"
+    const val DELETE_ACCOUNT = "delete_account"
 
     fun exerciseDetail(id: String) = "exercise_detail/$id"
     fun liveSession(id: String) = "live_session/$id"
