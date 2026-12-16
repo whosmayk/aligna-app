@@ -416,15 +416,22 @@ private fun SessionViewer(
     modifier: Modifier = Modifier
 ) {
     val tokens = alignaTokens
+    // Espejar el overlay solo si la cámara enlazada es frontal (PreviewView hace lo mismo).
+    var mirrorOverlay by remember { mutableStateOf(true) }
+    var frameAspect by remember { mutableStateOf<Float?>(null) }
     Box(modifier) {
         CameraPreview(
             modifier = Modifier.fillMaxSize(),
             analyzeFrames = true,
-            onFrame = { bmp -> helper.detect(bmp) },
+            onFrame = { bmp ->
+                frameAspect = bmp.width.toFloat() / bmp.height
+                helper.detect(bmp)
+            },
+            onLensFacing = { front -> mirrorOverlay = front },
             onError = onCameraError,
             onReady = onCameraReady
         )
-        PoseOverlay(pose = pose, status = eval.status, isFrontCamera = true)
+        PoseOverlay(pose = pose, status = eval.status, isFrontCamera = mirrorOverlay, imageAspect = frameAspect)
         videoUrl?.let { url ->
             if (showMini) {
                 Surface(
@@ -594,7 +601,8 @@ private fun CameraPreview(
     analyzeFrames: Boolean,
     onFrame: (android.graphics.Bitmap) -> Unit,
     onError: () -> Unit,
-    onReady: () -> Unit
+    onReady: () -> Unit,
+    onLensFacing: (Boolean) -> Unit = {}
 ) {
     val ctx = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current
@@ -653,9 +661,10 @@ private fun CameraPreview(
                         arrayOf<UseCase>(preview)
                     }
                     provider.unbindAll()
-                    provider.bindToLifecycle(
+                    val camera = provider.bindToLifecycle(
                         lifecycle, resolveSelector(provider), *useCases
                     )
+                    onLensFacing(camera.cameraInfo.lensFacing == CameraSelector.LENS_FACING_FRONT)
                     onReady()
                 } catch (_: Exception) {
                     onError()
