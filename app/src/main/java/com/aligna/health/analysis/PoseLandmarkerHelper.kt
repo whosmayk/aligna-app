@@ -27,6 +27,10 @@ class PoseLandmarkerHelper(
     private var lastTs = 0L
     private var lastPose: Pose? = null
 
+    /** Latencias de inferencia (detectAsync → resultado) para el arnés de benchmark. */
+    val bench = BenchmarkRecorder()
+    @Volatile var benchTag: String = "unknown"
+
     private val _fps = MutableStateFlow(0)
     val fps: StateFlow<Int> = _fps
     private var frames = 0
@@ -95,6 +99,7 @@ class PoseLandmarkerHelper(
                             worldZ = worldPoint?.z()
                         )
                     }
+                    bench.add(System.currentTimeMillis() - result.timestampMs())
                     val pose = smoothPose(rawPose)
                     tickFps()
                     onPose(pose)
@@ -136,7 +141,19 @@ class PoseLandmarkerHelper(
     private fun smooth(current: Float?, previous: Float?, alpha: Float): Float? =
         if (current != null && previous != null) alpha * current + (1 - alpha) * previous else current
 
+    /** Escribe en logcat (tag AlignaBench) el resumen de latencia/FPS del modelo actual. */
+    fun logBenchmark() {
+        val s = bench.summary() ?: return
+        if (s.n < 30) return
+        android.util.Log.i(
+            "AlignaBench",
+            "model=$benchTag device=${android.os.Build.MODEL} n=${s.n} mean=%.1fms p50=${s.p50Ms}ms p95=${s.p95Ms}ms max=${s.maxMs}ms fps=${_fps.value}".format(s.meanMs)
+        )
+    }
+
     fun close() {
+        logBenchmark()
+        bench.clear()
         try { landmarker?.close() } catch (_: Exception) { }
         landmarker = null
         lastPose = null
