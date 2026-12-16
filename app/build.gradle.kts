@@ -37,6 +37,11 @@ android {
         }
     }
 
+    sourceSets {
+        // Datos compartidos con iOS (animaciones de ejercicios) empaquetados como assets.
+        getByName("main").assets.srcDir("../shared")
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -93,4 +98,5 @@ dependencies {
     implementation(libs.biometric)
     implementation(libs.fragment.ktx)
     testImplementation(libs.junit)
+    testImplementation(libs.json)
 }
