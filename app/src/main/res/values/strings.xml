@@ -3,7 +3,7 @@
     <string name="app_tagline">Muévete bien. Move well.</string>
     <string name="medical_disclaimer">Aligna ofrece feedback de técnica, no diagnósticos médicos. Consulta a un profesional de la salud ante dolor o lesión. / Technique feedback only, not medical advice.</string>
     <string name="onboarding_title">Entrena con técnica perfecta</string>
-    <string name="onboarding_body">Mira el video demo, ejecuta frente a la cámara y recibe corrección en tiempo real. Todo 100%% en tu dispositivo, sin internet.</string>
+    <string name="onboarding_body">Mira la demostración animada, ejecuta frente a la cámara y recibe corrección en tiempo real. Todo 100%% en tu dispositivo, sin internet.</string>
     <string name="onboarding_camera_tip">Coloca el móvil a 2–3 m, con buena luz y tu cuerpo completo visible.</string>
     <string name="mode_rehab">Rehabilitación</string>
     <string name="mode_rehab_desc">Movilidad, recuperación y control del dolor</string>
@@ -26,7 +26,7 @@
     <string name="history_title">Historial y estadísticas</string>
     <string name="plans_title">Plan semanal</string>
     <string name="settings_title">Ajustes</string>
-    <string name="settings_degraded">Modo sin IA (solo video + timer)</string>
+    <string name="settings_degraded">Modo sin IA (solo animación + timer)</string>
     <string name="home_plan_today">Plan de hoy</string>
     <string name="empty_plan_today">Aún no tienes un plan semanal. Crea uno para organizar tus ejercicios.</string>
     <string name="home_no_training_today">Hoy no tienes ejercicios programados en tu plan.</string>
@@ -38,7 +38,7 @@
     <string name="home_no_training_days">Aún no hay días de entrenamiento seleccionados.</string>
     <string name="home_start_routine">Iniciar rutina de hoy</string>
     <string name="home_how_title">Cómo funciona</string>
-    <string name="home_how_1">1. Mira el video demo del ejercicio</string>
+    <string name="home_how_1">1. Mira la animación del ejercicio</string>
     <string name="home_how_2">2. Ejecútalo frente a la cámara</string>
     <string name="home_how_3">3. Recibe corrección en tiempo real y guarda tu sesión</string>
     <string name="home_streak">Racha</string>
@@ -120,7 +120,7 @@
     <string name="disclaimer_title">Aviso importante</string>
     <string name="mode_pick">Elige tu modo</string>
     <string name="mode_change_hint">Puedes cambiarlo cuando quieras desde Ajustes.</string>
-    <string name="ob_bullet_1">Video demo de cada ejercicio</string>
+    <string name="ob_bullet_1">Demostración animada de cada ejercicio</string>
     <string name="ob_bullet_2">Corrección con IA en tu dispositivo</string>
     <string name="ob_bullet_3">Privado y offline — nada sale de tu móvil</string>
     <string name="search_exercise">Buscar ejercicio</string>
@@ -130,18 +130,12 @@
     <string name="racha_label">días en racha</string>
     <string name="empty_plan">Sin ejercicios hoy. Crea tu plan semanal o explora la biblioteca.</string>
     <string name="footer_note">Feedback de técnica, no diagnósticos médicos.</string>
-    <string name="video_placeholder">Video demostrativo temporal (placeholder) — se reemplazará por el video propio del ejercicio.</string>
-    <string name="video_placeholder_short">Video demostrativo temporal (placeholder).</string>
-    <string name="video_error">No se pudo cargar el video</string>
-    <string name="video_retry">Reintentar</string>
-    <string name="video_open_browser">Abrir en navegador</string>
-    <string name="video_no_app">No hay aplicación para abrir el video</string>
     <string name="session_manual">Sesión manual</string>
-    <string name="session_manual_hint">Sigue el video y el cronómetro a tu ritmo.</string>
+    <string name="session_manual_hint">Sigue la animación y el cronómetro a tu ritmo.</string>
     <string name="session_reps_ok">Reps correctas</string>
     <string name="session_camera_ai">Usar cámara + IA</string>
     <string name="session_no_ai">Modo sin IA activo</string>
-    <string name="session_no_ai_hint">Desactívalo en Ajustes o usa el modo manual con video + timer.</string>
+    <string name="session_no_ai_hint">Desactívalo en Ajustes o usa el modo manual con animación + timer.</string>
     <string name="session_manual_btn">Usar modo manual</string>
     <string name="session_rest">Descansar</string>
     <string name="rest_pick">Elige la duración del descanso</string>
@@ -176,7 +170,6 @@
     <string name="session_plank_time">Tiempo de plancha</string>
     <string name="issues_count">%d avisos</string>
     <string name="chip_demo">Demo</string>
-    <string name="chip_video">Video</string>
     <string name="chip_voice">Voz</string>
     <string name="voice_nd">Voz N/D</string>
     <string name="voice_welcome">Sesión iniciada. Colócate frente a la cámara.</string>
@@ -231,7 +224,7 @@
     <string name="terms_3">3. El perfil, mensajes de contacto y valoraciones también se sincronizan con Firebase.</string>
     <string name="terms_4">4. La cámara se procesa en el dispositivo con MediaPipe; las imágenes y el video no se envían a la nube.</string>
     <string name="terms_5">5. Ante dolor o lesión, consulta a un profesional de la salud.</string>
-    <string name="terms_6">6. Licencia de uso: Aligna se entrega como proyecto académico; los videos demo son de licencia libre con fines educativos.</string>
+    <string name="terms_6">6. Licencia de uso: Aligna se entrega como proyecto académico; las animaciones de ejercicios son propias de Aligna.</string>
     <string name="help_title">Ayuda rápida</string>
     <string name="help_1">• Coloca el móvil a 2–3 m con buena luz.</string>
     <string name="help_2">• Mantén el cuerpo completo visible.</string>
@@ -259,4 +252,10 @@
     <string name="mode_short_training">Entreno</string>
     <string name="home_continue_plan">Continuar plan</string>
     <string name="home_create_plan">Crear mi plan</string>
+    <string name="anim_up">Sube</string>
+    <string name="anim_down">Baja</string>
+    <string name="anim_open">Abre</string>
+    <string name="anim_close">Cierra</string>
+    <string name="anim_hold">Mantén</string>
+    <string name="anim_rest">Descansa</string>
 </resources>

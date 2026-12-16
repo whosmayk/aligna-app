@@ -22,7 +22,11 @@ data class ExerciseAnimation(
     val floorY: Float,
     val durationMs: Int,
     val muscles: Set<String>,
+    /** Lados ("l", "r") cuyos músculos se resaltan. */
+    val sides: Set<String>,
     val props: Set<String>,
+    /** Mobiliario de fondo: líneas [x1, y1, x2, y2, grosor]. */
+    val shapes: List<FloatArray>,
     val phases: List<AnimationPhase>,
     val joints: List<String>,
     private val effort: List<Float>,
@@ -76,7 +80,9 @@ data class ExerciseAnimation(
                 floorY = o.getDouble("floorY").toFloat(),
                 durationMs = o.getInt("durationMs"),
                 muscles = o.getJSONArray("muscles").strings().toSet(),
+                sides = o.getJSONArray("sides").strings().toSet(),
                 props = o.getJSONArray("props").strings().toSet(),
+                shapes = o.getJSONArray("shapes").let { a -> List(a.length()) { a.getJSONArray(it).floats() } },
                 phases = List(phases.length()) {
                     val p = phases.getJSONObject(it)
                     AnimationPhase(p.getDouble("from").toFloat(), p.getString("name"))

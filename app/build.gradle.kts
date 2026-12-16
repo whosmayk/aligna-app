@@ -15,8 +15,8 @@ android {
         applicationId = "com.aligna.health"
         minSdk = 26
         targetSdk = 36
-        versionCode = 11
-        versionName = "0.12.0"
+        versionCode = 13
+        versionName = "0.14.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -83,8 +83,6 @@ dependencies {
     implementation(libs.camerax.lifecycle)
     implementation(libs.camerax.view)
     implementation(libs.mediapipe.tasks.vision)
-    implementation(libs.media3.exoplayer)
-    implementation(libs.media3.ui)
     implementation(libs.workmanager)
     implementation(libs.lifecycle.runtime.ktx)
     implementation(libs.lifecycle.runtime.compose)

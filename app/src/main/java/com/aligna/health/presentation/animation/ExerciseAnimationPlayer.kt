@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -28,38 +29,29 @@ import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.sin
 
-enum class FigureStyle {
-    /** Figura con volumen. */
-    BODY,
-    /** Esqueleto como el que la cámara dibuja sobre el usuario. */
-    NEON
-}
-
 private class Palette(val background: Color, val ink: Color, val far: Color, val accent: Color, val floor: Color)
 
 /**
  * Reproduce en bucle la animación de [exerciseId]. Funciona sin red.
- * [speed] 1 es normal y 0 la detiene; [onPhase] avisa al cambiar de fase (up, hold, down, rest).
+ * [onPhase] avisa al cambiar de fase (up, down, open, close, hold, rest).
  */
 @Composable
 fun ExerciseAnimationPlayer(
     exerciseId: String,
     contentDescription: String,
     modifier: Modifier = Modifier,
-    style: FigureStyle = FigureStyle.BODY,
-    speed: Float = 1f,
     onPhase: (String) -> Unit = {}
 ) {
     val context = LocalContext.current
     val animation = remember(exerciseId) { ExerciseAnimation.load(context, exerciseId) }
     var progress by remember(exerciseId) { mutableFloatStateOf(0f) }
-    LaunchedEffect(animation, speed) {
+    LaunchedEffect(animation) {
         var last = 0L
         var phase = ""
         while (true) {
             withFrameNanos { now ->
                 if (last != 0L) {
-                    progress = (progress + (now - last) / 1e6f * speed / animation.durationMs) % 1f
+                    progress = (progress + (now - last) / 1e6f / animation.durationMs) % 1f
                 }
                 last = now
                 val current = animation.phaseAt(progress)
@@ -72,10 +64,12 @@ fun ExerciseAnimationPlayer(
     }
 
     val scheme = MaterialTheme.colorScheme
+    // En tema claro una figura casi negra pesa demasiado y apaga el resaltado.
+    val light = scheme.surface.luminance() > 0.5f
     val palette = Palette(
         background = scheme.surface,
-        ink = scheme.onSurface,
-        far = lerp(scheme.onSurface, scheme.surface, 0.62f),
+        ink = lerp(scheme.onSurface, scheme.surface, if (light) 0.52f else 0f),
+        far = lerp(scheme.onSurface, scheme.surface, if (light) 0.74f else 0.62f),
         accent = alignaTokens.neon,
         floor = scheme.outline
     )
@@ -89,12 +83,13 @@ fun ExerciseAnimationPlayer(
                 scale(k, k, pivot = Offset.Zero)
             }) {
                 line(Joint(bx + 4, animation.floorY + 1), Joint(bx + bw - 4, animation.floorY + 1), 1.6f, palette.floor)
-                val pose = animation.poseAt(progress)
-                when (style) {
-                    FigureStyle.BODY -> body(animation, pose, palette)
-                    FigureStyle.NEON -> neon(animation, pose, palette)
+                animation.shapes.forEach { (x1, y1, x2, y2, width) ->
+                    line(Joint(x1, y1), Joint(x2, y2), width, palette.floor)
                 }
+                val pose = animation.poseAt(progress)
+                body(animation, pose, palette)
                 if ("dumbbells" in animation.props) dumbbells(pose, palette.accent)
+                if ("barbell" in animation.props) barbell(pose, palette.accent, palette.background)
             }
         }
     }
@@ -144,24 +139,25 @@ private fun DrawScope.group(background: Color, parts: List<Part>) {
 
 private fun DrawScope.body(animation: ExerciseAnimation, pose: ExerciseAnimation.Pose, c: Palette) {
     val muscles = animation.muscles
-    val hot = lerp(c.ink, c.accent, 0.3f + 0.7f * pose.effort)
-    fun tint(muscle: String, base: Color, far: Boolean) = if (muscle in muscles && !far) hot else base
+    val hot = lerp(c.ink, c.accent, 0.55f + 0.45f * pose.effort)
+    fun works(muscle: String, side: String) = muscle in muscles && side in animation.sides
     fun leg(s: String, far: Boolean): List<Part> {
         val color = if (far) c.far else c.ink
+        fun tint(muscle: String) = if (works(muscle, s)) hot else color
         return listOf(
-            limb(pose["${s}_hip"], pose["${s}_knee"], 7.2f, 4.8f, tint("thigh", color, far)),
-            limb(pose["${s}_knee"], pose["${s}_ankle"], 4.9f, 3f, color),
+            limb(pose["${s}_hip"], pose["${s}_knee"], 7.2f, 4.8f, tint("thigh")),
+            limb(pose["${s}_knee"], pose["${s}_ankle"], 4.9f, 3f, tint("calf")),
             limb(pose["${s}_ankle"], pose["${s}_toe"], 3f, 2.1f, color)
         )
     }
     fun arm(s: String, far: Boolean): List<Part> {
         val color = if (far) c.far else c.ink
         val parts = mutableListOf(
-            limb(pose["${s}_shoulder"], pose["${s}_elbow"], 4.8f, 3.5f, tint("upperarm", color, far)),
+            limb(pose["${s}_shoulder"], pose["${s}_elbow"], 4.8f, 3.5f, if (works("upperarm", s)) hot else color),
             limb(pose["${s}_elbow"], pose["${s}_wrist"], 3.6f, 2.3f, color),
             ball(pose["${s}_wrist"], 2.9f, color)
         )
-        if ("shoulder" in muscles && !far) parts += ball(pose["${s}_shoulder"], 6f, hot)
+        if (works("shoulder", s)) parts += ball(pose["${s}_shoulder"], 6f, hot)
         return parts
     }
     val head = listOf(limb(pose["neck"], pose["head"], 3.8f, 3.8f, c.ink), ball(pose["head"], 9f, c.ink))
@@ -170,9 +166,15 @@ private fun DrawScope.body(animation: ExerciseAnimation, pose: ExerciseAnimation
         group(c.background, leg("l", true))
         group(c.background, arm("l", true))
         group(c.background, head)
-        group(c.background, listOf(limb(pose["neck"], pose["pelvis"], 9.6f, 8f, c.ink)))
+        val neck = pose["neck"]
+        val pelvis = pose["pelvis"]
+        val torso = mutableListOf(limb(neck, pelvis, 9.6f, 8f, c.ink))
+        fun along(t: Float) = Joint(neck.x + (pelvis.x - neck.x) * t, neck.y + (pelvis.y - neck.y) * t)
+        group(c.background, torso)
+        if ("back" in muscles) capsule(along(0.12f), along(0.55f), 7f, 6.4f, hot)
+        if ("core" in muscles) capsule(along(0.45f), along(0.9f), 6.6f, 6f, hot)
         group(c.background, leg("r", false))
-        if ("glutes" in muscles) disc(pose["pelvis"], 8f, hot)
+        if ("glutes" in muscles) disc(pelvis, 8f, hot)
         group(c.background, arm("r", false))
     } else {
         group(c.background, leg("l", false))
@@ -185,53 +187,10 @@ private fun DrawScope.body(animation: ExerciseAnimation, pose: ExerciseAnimation
         path.close()
         drawPath(path, c.ink)
         torso.forEachIndexed { i, p -> capsule(p, torso[(i + 1) % torso.size], 5.5f, 5.5f, c.ink) }
+        for (s in animation.sides) if ("hips" in muscles) disc(pose["${s}_hip"], 6.5f, hot)
         group(c.background, arm("l", false))
         group(c.background, arm("r", false))
     }
-}
-
-private class Bone(val a: Joint, val b: Joint, val far: Boolean, val hot: Boolean)
-
-private fun DrawScope.neon(animation: ExerciseAnimation, pose: ExerciseAnimation.Pose, c: Palette) {
-    val side = animation.isSideView
-    val bones = mutableListOf<Bone>()
-    fun add(a: String, b: String, far: Boolean = false, muscle: String? = null) {
-        bones += Bone(pose[a], pose[b], far, !far && muscle != null && muscle in animation.muscles)
-    }
-    for (s in listOf("l", "r")) {
-        val far = side && s == "l"
-        add("${s}_hip", "${s}_knee", far, "thigh")
-        add("${s}_knee", "${s}_ankle", far)
-        add("${s}_ankle", "${s}_toe", far)
-        add("${s}_shoulder", "${s}_elbow", far, "upperarm")
-        add("${s}_elbow", "${s}_wrist", far)
-    }
-    add("neck", "head")
-    if (side) {
-        add("neck", "pelvis")
-    } else {
-        add("l_shoulder", "r_shoulder")
-        add("l_hip", "r_hip")
-        add("l_shoulder", "l_hip")
-        add("r_shoulder", "r_hip")
-    }
-    for (b in bones) {
-        if (!b.far) {
-            val alpha = if (b.hot) 0.18f + 0.3f * pose.effort else 0.14f
-            line(b.a, b.b, if (b.hot) 11f else 7f, c.accent.copy(alpha = alpha))
-        }
-        line(b.a, b.b, if (b.hot) 4.6f else 3f, if (b.far) c.far else c.accent)
-    }
-    for (s in listOf("l", "r")) {
-        val far = side && s == "l"
-        for (name in listOf("shoulder", "elbow", "wrist", "hip", "knee", "ankle")) {
-            val p = pose["${s}_$name"]
-            disc(p, 3f, if (far) c.far else c.accent)
-            disc(p, 1.7f, if (far) c.background else Color.White)
-        }
-    }
-    disc(pose["head"], 8.5f, c.accent)
-    disc(pose["head"], 6.4f, c.background)
 }
 
 private fun DrawScope.dumbbells(pose: ExerciseAnimation.Pose, color: Color) {
@@ -240,4 +199,12 @@ private fun DrawScope.dumbbells(pose: ExerciseAnimation.Pose, color: Color) {
         line(Joint(p.x - 7, p.y), Joint(p.x + 7, p.y), 2.4f, color)
         for (dx in listOf(-7f, 7f)) line(Joint(p.x + dx, p.y - 4), Joint(p.x + dx, p.y + 4), 4f, color)
     }
+}
+
+/** Barra vista de perfil: el disco queda a la altura de la mano. */
+private fun DrawScope.barbell(pose: ExerciseAnimation.Pose, color: Color, background: Color) {
+    val p = pose["r_wrist"]
+    disc(p, 10f, color)
+    disc(p, 7f, background)
+    disc(p, 2.5f, color)
 }

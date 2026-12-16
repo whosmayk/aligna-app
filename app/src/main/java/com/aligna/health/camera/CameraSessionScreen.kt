@@ -37,7 +37,7 @@ import com.aligna.health.analysis.*
 import com.aligna.health.presentation.components.AlignaButton
 import com.aligna.health.presentation.components.AlignaButtonStyle
 import com.aligna.health.presentation.components.SegmentedControl
-import com.aligna.health.presentation.player.VideoPlayer
+import com.aligna.health.presentation.animation.ExerciseAnimationPlayer
 import com.aligna.health.presentation.screens.RestCountdownCard
 import com.aligna.health.presentation.theme.alignaTokens
 import com.aligna.health.presentation.vm.DetailViewModel
@@ -81,7 +81,6 @@ fun CameraSessionScreen(
     var prevCodes by remember { mutableStateOf(setOf<String>()) }
     var voiceOn by rememberSaveable { mutableStateOf(true) }
     var showMini by rememberSaveable { mutableStateOf(true) }
-    val videoUrl by detailVm.ejercicio(exerciseId).collectAsState(initial = null)
     val coach = remember { VoiceCoach(ctx) }
     val engineOk by coach.engineOk.collectAsState()
     var modelState by remember { mutableStateOf<ModelState>(ModelState.Idle) }
@@ -307,7 +306,7 @@ fun CameraSessionScreen(
                     helper = helper,
                     pose = pose,
                     eval = eval,
-                    videoUrl = videoUrl?.videoUrl,
+                    exerciseId = exerciseId,
                     showMini = showMini,
                     modelState = modelState,
                     iaError = iaError,
@@ -344,7 +343,7 @@ fun CameraSessionScreen(
                     helper = helper,
                     pose = pose,
                     eval = eval,
-                    videoUrl = videoUrl?.videoUrl,
+                    exerciseId = exerciseId,
                     showMini = showMini,
                     modelState = modelState,
                     iaError = iaError,
@@ -382,7 +381,7 @@ private fun SessionViewer(
     helper: PoseLandmarkerHelper,
     pose: Pose?,
     eval: Evaluation,
-    videoUrl: String?,
+    exerciseId: String,
     showMini: Boolean,
     modelState: ModelState,
     iaError: String?,
@@ -404,16 +403,18 @@ private fun SessionViewer(
             onReady = onCameraReady
         )
         PoseOverlay(pose = pose, status = eval.status, isFrontCamera = true)
-        videoUrl?.let { url ->
-            if (showMini) {
-                Surface(
-                    modifier = Modifier.align(Alignment.TopEnd).padding(10.dp).size(160.dp, 110.dp),
-                    shape = MaterialTheme.shapes.medium,
-                    color = Color.Black,
-                    border = BorderStroke(1.dp, tokens.glassBorder)
-                ) {
-                    VideoPlayer(url, modifier = Modifier.fillMaxSize())
-                }
+        if (showMini) {
+            Surface(
+                modifier = Modifier.align(Alignment.TopEnd).padding(10.dp).size(140.dp, 120.dp),
+                shape = MaterialTheme.shapes.medium,
+                color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(1.dp, tokens.glassBorder)
+            ) {
+                ExerciseAnimationPlayer(
+                    exerciseId = exerciseId,
+                    contentDescription = stringResource(R.string.chip_demo),
+                    modifier = Modifier.fillMaxSize()
+                )
             }
         }
         when (modelState) {
@@ -494,7 +495,7 @@ private fun SessionPanel(
     val tokens = alignaTokens
     val toggleLabels = listOf(
         stringResource(if (engineOk == false) R.string.voice_nd else R.string.chip_voice),
-        stringResource(R.string.chip_video)
+        stringResource(R.string.chip_demo)
     )
     val toggleOn = buildSet {
         if (voiceOn && engineOk != false) add(0)
