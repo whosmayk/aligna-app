@@ -93,7 +93,6 @@ dependencies {
     implementation(libs.coroutines.play.services)
     implementation(libs.coroutines.core)
     implementation(libs.coroutines.android)
-    implementation(libs.biometric)
     implementation(libs.fragment.ktx)
     testImplementation(libs.junit)
 }
