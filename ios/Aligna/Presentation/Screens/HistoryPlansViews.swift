@@ -4,17 +4,48 @@ struct HistoryView: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        List(model.sessions) { session in
-            VStack(alignment: .leading) {
-                Text(model.catalog.exercise(session.exerciseId)?.text(appLanguage).name ?? session.exerciseId)
-                Text("\(session.date.formatted()) · \(L("reps_fraction", session.correctReps, session.totalReps))")
+        let stats = SessionStats(model.sessions)
+        List {
+            Section {
+                HStack {
+                    StatTile(value: stats.total, label: L("stat_sessions"))
+                    StatTile(value: stats.correctReps, label: L("stat_reps"))
+                    StatTile(value: stats.lastSevenDays, label: L("stat_week"))
+                }
+            }
+            if model.sessions.isEmpty {
+                Section { Text(L("empty_history")).foregroundStyle(.secondary) }
+            }
+            ForEach(model.sessions) { session in
+                VStack(alignment: .leading) {
+                    HStack {
+                        Text(model.catalog.exercise(session.exerciseId)?.text(appLanguage).name ?? session.exerciseId)
+                        Spacer()
+                        Text(L("reps_fraction", session.correctReps, session.totalReps)).bold()
+                    }
+                    HStack {
+                        Text(session.date.formatted(date: .abbreviated, time: .shortened))
+                        Spacer()
+                        if let effort = session.painOrEffort { Text(L("pain_chip", effort)) }
+                    }
                     .font(.caption).foregroundStyle(.secondary)
+                }
             }
         }
-        .overlay {
-            if model.sessions.isEmpty { ContentUnavailableView(I("no_sessions"), systemImage: "chart.bar") }
-        }
         .navigationTitle(L("history_title"))
+    }
+}
+
+private struct StatTile: View {
+    let value: Int
+    let label: String
+
+    var body: some View {
+        VStack {
+            Text("\(value)").font(.title.bold()).monospacedDigit()
+            Text(label).font(.caption).multilineTextAlignment(.center).foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity)
     }
 }
 
