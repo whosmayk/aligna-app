@@ -87,6 +87,7 @@ final class AppModel {
         sessionStore.deleteAll(owner: uid)
         planStore.deleteAll(owner: uid)
         UserDefaults.standard.removeObject(forKey: "modeUpdatedAt")
+        ReminderScheduler().disable()
         cloud.pause(uid: nil)
         user = nil
         mode = nil

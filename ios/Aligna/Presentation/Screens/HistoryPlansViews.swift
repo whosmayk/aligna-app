@@ -62,6 +62,7 @@ struct PlansView: View {
                         set: { if $0 { model.plan.days.insert(day) } else { model.plan.days.remove(day) } }))
                 }
             }
+            ReminderSection()
             Section(L("tab_library")) {
                 ForEach(model.catalog.exercises.filter { $0.mode == model.mode }) { exercise in
                     Toggle(exercise.text(appLanguage).name, isOn: Binding(
@@ -74,5 +75,33 @@ struct PlansView: View {
             }
         }
         .navigationTitle(L("plans_title"))
+    }
+}
+
+private struct ReminderSection: View {
+    @State private var isOn = ReminderScheduler().isOn
+    @State private var hour = ReminderScheduler().hour
+    @State private var denied = false
+
+    var body: some View {
+        Section(L("reminder_title")) {
+            Toggle(L("reminder_enable_at", hour), isOn: $isOn)
+            Stepper(value: $hour, in: 0...23) { Text(String(format: "%02d:00", hour)) }
+            if denied { Text(L("reminder_rationale")).font(.footnote).foregroundStyle(.secondary) }
+        }
+        .onChange(of: isOn) { apply() }
+        .onChange(of: hour) { if isOn { apply() } }
+    }
+
+    private func apply() {
+        Task {
+            let scheduler = ReminderScheduler()
+            if isOn {
+                denied = !(await scheduler.enable(hour: hour))
+                if denied { isOn = false }
+            } else {
+                scheduler.disable()
+            }
+        }
     }
 }
