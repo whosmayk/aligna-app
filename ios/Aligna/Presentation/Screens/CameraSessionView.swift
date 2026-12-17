@@ -10,6 +10,7 @@ final class CameraSessionModel {
     var aspect: CGFloat = 0.75
     var evaluation: Evaluation?
     var reps = 0
+    var rest: RestTimer?
     var voiceOn = true
     /// Aviso temporal cuando la app baja sola a un modelo más ligero.
     var fallbackNotice = false
@@ -101,7 +102,25 @@ final class CameraSessionModel {
         voice.enabled = on
     }
 
+    func startRest() {
+        rest = RestTimer(seconds: RestPrefs.seconds)
+        voice.say(L("voice_rest"), key: "rest", minInterval: 0)
+    }
+
+    func tickRest() {
+        guard rest != nil else { return }
+        rest?.tick()
+        if rest?.isFinished == true { endRest() }
+    }
+
+    func endRest() {
+        rest = nil
+        voice.say(L("voice_go"), key: "go", minInterval: 0)
+    }
+
     private func apply(_ frame: CameraPipeline.Frame) {
+        // En el descanso no se evalúa ni se cuenta.
+        guard rest == nil else { return }
         pose = frame.pose
         aspect = frame.aspect
         let evaluation = tracker?.update(frame.pose)
@@ -181,11 +200,15 @@ struct CameraSessionView: View {
             case .aiError:
                 unavailable(L("camera_ai_unavailable"), L("camera_unavailable_hint")) {}
             case .loading, .running:
-                GeometryReader { proxy in
-                    if proxy.size.width > proxy.size.height {
-                        HStack(spacing: 0) { viewer; panel.frame(width: proxy.size.width * 0.36) }
-                    } else {
-                        VStack(spacing: 0) { viewer; panel }
+                if camera.rest != nil {
+                    restView
+                } else {
+                    GeometryReader { proxy in
+                        if proxy.size.width > proxy.size.height {
+                            HStack(spacing: 0) { viewer; panel.frame(width: proxy.size.width * 0.36) }
+                        } else {
+                            VStack(spacing: 0) { viewer; panel }
+                        }
                     }
                 }
             }
@@ -197,7 +220,8 @@ struct CameraSessionView: View {
         .task {
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(1))
-                if camera.state == .running { seconds += 1 }
+                guard camera.state == .running else { continue }
+                if camera.rest == nil { seconds += 1 } else { camera.tickRest() }
             }
         }
         .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
@@ -262,6 +286,8 @@ struct CameraSessionView: View {
                 Button(L("action_finish")) { path.append(.summary(exerciseId, camera.reps)) }
                     .buttonStyle(.borderedProminent)
             }
+            Button(L("session_rest")) { camera.startRest() }
+                .buttonStyle(.bordered)
             Toggle(camera.voice.engineOK ? L("chip_voice") : L("voice_nd"),
                    isOn: Binding(get: { camera.voiceOn && camera.voice.engineOK }, set: { camera.setVoice($0) }))
                 .disabled(!camera.voice.engineOK)
@@ -271,6 +297,30 @@ struct CameraSessionView: View {
             }
         }
         .padding()
+    }
+
+    private var restView: some View {
+        let rest = camera.rest ?? RestTimer(seconds: 5)
+        return VStack(spacing: 20) {
+            Text(L("session_rest")).font(.headline).foregroundStyle(.tint)
+            ZStack {
+                Circle().stroke(.secondary.opacity(0.25), lineWidth: 14)
+                Circle().trim(from: 0, to: rest.fraction)
+                    .stroke(.tint, style: StrokeStyle(lineWidth: 14, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                Text(Duration.seconds(rest.left), format: .time(pattern: .minuteSecond(padMinuteToLength: 2)))
+                    .font(.system(size: 52, weight: .bold)).monospacedDigit()
+            }
+            .frame(width: 240, height: 240)
+            .animation(.linear(duration: 1), value: rest.left)
+            HStack {
+                Button(L("rest_add_30")) { camera.rest?.addThirty() }.buttonStyle(.bordered)
+                Button(L("rest_continue")) { camera.endRest() }.buttonStyle(.borderedProminent)
+            }
+            Button(L("action_finish_exercise")) { path.append(.summary(exerciseId, camera.reps)) }
+        }
+        .padding()
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     private func feedback(_ evaluation: Evaluation) -> String {

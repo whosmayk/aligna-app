@@ -23,6 +23,7 @@ struct ProfileView: View {
 struct SettingsView: View {
     @Environment(AppModel.self) private var model
     @State private var quality = PoseQualityPrefs().selected
+    @State private var restSeconds = RestPrefs.seconds
 
     var body: some View {
         @Bindable var model = model
@@ -38,6 +39,9 @@ struct SettingsView: View {
                 .pickerStyle(.segmented)
                 Text(L("pose_quality_hint")).font(.footnote).foregroundStyle(.secondary)
             }
+            Section(L("rest_pick")) {
+                Stepper(value: $restSeconds, in: 15...600, step: 15) { Text(L("rest_secs", restSeconds)) }
+            }
             Section(L("settings_medical")) { Text(L("medical_disclaimer")) }
             #if DEBUG
             NavigationLink(I("pose_spike"), value: Route.poseSpike)
@@ -45,6 +49,7 @@ struct SettingsView: View {
         }
         .navigationTitle(L("settings_title"))
         .onChange(of: quality) { PoseQualityPrefs().selected = quality }
+        .onChange(of: restSeconds) { RestPrefs.seconds = restSeconds }
     }
 }
 
