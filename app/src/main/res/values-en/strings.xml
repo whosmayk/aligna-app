@@ -108,6 +108,12 @@
     <string name="profile_name_error">Invalid name or already taken</string>
     <string name="terms_title">Terms</string>
     <string name="settings_language">Language / Idioma / Idioma</string>
+    <string name="pose_quality_title">Pose quality</string>
+    <string name="pose_quality_fast">Fast</string>
+    <string name="pose_quality_balanced">Balanced</string>
+    <string name="pose_quality_max">Maximum</string>
+    <string name="pose_quality_hint">Maximum uses the heavy model (~30 MB, downloaded once). If the phone is slow, the app drops to a lighter one automatically.</string>
+    <string name="pose_quality_fallback">Low performance: switched to a lighter pose model.</string>
     <string name="settings_theme">Theme</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
@@ -257,4 +263,20 @@
     <string name="anim_close">Close</string>
     <string name="anim_hold">Hold</string>
     <string name="anim_rest">Rest</string>
+    <string name="delete_account_title">Delete account</string>
+    <string name="delete_account_warning">This action is permanent</string>
+    <string name="delete_account_details">Your account will be deleted, along with your sessions, plans, preferences, profile, rating and contact messages, both in the cloud and on this phone. They cannot be recovered.</string>
+    <string name="delete_account_password_hint">To confirm it is you, enter the password for %1$s.</string>
+    <string name="delete_account_password_label">Password</string>
+    <string name="delete_account_reset_sent">We sent you an email to reset your password. Change it and come back here.</string>
+    <string name="delete_account_confirm_title">Delete your account?</string>
+    <string name="delete_account_confirm_body">You will not be able to undo this or recover your data.</string>
+    <string name="delete_account_confirm_action">Delete permanently</string>
+    <string name="delete_account_deleting">Deleting your account…</string>
+    <string name="delete_account_done">Your account was deleted</string>
+    <string name="delete_account_error_password">Wrong password.</string>
+    <string name="delete_account_error_network">No connection. Connect to the internet and try again.</string>
+    <string name="delete_account_error_attempts">Too many attempts. Wait a few minutes.</string>
+    <string name="delete_account_error_unknown">The account could not be deleted. Try again.</string>
+    <string name="delete_account_error_partial">Cloud data was deleted, but the account is still active. Try again to finish.</string>
 </resources>

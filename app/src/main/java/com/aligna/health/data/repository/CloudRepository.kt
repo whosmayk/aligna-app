@@ -18,7 +18,7 @@ enum class SyncResult { SYNCED, QUEUED }
  */
 @Singleton
 class CloudRepository @Inject constructor() {
-    private val db by lazy { FirebaseFirestore.getInstance() }
+    private val db get() = FirebaseFirestore.getInstance()
 
     private fun currentUser(): String = FirebaseAuth.getInstance().currentUser?.uid
         ?: error("Se requiere una sesión autenticada para acceder a Firestore")

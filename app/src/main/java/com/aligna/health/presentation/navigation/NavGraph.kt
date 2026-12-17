@@ -355,6 +355,15 @@ fun AlignaNavGraph() {
                         }
                     )
                 }
+                composable(Routes.DELETE_ACCOUNT) {
+                    DeleteAccountScreen(onDeleted = {
+                        routineIds = emptyList()
+                        routineIndex = 0
+                        nav.navigate(Routes.LOGIN) {
+                            popUpTo(nav.graph.id) { inclusive = true }
+                        }
+                    })
+                }
                 composable(Routes.TERMS) { TermsScreen() }
                 composable(Routes.HELP) { HelpScreen() }
             }

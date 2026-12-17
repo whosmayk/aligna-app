@@ -60,6 +60,10 @@ class UiPrefs @Inject constructor(
         sp.edit().putString("modo_ui", m).apply()
     }
 
+    fun clearAccountData() {
+        sp.edit().remove("modo_ui").remove("ui_updated_at").apply()
+    }
+
     fun applyFromSync(lang: String, theme: String, updatedAt: Long) {
         sp.edit()
             .putString("lang", lang)

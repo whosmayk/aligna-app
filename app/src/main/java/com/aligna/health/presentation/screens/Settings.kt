@@ -66,6 +66,7 @@ fun SettingsScreen(
                         vm.setTheme(it)
                         activity?.recreate()
                     })
+                    PoseQualityCard()
                     SessionCard(degraded, onDegraded = { vm.setDegraded(it) })
                     AccountSyncCard(syncStatus)
                 }
@@ -91,7 +92,8 @@ fun SettingsScreen(
                     vm.setTheme(it)
                     activity?.recreate()
                 })
-                SessionCard(degraded, onDegraded = { vm.setDegraded(it) })
+                PoseQualityCard()
+                    SessionCard(degraded, onDegraded = { vm.setDegraded(it) })
                 AccountSyncCard(syncStatus)
                 MedicalCard()
                 AboutCard()
@@ -122,6 +124,35 @@ private fun ModeCard(modo: String?, onPick: (String) -> Unit) {
             )
             Text(
                 stringResource(R.string.mode_change_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = alignaTokens.dim,
+                modifier = Modifier.padding(top = 8.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun PoseQualityCard() {
+    val ctx = LocalContext.current
+    val prefs = remember { com.aligna.health.analysis.PoseQualityPrefs(ctx) }
+    var selected by remember { mutableStateOf(prefs.selected) }
+    val qualities = com.aligna.health.analysis.PoseQuality.entries
+    GlassCard {
+        Column(Modifier.padding(20.dp)) {
+            SectionLabel(stringResource(R.string.pose_quality_title))
+            SegmentedControl(
+                options = listOf(
+                    stringResource(R.string.pose_quality_fast),
+                    stringResource(R.string.pose_quality_balanced),
+                    stringResource(R.string.pose_quality_max)
+                ),
+                selected = setOf(qualities.indexOf(selected)),
+                onToggle = { selected = qualities[it]; prefs.selected = selected },
+                modifier = Modifier.fillMaxWidth()
+            )
+            Text(
+                stringResource(R.string.pose_quality_hint),
                 style = MaterialTheme.typography.bodySmall,
                 color = alignaTokens.dim,
                 modifier = Modifier.padding(top = 8.dp)
