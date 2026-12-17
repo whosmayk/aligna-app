@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "minLandmarks": 33,
+  "minVisibility": 0.5,
+  "codes": {
+    "noPerson": {"code": "NO_PERSON", "status": "WARN", "text": "rule_no_person"},
+    "poseUnclear": {"code": "POSE_UNCLEAR", "status": "WARN", "text": "rule_pose_unclear"},
+    "unsupported": {"code": "EXERCISE_UNSUPPORTED", "status": "WARN", "text": "rule_exercise_unsupported"}
+  },
+  "exercises": {
+    "squat": {"requires": ["kneeAngle", "torsoLean", "kneeValgusMax"], "checks": [
+      {"code": "KNEE_DEEP", "status": "WARN", "text": "rule_knee_deep", "metric": "kneeAngle", "below": 70, "arg": true},
+      {"code": "TORSO_LEAN", "status": "BAD", "text": "rule_torso", "metric": "torsoLean", "above": 45, "arg": true},
+      {"code": "KNEE_VALGUS", "status": "BAD", "text": "rule_valgus", "metric": "kneeValgusMax", "above": 0.35}
+    ]},
+    "assisted-squat": {"requires": ["kneeAngle", "torsoLean", "kneeValgusMax"], "checks": [
+      {"code": "KNEE_DEEP", "status": "WARN", "text": "rule_knee_deep", "metric": "kneeAngle", "below": 75, "arg": true},
+      {"code": "TORSO_LEAN", "status": "BAD", "text": "rule_torso", "metric": "torsoLean", "above": 50, "arg": true},
+      {"code": "KNEE_VALGUS", "status": "BAD", "text": "rule_valgus", "metric": "kneeValgusMax", "above": 0.35}
+    ]},
+    "lunge": {"requires": ["kneeAngleMin", "torsoLean", "kneeValgusMax"], "checks": [
+      {"code": "KNEE_DEEP", "status": "WARN", "text": "rule_knee_deep", "metric": "kneeAngleMin", "below": 70, "arg": true},
+      {"code": "TORSO_LEAN", "status": "BAD", "text": "rule_torso", "metric": "torsoLean", "above": 30, "arg": true},
+      {"code": "KNEE_VALGUS", "status": "BAD", "text": "rule_valgus", "metric": "kneeValgusMax", "above": 0.35}
+    ]},
+    "pushup": {"requires": ["hipAngle", "elbowAngle"], "checks": [
+      {"code": "HIP_SAG", "status": "BAD", "text": "rule_hip_sag", "metric": "hipAngle", "below": 150},
+      {"code": "HIP_HIGH", "status": "WARN", "text": "rule_plank_down", "metric": "hipAngle", "above": 175}
+    ]},
+    "shoulder-press": {"requires": ["torsoLean", "shoulderElevation"], "checks": [
+      {"code": "LEAN_BACK", "status": "WARN", "text": "rule_lean_back", "metric": "torsoLean", "above": 15, "arg": true}
+    ]},
+    "shoulder-flexion": {"requires": ["torsoLean", "shoulderElevation"], "checks": [
+      {"code": "LEAN_BACK", "status": "WARN", "text": "rule_lean_back", "metric": "torsoLean", "above": 15, "arg": true}
+    ]},
+    "shoulder-rotation": {"requires": ["torsoLean", "elbowAngle"], "checks": [
+      {"code": "LEAN_BACK", "status": "WARN", "text": "rule_lean_back", "metric": "torsoLean", "above": 45, "arg": true},
+      {"code": "ELBOW_POSITION", "status": "WARN", "text": "rule_elbow_position", "metric": "elbowAngle", "below": 65, "above": 115}
+    ]},
+    "romanian-deadlift": {"requires": ["hipAngle", "torsoLean"], "checks": [
+      {"code": "TOO_LOW", "status": "WARN", "text": "rule_too_low", "metric": "hipAngle", "below": 60}
+    ]},
+    "bent-over-row": {"requires": ["hipAngle", "elbowAngle"], "checks": [
+      {"code": "ROW_NO_HINGE", "status": "WARN", "text": "rule_hinge", "metric": "hipAngle", "above": 170},
+      {"code": "ROW_TOO_LOW", "status": "WARN", "text": "rule_too_low", "metric": "hipAngle", "below": 60},
+      {"code": "ROW_ELBOW", "status": "WARN", "text": "rule_elbow_position", "metric": "elbowAngle", "below": 45}
+    ]},
+    "plank": {"requires": ["hipAngle"], "checks": [
+      {"code": "PLANK_LOW", "status": "BAD", "text": "rule_plank_up", "metric": "hipAngle", "below": 150},
+      {"code": "PLANK_HIGH", "status": "WARN", "text": "rule_plank_down", "metric": "hipAngle", "above": 175}
+    ]},
+    "glute-bridge": {"requires": ["hipAngle"], "checks": [
+      {"code": "LOW_BRIDGE", "status": "WARN", "text": "rule_bridge", "metric": "hipAngle", "below": 140},
+      {"code": "BRIDGE_OVEREXTEND", "status": "WARN", "text": "rule_lean_back", "metric": "hipAngle", "above": 175}
+    ]},
+    "seated-knee-extension": {"requires": ["kneeAngle", "torsoLean"], "checks": [
+      {"code": "SEATED_LEAN", "status": "WARN", "text": "rule_torso", "metric": "torsoLean", "above": 25, "arg": true}
+    ]},
+    "hip-abduction": {"requires": ["torsoLean"], "checks": [
+      {"code": "HIP_ABDUCTION_LEAN", "status": "WARN", "text": "rule_torso", "metric": "torsoLean", "above": 20, "arg": true}
+    ]},
+    "heel-raises": {"requires": ["torsoLean", "footVisible"], "checks": [
+      {"code": "HEEL_RAISE_LEAN", "status": "WARN", "text": "rule_lean_back", "metric": "torsoLean", "above": 20, "arg": true}
+    ]}
+  },
+  "repCounting": {
+    "highBand": 0.7,
+    "lowBand": 0.3,
+    "comment": "progress = (metric - from) / (to - from), limitado a 0..1. gate: fuera del rango el resultado es null (o 0 con outside: zero). perSide: se cuenta cada lado por separado. plank no cuenta repeticiones.",
+    "exercises": {
+      "squat": {"metric": "kneeAngle", "from": 170, "to": 85},
+      "assisted-squat": {"metric": "kneeAngle", "from": 170, "to": 85},
+      "lunge": {"metric": "kneeAngleMin", "from": 170, "to": 85},
+      "pushup": {"metric": "elbowAngleMin", "from": 165, "to": 70, "gate": {"metric": "torsoLean", "min": 35}},
+      "bent-over-row": {"metric": "elbowAngleMin", "from": 165, "to": 70, "gate": {"metric": "hipAngle", "min": 70, "max": 165}},
+      "shoulder-press": {"metric": "shoulderElevation", "from": 20, "to": 165},
+      "shoulder-flexion": {"metric": "shoulderElevation", "from": 15, "to": 105},
+      "romanian-deadlift": {"metric": "hipAngle", "from": 175, "to": 90, "gate": {"metric": "hipAngle", "min": 65, "max": 165, "outside": "zero"}},
+      "glute-bridge": {"metric": "hipAngle", "from": 90, "to": 170},
+      "heel-raises": {"metric": "ankleAngleMax", "from": 95, "to": 145},
+      "seated-knee-extension": {"perSide": true, "metric": "kneeAngleSide", "from": 170, "to": 85},
+      "hip-abduction": {"perSide": true, "metric": "hipOutwardRatio", "from": 0.12, "to": 0.67},
+      "shoulder-rotation": {"perSide": true, "metric": "forearmOutwardRatio", "from": -0.1, "to": 0.35, "elbowFlexRange": [55, 125], "maxElbowOffsetHipWidths": 0.75}
+    }
+  }
+}

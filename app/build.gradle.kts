@@ -42,6 +42,11 @@ android {
         getByName("main").assets.srcDir("../shared")
     }
 
+    androidResources {
+        // De shared/ solo las animaciones van dentro del APK; el resto es para iOS y las pruebas.
+        ignoreAssetsPattern = "!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~:!catalog:!i18n:!rules:!golden:!README.md"
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
