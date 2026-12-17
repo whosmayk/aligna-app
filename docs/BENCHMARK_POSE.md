@@ -12,3 +12,9 @@ Hace falta un teléfono Android real (el emulador no sirve: sin cámara y CPU x8
 Respaldo automático: si tras ~3 s de calentamiento hay 5 s seguidos con < 12 FPS, la app baja un nivel y guarda un tope (se limpia al elegir calidad a mano en Ajustes).
 
 Precisión (no medida por la app): grabar el mismo clip y comparar ángulos/repeticiones contados contra conteo manual por modelo.
+
+## iPhone
+
+- **iPhone 15 Pro Max, cámara real, modelo heavy (2026-12-17):** Miguel instaló la app desde Xcode y confirmó que la sesión con cámara corre fluida con `pose_landmarker_heavy`. Es una observación a ojo, no una medición: no hay latencia, FPS ni precisión registrados.
+- Falta medir: latencia por fotograma y FPS en iPhone (la app iOS todavía no imprime estadísticas como `AlignaBench`), y comparar ángulos/repeticiones contra conteo manual.
+- En el simulador de Mac la mediana fue ~89 ms sobre una foto (CPU del simulador, no representativo de un iPhone).

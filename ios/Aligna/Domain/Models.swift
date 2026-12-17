@@ -45,4 +45,12 @@ struct WeeklyPlan: Equatable {
     var exerciseIds: [String] = []
     /// 1 = domingo, igual que Android y `Calendar.component(.weekday)`.
     var days: Set<Int> = []
+    /// Milisegundos desde 1970; gana el más reciente al sincronizar.
+    var updatedAt: Int64 = 0
+}
+
+enum Millis {
+    static func now() -> Int64 { Int64((Date().timeIntervalSince1970 * 1000).rounded()) }
+    static func date(_ value: Int64) -> Date { Date(timeIntervalSince1970: Double(value) / 1000) }
+    static func value(_ date: Date) -> Int64 { Int64((date.timeIntervalSince1970 * 1000).rounded()) }
 }

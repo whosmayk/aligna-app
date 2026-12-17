@@ -4,6 +4,7 @@ import FirebaseFirestore
 import Foundation
 
 /// Misma identidad y mismo orden de borrado que `AuthRepository` y `AccountDeletionRepository`.
+@MainActor
 final class FirebaseAuthService: AuthService {
     private static let collections = [
         "sesiones", "planes", "preferencias", "perfiles", "valoraciones", "mensajes_contacto"
@@ -133,7 +134,7 @@ final class FirebaseAuthService: AuthService {
         }
     }
 
-    static func authError(_ error: Error) -> AuthError {
+    nonisolated static func authError(_ error: Error) -> AuthError {
         if let error = error as? AuthError { return error }
         let error = error as NSError
         if error.domain == FirestoreErrorDomain {
