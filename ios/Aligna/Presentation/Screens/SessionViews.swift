@@ -22,14 +22,6 @@ struct LiveSessionView: View {
     }
 }
 
-struct CameraSessionView: View {
-    let exerciseId: String
-
-    var body: some View {
-        ContentUnavailableView(L("session_camera_ai"), systemImage: "camera", description: Text(I("camera_pending")))
-    }
-}
-
 struct SummaryView: View {
     let exerciseId: String
     let reps: Int

@@ -13,7 +13,7 @@ xcodebuild test -project ios/Aligna.xcodeproj -scheme Aligna -destination 'platf
 propios de iOS están en `Resources/IOS.xcstrings`.
 
 ## Todavía no hace
-Sincronizar sesiones y planes con Firestore, guardado en disco, cámara en vivo, voz,
+Sincronizar sesiones y planes con Firestore, guardado en disco, voz, descanso,
 recordatorios, contacto y valoración.
 
 ## Firebase
@@ -21,6 +21,14 @@ Proyecto `aligna-258c5`, el mismo de Android (correo y contraseña, con verifica
 `Aligna/Resources/GoogleService-Info.plist` **no se versiona** (el repositorio es público):
 descárgalo de la consola de Firebase (app "Aligna iOS") y déjalo en esa carpeta.
 Sin él, las compilaciones de depuración usan una cuenta de vista previa.
+
+## Sesión con cámara
+Cámara frontal + MediaPipe heavy (`liveStream`); las reglas y el conteo vienen de `shared/rules`.
+En el simulador (sin cámara), depuración admite una foto fija:
+
+```bash
+SIMCTL_CHILD_ALIGNA_CAMERA_EXERCISE=squat SIMCTL_CHILD_ALIGNA_CAMERA_IMAGE=/ruta/foto.jpg xcrun simctl launch booted com.aligna.health
+```
 
 ## MediaPipe
 Paquete oficial por Swift Package Manager (`google-ai-edge/mediapipe` 1.4.0). El modelo heavy

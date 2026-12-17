@@ -60,7 +60,7 @@ struct RoutedStack<Content: View>: View {
                     switch route {
                     case .detail(let id): ExerciseDetailView(exerciseId: id)
                     case .liveSession(let id): LiveSessionView(exerciseId: id, path: $path)
-                    case .cameraSession(let id): CameraSessionView(exerciseId: id)
+                    case .cameraSession(let id): CameraSessionView(exerciseId: id, path: $path)
                     case .summary(let id, let reps): SummaryView(exerciseId: id, reps: reps, path: $path)
                     case .profile: ProfileView()
                     case .settings: SettingsView()
