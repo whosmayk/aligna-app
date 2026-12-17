@@ -1,0 +1,6446 @@
+{
+ "sourceLanguage": "en",
+ "strings": {
+  "action_cancel": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Cancelar"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Cancel"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Cancelar"
+     }
+    }
+   }
+  },
+  "action_continue": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Continuar"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Continue"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Continuar"
+     }
+    }
+   }
+  },
+  "action_delete": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Eliminar"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Delete"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Excluir"
+     }
+    }
+   }
+  },
+  "action_finish": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Terminar"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Finish"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Concluir"
+     }
+    }
+   }
+  },
+  "action_finish_exercise": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Terminar ejercicio"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Finish exercise"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Concluir exercício"
+     }
+    }
+   }
+  },
+  "action_login": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Entrar"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sign in"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Entrar"
+     }
+    }
+   }
+  },
+  "action_logout": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Cerrar sesión"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sign out"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sair"
+     }
+    }
+   }
+  },
+  "action_register": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Crear cuenta"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Create account"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Criar conta"
+     }
+    }
+   }
+  },
+  "action_save": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Guardar"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Save"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Salvar"
+     }
+    }
+   }
+  },
+  "action_send": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Enviar"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Send"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Enviar"
+     }
+    }
+   }
+  },
+  "action_start": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Comenzar ejercicio"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Start exercise"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Iniciar exercício"
+     }
+    }
+   }
+  },
+  "anim_close": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Cierra"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Close"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Feche"
+     }
+    }
+   }
+  },
+  "anim_down": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Baja"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Down"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Desça"
+     }
+    }
+   }
+  },
+  "anim_hold": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Mantén"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Hold"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Segure"
+     }
+    }
+   }
+  },
+  "anim_open": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Abre"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Open"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Abra"
+     }
+    }
+   }
+  },
+  "anim_rest": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Descansa"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Rest"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Descanse"
+     }
+    }
+   }
+  },
+  "anim_up": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sube"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Up"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Suba"
+     }
+    }
+   }
+  },
+  "app_name": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aligna"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aligna"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aligna"
+     }
+    }
+   }
+  },
+  "app_tagline": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Muévete bien. Move well."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Move well. Muévete bien."
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Movimente-se bem. Move well."
+     }
+    }
+   }
+  },
+  "app_version": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aligna v%@"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aligna v%@"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aligna v%@"
+     }
+    }
+   }
+  },
+  "auth_bio_error": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "No se pudo verificar la biometría, intenta de nuevo"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Could not verify biometrics, try again"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Não foi possível verificar a biometria, tente de novo"
+     }
+    }
+   }
+  },
+  "auth_biometric": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Entrar con huella"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sign in with fingerprint"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Entrar com digital"
+     }
+    }
+   }
+  },
+  "auth_biometric_sub": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Usa tu huella o rostro para entrar"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Use your fingerprint or face to sign in"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Use sua digital ou rosto para entrar"
+     }
+    }
+   }
+  },
+  "auth_biometric_title": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Desbloquear Aligna"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Unlock Aligna"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Desbloquear Aligna"
+     }
+    }
+   }
+  },
+  "auth_check_verified": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ya verifiqué mi correo"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "I verified my email"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Já verifiquei meu e-mail"
+     }
+    }
+   }
+  },
+  "auth_display_name": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nombre para mostrar"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Display name"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nome de exibição"
+     }
+    }
+   }
+  },
+  "auth_email": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Correo electrónico"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Email address"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "E-mail"
+     }
+    }
+   }
+  },
+  "auth_error_email": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Escribe un correo válido"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Enter a valid email address"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Digite um e-mail válido"
+     }
+    }
+   }
+  },
+  "auth_error_empty": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Completa todos los campos"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Fill in all fields"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Preencha todos os campos"
+     }
+    }
+   }
+  },
+  "auth_error_exists": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ya existe una cuenta con ese correo"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "An account with this email already exists"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Já existe uma conta com esse e-mail"
+     }
+    }
+   }
+  },
+  "auth_error_invalid": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Correo o contraseña incorrectos"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Incorrect email or password"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "E-mail ou senha incorretos"
+     }
+    }
+   }
+  },
+  "auth_error_mismatch": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Los PIN no coinciden"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "PINs do not match"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Os PINs não coincidem"
+     }
+    }
+   }
+  },
+  "auth_error_network": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "No hay conexión. Intenta de nuevo"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "No connection. Try again"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sem conexão. Tente novamente"
+     }
+    }
+   }
+  },
+  "auth_error_password": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "La contraseña debe tener al menos 8 caracteres"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Password must be at least 8 characters"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "A senha deve ter pelo menos 8 caracteres"
+     }
+    }
+   }
+  },
+  "auth_error_pin": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "El PIN debe tener 4 dígitos"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "PIN must be 4 digits"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "O PIN deve ter 4 dígitos"
+     }
+    }
+   }
+  },
+  "auth_error_provider": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "El acceso por correo aún no está habilitado en Firebase"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Email sign-in is not enabled in Firebase yet"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "O acesso por e-mail ainda não está habilitado no Firebase"
+     }
+    }
+   }
+  },
+  "auth_error_recovery": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Datos de recuperación incorrectos"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Wrong recovery data"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Dados de recuperação incorretos"
+     }
+    }
+   }
+  },
+  "auth_error_unknown": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "No se pudo completar la operación. Intenta de nuevo"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Could not complete the request. Try again"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Não foi possível concluir. Tente novamente"
+     }
+    }
+   }
+  },
+  "auth_error_user_exists": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ese usuario ya existe"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Username already exists"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Usuário já existe"
+     }
+    }
+   }
+  },
+  "auth_forgot": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Olvidé mi contraseña"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Forgot my password"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Esqueci minha senha"
+     }
+    }
+   }
+  },
+  "auth_have_account": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "¿Ya tienes cuenta? Entra"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Have an account? Sign in"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Já tem conta? Entre"
+     }
+    }
+   }
+  },
+  "auth_new_pin": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nuevo PIN"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "New PIN"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Novo PIN"
+     }
+    }
+   }
+  },
+  "auth_no_account": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "¿Sin cuenta? Regístrate"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "No account? Sign up"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sem conta? Cadastre-se"
+     }
+    }
+   }
+  },
+  "auth_password": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Contraseña (mínimo 8 caracteres)"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Password (at least 8 characters)"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Senha (mínimo 8 caracteres)"
+     }
+    }
+   }
+  },
+  "auth_password_repeat": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Repite la contraseña"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Repeat password"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Repita a senha"
+     }
+    }
+   }
+  },
+  "auth_recovered_ok": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "PIN actualizado, entrando…"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "PIN updated, signing in…"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "PIN atualizado, entrando…"
+     }
+    }
+   }
+  },
+  "auth_recovery_hint": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Te enviaremos un enlace para restablecer la contraseña"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "We will email you a password reset link"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Enviaremos um link para redefinir a senha"
+     }
+    }
+   }
+  },
+  "auth_recovery_title": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Recuperar acceso"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Recover access"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Recuperar acesso"
+     }
+    }
+   }
+  },
+  "auth_recovery_word": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Palabra de recuperación"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Recovery word"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Palavra de recuperação"
+     }
+    }
+   }
+  },
+  "auth_resend_verification": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Reenviar correo"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Resend email"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Reenviar e-mail"
+     }
+    }
+   }
+  },
+  "auth_reset_sent": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Si la cuenta existe, recibirás un correo para restablecer la contraseña."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "If the account exists, you will receive a password reset email."
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Se a conta existir, você receberá um e-mail para redefinir a senha."
+     }
+    }
+   }
+  },
+  "auth_verification_message": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Enviamos un enlace a %1$@. Verifícalo y vuelve a Aligna."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "We sent a link to %1$@. Verify it, then return to Aligna."
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Enviamos um link para %1$@. Verifique e volte ao Aligna."
+     }
+    }
+   }
+  },
+  "auth_verification_title": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Verifica tu correo"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Verify your email"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Verifique seu e-mail"
+     }
+    }
+   }
+  },
+  "auth_welcome": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Bienvenido a Aligna"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Welcome to Aligna"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Bem-vindo ao Aligna"
+     }
+    }
+   }
+  },
+  "banner_ok": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "¡Buena técnica! Sigue así"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Great form! Keep going"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Boa técnica! Continue assim"
+     }
+    }
+   }
+  },
+  "bio_unavailable": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Biometría no disponible en este dispositivo"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Biometrics unavailable on this device"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Biometria indisponível neste dispositivo"
+     }
+    }
+   }
+  },
+  "cam_continue_no_cam": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Seguir sin cámara"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Continue without camera"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Continuar sem câmera"
+     }
+    }
+   }
+  },
+  "cam_grant": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Conceder permiso"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Grant permission"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Conceder permissão"
+     }
+    }
+   }
+  },
+  "cam_permission_body": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aligna procesa todo en tu dispositivo. Sin la cámara no hay corrección con IA."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aligna processes everything on your device. Without the camera there is no AI correction."
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "O Aligna processa tudo no seu dispositivo. Sem a câmera não há correção com IA."
+     }
+    }
+   }
+  },
+  "cam_permission_title": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Permiso de cámara"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Camera permission"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Permissão de câmera"
+     }
+    }
+   }
+  },
+  "cam_prep_body": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Apoya el teléfono a 2–3 metros, busca buena iluminación y deja visible todo tu cuerpo. Si la cámara no está disponible, podrás continuar en modo manual."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Place your phone 2–3 meters away, use good lighting and keep your whole body in view. If the camera isn’t available, you can continue in manual mode."
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Coloque o celular a 2–3 metros, use boa iluminação e mantenha o corpo inteiro visível. Se a câmera não estiver disponível, você poderá continuar no modo manual."
+     }
+    }
+   }
+  },
+  "cam_prep_continue": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Abrir cámara"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Open camera"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Abrir câmera"
+     }
+    }
+   }
+  },
+  "cam_prep_title": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Prepara tu espacio"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Set up your space"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Prepare o espaço"
+     }
+    }
+   }
+  },
+  "camera_ai_unavailable": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "No se pudo iniciar el análisis con IA."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "AI analysis couldn’t start."
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Não foi possível iniciar a análise com IA."
+     }
+    }
+   }
+  },
+  "camera_emulator_ai_notice": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "La cámara está activa; el análisis con IA requiere un teléfono físico."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Camera is active; AI analysis requires a physical phone."
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "A câmera está ativa; a análise com IA requer um telefone físico."
+     }
+    }
+   }
+  },
+  "camera_unavailable": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "No se pudo iniciar la cámara."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "The camera couldn’t start."
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Não foi possível iniciar a câmera."
+     }
+    }
+   }
+  },
+  "camera_unavailable_hint": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Revisa el permiso o continúa el ejercicio con el temporizador manual."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Check permission or continue with the manual timer."
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Verifique a permissão ou continue o exercício com o cronômetro manual."
+     }
+    }
+   }
+  },
+  "chip_demo": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Demo"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Demo"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Demo"
+     }
+    }
+   }
+  },
+  "chip_voice": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Voz"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Voice"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Voz"
+     }
+    }
+   }
+  },
+  "contact_body": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "¿Dudas o soporte? Escríbenos por tu canal favorito."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Questions or support? Reach us on your favorite channel."
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Dúvidas ou suporte? Fale conosco pelo seu canal favorito."
+     }
+    }
+   }
+  },
+  "contact_call": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Llamada"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Call"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ligação"
+     }
+    }
+   }
+  },
+  "contact_delete": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "eliminar"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "delete"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "excluir"
+     }
+    }
+   }
+  },
+  "contact_delete_error": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "No se pudo eliminar el mensaje"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Could not delete the message"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Não foi possível excluir a mensagem"
+     }
+    }
+   }
+  },
+  "contact_email": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Correo electrónico"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Email"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "E-mail"
+     }
+    }
+   }
+  },
+  "contact_message": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tu mensaje"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Your message"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sua mensagem"
+     }
+    }
+   }
+  },
+  "contact_mine": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Mis mensajes"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "My messages"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Minhas mensagens"
+     }
+    }
+   }
+  },
+  "contact_no_app": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "No hay aplicación para abrir este enlace"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "No app available to open this link"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nenhum aplicativo para abrir este link"
+     }
+    }
+   }
+  },
+  "contact_sent": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Mensaje guardado ✓"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Message saved ✓"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Mensagem salva ✓"
+     }
+    }
+   }
+  },
+  "contact_sms": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Mensaje de texto"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Text message"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Mensagem de texto"
+     }
+    }
+   }
+  },
+  "contact_title": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Contacto"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Contact"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Contato"
+     }
+    }
+   }
+  },
+  "contact_whatsapp": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "WhatsApp"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "WhatsApp"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "WhatsApp"
+     }
+    }
+   }
+  },
+  "contact_whatsapp_required": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Para contactar por WhatsApp, necesitas tener WhatsApp instalado."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "To contact us on WhatsApp, install WhatsApp first."
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Para entrar em contato pelo WhatsApp, instale o WhatsApp."
+     }
+    }
+   }
+  },
+  "delete_account_confirm_action": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Eliminar definitivamente"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Delete permanently"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Excluir definitivamente"
+     }
+    }
+   }
+  },
+  "delete_account_confirm_body": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "No podrás deshacerlo ni recuperar tus datos."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "You will not be able to undo this or recover your data."
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Não será possível desfazer nem recuperar seus dados."
+     }
+    }
+   }
+  },
+  "delete_account_confirm_title": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "¿Eliminar tu cuenta?"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Delete your account?"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Excluir sua conta?"
+     }
+    }
+   }
+  },
+  "delete_account_deleting": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Eliminando tu cuenta…"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Deleting your account…"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Excluindo sua conta…"
+     }
+    }
+   }
+  },
+  "delete_account_details": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Se borrarán tu cuenta y, en la nube y en este teléfono, tus sesiones, planes, preferencias, perfil, valoración y mensajes de contacto. No se pueden recuperar."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Your account will be deleted, along with your sessions, plans, preferences, profile, rating and contact messages, both in the cloud and on this phone. They cannot be recovered."
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sua conta será excluída, junto com suas sessões, planos, preferências, perfil, avaliação e mensagens de contato, na nuvem e neste telefone. Não será possível recuperá-los."
+     }
+    }
+   }
+  },
+  "delete_account_done": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tu cuenta se eliminó"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Your account was deleted"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sua conta foi excluída"
+     }
+    }
+   }
+  },
+  "delete_account_error_attempts": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Demasiados intentos. Espera unos minutos."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Too many attempts. Wait a few minutes."
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Muitas tentativas. Aguarde alguns minutos."
+     }
+    }
+   }
+  },
+  "delete_account_error_network": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sin conexión. Conéctate a internet y vuelve a intentarlo."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "No connection. Connect to the internet and try again."
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sem conexão. Conecte-se à internet e tente novamente."
+     }
+    }
+   }
+  },
+  "delete_account_error_partial": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Se borraron datos en la nube, pero la cuenta sigue activa. Vuelve a intentarlo para terminar."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Cloud data was deleted, but the account is still active. Try again to finish."
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Os dados na nuvem foram apagados, mas a conta continua ativa. Tente novamente para concluir."
+     }
+    }
+   }
+  },
+  "delete_account_error_password": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Contraseña incorrecta."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Wrong password."
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Senha incorreta."
+     }
+    }
+   }
+  },
+  "delete_account_error_unknown": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "No se pudo eliminar la cuenta. Vuelve a intentarlo."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "The account could not be deleted. Try again."
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Não foi possível excluir a conta. Tente novamente."
+     }
+    }
+   }
+  },
+  "delete_account_password_hint": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Para confirmar que eres tú, escribe la contraseña de %1$@."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "To confirm it is you, enter the password for %1$@."
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Para confirmar que é você, digite a senha de %1$@."
+     }
+    }
+   }
+  },
+  "delete_account_password_label": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Contraseña"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Password"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Senha"
+     }
+    }
+   }
+  },
+  "delete_account_reset_sent": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Te enviamos un correo para restablecer tu contraseña. Cámbiala y vuelve aquí."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "We sent you an email to reset your password. Change it and come back here."
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Enviamos um e-mail para redefinir sua senha. Altere-a e volte aqui."
+     }
+    }
+   }
+  },
+  "delete_account_title": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Eliminar cuenta"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Delete account"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Excluir conta"
+     }
+    }
+   }
+  },
+  "delete_account_warning": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Esta acción es permanente"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "This action is permanent"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Esta ação é permanente"
+     }
+    }
+   }
+  },
+  "delete_confirm_body": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Esta acción no se puede deshacer."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "This cannot be undone."
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Isso não pode ser desfeito."
+     }
+    }
+   }
+  },
+  "delete_confirm_title": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "¿Eliminar mensaje?"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Delete message?"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Excluir mensagem?"
+     }
+    }
+   }
+  },
+  "detail_ai_errors": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Errores que detecta la IA"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Errors detected by AI"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Erros detectados pela IA"
+     }
+    }
+   }
+  },
+  "detail_desc": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Descripción"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Description"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Descrição"
+     }
+    }
+   }
+  },
+  "detail_key_points": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Puntos clave de técnica"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Key technique points"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Pontos-chave da técnica"
+     }
+    }
+   }
+  },
+  "disclaimer_ok": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Entiendo"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Got it"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Entendi"
+     }
+    }
+   }
+  },
+  "disclaimer_title": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aviso importante"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Important notice"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aviso importante"
+     }
+    }
+   }
+  },
+  "empty_history": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aún no hay sesiones. Completa tu primer ejercicio y aparecerá aquí."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "No sessions yet. Complete your first exercise and it will show here."
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ainda sem sessões. Conclua seu primeiro exercício e aparecerá aqui."
+     }
+    }
+   }
+  },
+  "empty_plan": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sin ejercicios hoy. Crea tu plan semanal o explora la biblioteca."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "No exercises today. Create your weekly plan or explore the library."
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sem exercícios hoje. Crie seu plano semanal ou explore a biblioteca."
+     }
+    }
+   }
+  },
+  "empty_plan_today": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aún no tienes un plan semanal. Crea uno para organizar tus ejercicios."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "You don't have a weekly plan yet. Create one to organize your exercises."
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Você ainda não tem um plano semanal. Crie um para organizar seus exercícios."
+     }
+    }
+   }
+  },
+  "exercise_exit_cancel": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Seguir con el ejercicio"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Continue exercise"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Continuar exercício"
+     }
+    }
+   }
+  },
+  "exercise_exit_confirm": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sí, salir"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Yes, leave"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sim, sair"
+     }
+    }
+   }
+  },
+  "exercise_exit_message": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Si sales ahora, perderás el progreso de este ejercicio. La sesión no se guardará."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "If you leave now, you will lose this exercise’s progress. The session will not be saved."
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Se sair agora, você perderá o progresso deste exercício. A sessão não será salva."
+     }
+    }
+   }
+  },
+  "exercise_exit_title": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "¿Salir del ejercicio?"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Leave the exercise?"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sair do exercício?"
+     }
+    }
+   }
+  },
+  "filter_all": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Todo"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "All"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tudo"
+     }
+    }
+   }
+  },
+  "filter_all_levels": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Todos"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "All"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Todos"
+     }
+    }
+   }
+  },
+  "footer_note": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Feedback de técnica, no diagnósticos médicos."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Technique feedback, not medical diagnoses."
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Feedback de técnica, não diagnósticos médicos."
+     }
+    }
+   }
+  },
+  "help_1": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "• Coloca el móvil a 2–3 m con buena luz."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "• Place your phone 2–3 m away with good light."
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "• Coloque o celular a 2–3 m com boa luz."
+     }
+    }
+   }
+  },
+  "help_2": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "• Mantén el cuerpo completo visible."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "• Keep your full body visible."
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "• Mantenha o corpo inteiro visível."
+     }
+    }
+   }
+  },
+  "help_3": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "• Si la IA no te ve, usa el modo manual."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "• If the AI can't see you, use manual mode."
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "• Se a IA não vê você, use o modo manual."
+     }
+    }
+   }
+  },
+  "help_title": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ayuda rápida"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Quick help"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ajuda rápida"
+     }
+    }
+   }
+  },
+  "history_title": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Historial y estadísticas"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "History and stats"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Histórico e estatísticas"
+     }
+    }
+   }
+  },
+  "home_active_plan": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Plan activo"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Active plan"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Plano ativo"
+     }
+    }
+   }
+  },
+  "home_active_plan_exercises": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%1$d ejercicios en la semana"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%1$d exercises this week"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%1$d exercícios na semana"
+     }
+    }
+   }
+  },
+  "home_continue_plan": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Continuar plan"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Continue plan"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Continuar plano"
+     }
+    }
+   }
+  },
+  "home_create_plan": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Crear mi plan"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Create my plan"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Criar meu plano"
+     }
+    }
+   }
+  },
+  "home_how_1": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "1. Mira la animación del ejercicio"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "1. Watch the exercise animation"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "1. Veja a animação do exercício"
+     }
+    }
+   }
+  },
+  "home_how_2": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "2. Ejecútalo frente a la cámara"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "2. Perform it in front of the camera"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "2. Execute-o em frente à câmera"
+     }
+    }
+   }
+  },
+  "home_how_3": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "3. Recibe corrección en tiempo real y guarda tu sesión"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "3. Get real-time correction and save your session"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "3. Receba correção em tempo real e salve sua sessão"
+     }
+    }
+   }
+  },
+  "home_how_title": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Cómo funciona"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "How it works"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Como funciona"
+     }
+    }
+   }
+  },
+  "home_next_training": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Próximo entrenamiento: %1$@"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Next workout: %1$@"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Próximo treino: %1$@"
+     }
+    }
+   }
+  },
+  "home_next_training_today": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Próximo entrenamiento: hoy"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Next workout: today"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Próximo treino: hoje"
+     }
+    }
+   }
+  },
+  "home_no_training_days": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aún no hay días de entrenamiento seleccionados."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "No workout days have been selected yet."
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nenhum dia de treino foi selecionado."
+     }
+    }
+   }
+  },
+  "home_no_training_today": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Hoy no tienes ejercicios programados en tu plan."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "You don't have exercises scheduled in your plan today."
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Você não tem exercícios programados no seu plano para hoje."
+     }
+    }
+   }
+  },
+  "home_open_library": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Abrir biblioteca"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Open library"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Abrir biblioteca"
+     }
+    }
+   }
+  },
+  "home_plan_today": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Plan de hoy"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Today's plan"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Plano de hoje"
+     }
+    }
+   }
+  },
+  "home_start_routine": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Iniciar rutina de hoy"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Start today’s routine"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Iniciar rotina de hoje"
+     }
+    }
+   }
+  },
+  "home_streak": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Racha"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Streak"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sequência"
+     }
+    }
+   }
+  },
+  "home_view_plan": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ver plan"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "View plan"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ver plano"
+     }
+    }
+   }
+  },
+  "issues_count": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%d avisos"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%d warnings"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%d avisos"
+     }
+    }
+   }
+  },
+  "lang_en": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "English"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "English"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "English"
+     }
+    }
+   }
+  },
+  "lang_es": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Español"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Español"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Español"
+     }
+    }
+   }
+  },
+  "lang_pt": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Português"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Português"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Português"
+     }
+    }
+   }
+  },
+  "level_n": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nivel %d"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Level %d"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nível %d"
+     }
+    }
+   }
+  },
+  "library_title": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Biblioteca"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Library"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Biblioteca"
+     }
+    }
+   }
+  },
+  "medical_disclaimer": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aligna ofrece feedback de técnica, no diagnósticos médicos. Consulta a un profesional de la salud ante dolor o lesión. / Technique feedback only, not medical advice."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aligna provides technique feedback, not medical diagnoses. Consult a health professional in case of pain or injury."
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "O Aligna oferece feedback de técnica, não diagnósticos médicos. Consulte um profissional de saúde em caso de dor ou lesão."
+     }
+    }
+   }
+  },
+  "mode_change_hint": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Puedes cambiarlo cuando quieras desde Ajustes."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "You can change it anytime in Settings."
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Você pode trocar quando quiser em Ajustes."
+     }
+    }
+   }
+  },
+  "mode_pick": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Elige tu modo"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Choose your mode"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Escolha seu modo"
+     }
+    }
+   }
+  },
+  "mode_rehab": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Rehabilitación"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Rehabilitation"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Reabilitação"
+     }
+    }
+   }
+  },
+  "mode_rehab_desc": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Movilidad, recuperación y control del dolor"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Mobility, recovery and pain control"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Mobilidade, recuperação e controle da dor"
+     }
+    }
+   }
+  },
+  "mode_short_rehab": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Rehab"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Rehab"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Reab"
+     }
+    }
+   }
+  },
+  "mode_short_training": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Entreno"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Training"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Treino"
+     }
+    }
+   }
+  },
+  "mode_training": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Entrenamiento"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Training"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Treinamento"
+     }
+    }
+   }
+  },
+  "mode_training_desc": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Fuerza, hipertrofia y movilidad"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Strength, hypertrophy and mobility"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Força, hipertrofia e mobilidade"
+     }
+    }
+   }
+  },
+  "nav_cd_back": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "atrás"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "back"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "voltar"
+     }
+    }
+   }
+  },
+  "notif_text": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Toca para abrir tu plan de hoy. Muévete bien. Move well."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tap to open today's plan. Move well."
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Toque para abrir seu plano de hoje. Movimente-se bem."
+     }
+    }
+   }
+  },
+  "notif_title": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aligna — hora de moverte bien"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aligna — time to move well"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aligna — hora de se movimentar bem"
+     }
+    }
+   }
+  },
+  "ob_bullet_1": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Demostración animada de cada ejercicio"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Animated demo for every exercise"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Demonstração animada de cada exercício"
+     }
+    }
+   }
+  },
+  "ob_bullet_2": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Corrección con IA en tu dispositivo"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "AI correction on your device"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Correção com IA no seu dispositivo"
+     }
+    }
+   }
+  },
+  "ob_bullet_3": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Privado y offline — nada sale de tu móvil"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Private and offline — nothing leaves your phone"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Privado e offline — nada sai do seu celular"
+     }
+    }
+   }
+  },
+  "onboarding_body": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Mira la demostración animada, ejecuta frente a la cámara y recibe corrección en tiempo real. Todo 100% en tu dispositivo, sin internet."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Watch the animated demo, perform in front of the camera and get real-time correction. Everything 100% on your device, no internet needed."
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Veja a demonstração animada, execute em frente à câmera e receba correção em tempo real. Tudo 100% no seu dispositivo, sem internet."
+     }
+    }
+   }
+  },
+  "onboarding_camera_tip": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Coloca el móvil a 2–3 m, con buena luz y tu cuerpo completo visible."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Place your phone 2–3 m away, with good light and your full body visible."
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Coloque o celular a 2–3 m, com boa luz e o corpo inteiro visível."
+     }
+    }
+   }
+  },
+  "onboarding_title": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Entrena con técnica perfecta"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Train with perfect form"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Treine com técnica perfeita"
+     }
+    }
+   }
+  },
+  "pain_chip": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "dolor %d/10"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "pain %d/10"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "dor %d/10"
+     }
+    }
+   }
+  },
+  "plan_active": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Plan activo: %@"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Active plan: %@"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Plano ativo: %@"
+     }
+    }
+   }
+  },
+  "plan_active_title": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Plan activo"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Active plan"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Plano ativo"
+     }
+    }
+   }
+  },
+  "plan_create_hint": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Elige al menos un ejercicio y los días en que quieres entrenar."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Choose at least one exercise and the days you want to train."
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Escolha pelo menos um exercício e os dias em que quer treinar."
+     }
+    }
+   }
+  },
+  "plan_days": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Días de entrenamiento"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Training days"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Dias de treino"
+     }
+    }
+   }
+  },
+  "plan_edit_hint": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Estás editando el plan activo. Guarda para aplicar los cambios."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "You’re editing the active plan. Save to apply your changes."
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Você está editando o plano ativo. Salve para aplicar as alterações."
+     }
+    }
+   }
+  },
+  "plan_exercises": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ejercicios del plan"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Plan exercises"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Exercícios do plano"
+     }
+    }
+   }
+  },
+  "plan_no_active_body": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Todavía no has creado un plan. Elige ejercicios y días para organizar tu semana."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "You haven't created a plan yet. Choose exercises and days to organize your week."
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Você ainda não criou um plano. Escolha exercícios e dias para organizar sua semana."
+     }
+    }
+   }
+  },
+  "plan_no_active_title": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sin plan activo"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "No active plan"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nenhum plano ativo"
+     }
+    }
+   }
+  },
+  "plan_no_days": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sin días seleccionados"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "No days selected"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nenhum dia selecionado"
+     }
+    }
+   }
+  },
+  "plan_no_exercises": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sin ejercicios guardados"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "No saved exercises"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nenhum exercício salvo"
+     }
+    }
+   }
+  },
+  "plan_none": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ninguno"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "none"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "nenhum"
+     }
+    }
+   }
+  },
+  "plan_save": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Guardar plan"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Save plan"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Salvar plano"
+     }
+    }
+   }
+  },
+  "plan_save_changes": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Guardar cambios"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Save changes"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Salvar alterações"
+     }
+    }
+   }
+  },
+  "plan_save_error": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "No se pudo guardar el plan. Inténtalo de nuevo."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "The plan couldn’t be saved. Try again."
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Não foi possível salvar o plano. Tente novamente."
+     }
+    }
+   }
+  },
+  "plan_saved": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Plan guardado ✓"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Plan saved ✓"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Plano salvo ✓"
+     }
+    }
+   }
+  },
+  "plan_selection_required": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Selecciona al menos un ejercicio y un día para guardar."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Select at least one exercise and one day to save."
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Selecione pelo menos um exercício e um dia para salvar."
+     }
+    }
+   }
+  },
+  "plans_title": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Plan semanal"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Weekly plan"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Plano semanal"
+     }
+    }
+   }
+  },
+  "pose_quality_balanced": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Equilibrado"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Balanced"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Equilibrado"
+     }
+    }
+   }
+  },
+  "pose_quality_fallback": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Rendimiento bajo: cambiamos a un modelo de pose más ligero."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Low performance: switched to a lighter pose model."
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Desempenho baixo: mudamos para um modelo de pose mais leve."
+     }
+    }
+   }
+  },
+  "pose_quality_fast": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Rápido"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Fast"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Rápido"
+     }
+    }
+   }
+  },
+  "pose_quality_hint": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Máximo usa el modelo heavy (~30 MB, se descarga una vez). Si el teléfono va lento, la app baja sola a uno más ligero."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Maximum uses the heavy model (~30 MB, downloaded once). If the phone is slow, the app drops to a lighter one automatically."
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Máximo usa o modelo heavy (~30 MB, baixado uma vez). Se o celular ficar lento, o app muda sozinho para um mais leve."
+     }
+    }
+   }
+  },
+  "pose_quality_max": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Máximo"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Maximum"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Máximo"
+     }
+    }
+   }
+  },
+  "pose_quality_title": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Calidad de la pose"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Pose quality"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Qualidade da pose"
+     }
+    }
+   }
+  },
+  "profile_member_since": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Miembro desde"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Member since"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Membro desde"
+     }
+    }
+   }
+  },
+  "profile_name": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nombre"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Name"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nome"
+     }
+    }
+   }
+  },
+  "profile_name_error": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nombre no válido o ya en uso"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Invalid name or already taken"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nome inválido ou já em uso"
+     }
+    }
+   }
+  },
+  "profile_open": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Abrir perfil"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Open profile"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Abrir perfil"
+     }
+    }
+   }
+  },
+  "profile_saved": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nombre guardado ✓"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Name saved ✓"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nome salvo ✓"
+     }
+    }
+   }
+  },
+  "profile_sessions": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sesiones completadas"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Completed sessions"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sessões concluídas"
+     }
+    }
+   }
+  },
+  "profile_sync": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sincronizar perfil en la nube"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sync profile to cloud"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sincronizar perfil na nuvem"
+     }
+    }
+   }
+  },
+  "profile_synced": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Perfil sincronizado ✓"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Profile synced ✓"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Perfil sincronizado ✓"
+     }
+    }
+   }
+  },
+  "profile_title": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Perfil del usuario"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "User profile"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Perfil do usuário"
+     }
+    }
+   }
+  },
+  "racha_label": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "días en racha"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "day streak"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "dias em sequência"
+     }
+    }
+   }
+  },
+  "rate_body": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "¿Te ayuda Aligna? Tu valoración nos mejora."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Does Aligna help you? Your rating makes us better."
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "O Aligna ajuda você? Sua avaliação nos melhora."
+     }
+    }
+   }
+  },
+  "rate_thanks": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "¡Gracias por tu valoración!"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Thanks for your rating!"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Obrigado pela sua avaliação!"
+     }
+    }
+   }
+  },
+  "rate_title": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Valora la app"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Rate the app"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Avalie o app"
+     }
+    }
+   }
+  },
+  "reminder_enable_at": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Activar (%d:00)"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Enable (%d:00)"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ativar (%d:00)"
+     }
+    }
+   }
+  },
+  "reminder_rationale": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Concede el permiso de notificaciones para recibir tu recordatorio."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Grant notification permission to receive your reminder."
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Conceda a permissão de notificações para receber seu lembrete."
+     }
+    }
+   }
+  },
+  "reminder_title": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Recordatorio diario"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Daily reminder"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Lembrete diário"
+     }
+    }
+   }
+  },
+  "reps_fraction": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%1$d/%2$d reps"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%1$d/%2$d reps"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%1$d/%2$d reps"
+     }
+    }
+   }
+  },
+  "reps_ia_count": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Reps IA: %d"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "AI reps: %d"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Reps IA: %d"
+     }
+    }
+   }
+  },
+  "rest_add_30": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "+30 s"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "+30 s"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "+30 s"
+     }
+    }
+   }
+  },
+  "rest_continue": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Continuar"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Continue"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Continuar"
+     }
+    }
+   }
+  },
+  "rest_custom": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Personalizado"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Custom"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Personalizado"
+     }
+    }
+   }
+  },
+  "rest_pick": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Elige la duración del descanso"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Choose rest duration"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Escolha a duração do descanso"
+     }
+    }
+   }
+  },
+  "rest_secs": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%d s"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%d s"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%d s"
+     }
+    }
+   }
+  },
+  "rest_start": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Empezar descanso"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Start rest"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Começar descanso"
+     }
+    }
+   }
+  },
+  "routine_progress": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ejercicio %1$d de %2$d"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Exercise %1$d of %2$d"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Exercício %1$d de %2$d"
+     }
+    }
+   }
+  },
+  "rule_bridge": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sube más la cadera"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Raise your hips higher"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Suba mais o quadril"
+     }
+    }
+   }
+  },
+  "rule_elbow_position": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Mantén el codo controlado y cerca del cuerpo."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Keep your elbow controlled and close to your body."
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Mantenha o cotovelo controlado e próximo ao corpo."
+     }
+    }
+   }
+  },
+  "rule_exercise_unsupported": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "El conteo automático no está disponible para este movimiento."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Automatic rep counting is not available for this movement."
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "A contagem automática não está disponível para este movimento."
+     }
+    }
+   }
+  },
+  "rule_hinge": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Bisagra la cadera hacia atrás"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Hinge your hips back"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Dobre o quadril para trás"
+     }
+    }
+   }
+  },
+  "rule_hip_sag": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Cadera alineada, no la hundas"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Keep hips level, don't sag"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Quadril alinhado, não desça"
+     }
+    }
+   }
+  },
+  "rule_knee_deep": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "No bajes tanto (rodilla %d°)"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Don’t go so low (knee %d°)"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Não desça tanto (joelho %d°)"
+     }
+    }
+   }
+  },
+  "rule_lean_back": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "No te inclines atrás (%d°)"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Don't lean back (%d°)"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Não se incline para trás (%d°)"
+     }
+    }
+   }
+  },
+  "rule_no_person": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Colócate frente a la cámara con el cuerpo completo visible"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Face the camera with your full body visible"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Fique em frente à câmera com o corpo inteiro visível"
+     }
+    }
+   }
+  },
+  "rule_plank_down": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Baja un poco la cadera"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Lower your hips a bit"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Desça um pouco o quadril"
+     }
+    }
+   }
+  },
+  "rule_plank_up": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sube la cadera, cuerpo recto"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Raise your hips, straight body"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Suba o quadril, corpo reto"
+     }
+    }
+   }
+  },
+  "rule_pose_unclear": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "No veo las articulaciones necesarias. Aléjate y muestra el cuerpo completo."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "I can’t see the joints needed. Step back and show your full body."
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Não consigo ver as articulações necessárias. Afaste-se e mostre o corpo inteiro."
+     }
+    }
+   }
+  },
+  "rule_too_low": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "No bajes de más, espalda neutra"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Don't go too low, neutral spine"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Não desça demais, coluna neutra"
+     }
+    }
+   }
+  },
+  "rule_torso": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Endereza el torso (%d°)"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Straighten your torso (%d°)"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Endireite o tronco (%d°)"
+     }
+    }
+   }
+  },
+  "rule_valgus": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Rodillas hacia fuera, siguen al pie"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Push knees out, track over feet"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Joelhos para fora, seguem o pé"
+     }
+    }
+   }
+  },
+  "saved_ok": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Guardado ✓"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saved ✓"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Salvo ✓"
+     }
+    }
+   }
+  },
+  "search_exercise": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Buscar ejercicio"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Search exercises"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Buscar exercício"
+     }
+    }
+   }
+  },
+  "session_camera_ai": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Usar cámara + IA"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Use camera + AI"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Usar câmera + IA"
+     }
+    }
+   }
+  },
+  "session_manual": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sesión manual"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Manual session"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sessão manual"
+     }
+    }
+   }
+  },
+  "session_manual_btn": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Usar modo manual"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Use manual mode"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Usar modo manual"
+     }
+    }
+   }
+  },
+  "session_manual_hint": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sigue la animación y el cronómetro a tu ritmo."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Follow the animation and timer at your own pace."
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Siga a animação e o cronômetro no seu ritmo."
+     }
+    }
+   }
+  },
+  "session_no_ai": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Modo sin IA activo"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "No-AI mode on"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Modo sem IA ativo"
+     }
+    }
+   }
+  },
+  "session_no_ai_hint": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Desactívalo en Ajustes o usa el modo manual con animación + timer."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Turn it off in Settings or use manual mode with animation + timer."
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Desative em Ajustes ou use o modo manual com animação + timer."
+     }
+    }
+   }
+  },
+  "session_plank_time": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tiempo de plancha"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Plank time"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tempo de prancha"
+     }
+    }
+   }
+  },
+  "session_rep_add": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Agregar una repetición correcta"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Add one correct repetition"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Adicionar uma repetição correta"
+     }
+    }
+   }
+  },
+  "session_rep_remove": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Quitar una repetición correcta"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Remove one correct repetition"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Remover uma repetição correta"
+     }
+    }
+   }
+  },
+  "session_reps_ok": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Reps correctas"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Correct reps"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Reps corretas"
+     }
+    }
+   }
+  },
+  "session_rest": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Descansar"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Rest"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Descansar"
+     }
+    }
+   }
+  },
+  "settings_about": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Acerca de"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "About"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sobre"
+     }
+    }
+   }
+  },
+  "settings_degraded": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Modo sin IA (solo animación + timer)"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "No-AI mode (animation + timer only)"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Modo sem IA (só animação + timer)"
+     }
+    }
+   }
+  },
+  "settings_language": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Idioma / Language / Idioma"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Language / Idioma / Idioma"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Idioma / Language / Idioma"
+     }
+    }
+   }
+  },
+  "settings_medical": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aviso médico"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Medical notice"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aviso médico"
+     }
+    }
+   }
+  },
+  "settings_session": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sesión"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Session"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sessão"
+     }
+    }
+   }
+  },
+  "settings_theme": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tema"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Theme"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tema"
+     }
+    }
+   }
+  },
+  "settings_title": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ajustes"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Settings"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ajustes"
+     }
+    }
+   }
+  },
+  "stat_reps": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Reps OK"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "OK reps"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Reps OK"
+     }
+    }
+   }
+  },
+  "stat_sessions": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sesiones"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sessions"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sessões"
+     }
+    }
+   }
+  },
+  "stat_week": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Últimos 7 días"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Last 7 days"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Últimos 7 dias"
+     }
+    }
+   }
+  },
+  "summary_pain": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Dolor / esfuerzo (1–10)"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Pain / effort (1–10)"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Dor / esforço (1–10)"
+     }
+    }
+   }
+  },
+  "summary_reps": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%1$d repeticiones correctas · %2$@"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%1$d correct reps · %2$@"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%1$d repetições corretas · %2$@"
+     }
+    }
+   }
+  },
+  "summary_title": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Resumen de sesión"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Session summary"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Resumo da sessão"
+     }
+    }
+   }
+  },
+  "sync_checking": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Comprobando conexión…"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Checking connection…"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Verificando conexão…"
+     }
+    }
+   }
+  },
+  "sync_data_scope": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Con tu cuenta, las sesiones (incluido dolor/esfuerzo), el plan y las preferencias de modo, descanso, idioma y tema se guardan localmente y se sincronizan con Firebase. El perfil, mensajes y valoraciones también se guardan en la nube. Las imágenes de la cámara no se envían."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "With an account, sessions (including pain/effort), your plan, and mode, rest, language and theme settings are saved locally and synced to Firebase. Your profile, messages and ratings are also stored in the cloud. Camera images are not uploaded."
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Com uma conta, sessões (incluindo dor/esforço), plano e preferências de modo, descanso, idioma e tema são salvos localmente e sincronizados com o Firebase. Perfil, mensagens e avaliações também ficam na nuvem. Imagens da câmera não são enviadas."
+     }
+    }
+   }
+  },
+  "sync_offline": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sin conexión. Los cambios quedan guardados en este dispositivo."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Offline. Changes are saved on this device."
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sem conexão. As alterações ficam salvas neste dispositivo."
+     }
+    }
+   }
+  },
+  "sync_offline_pending": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sin conexión. Hay cambios pendientes de sincronizar."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Offline. Some changes are waiting to sync."
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sem conexão. Há alterações aguardando sincronização."
+     }
+    }
+   }
+  },
+  "sync_pending": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sincronizando cambios…"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Syncing changes…"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sincronizando alterações…"
+     }
+    }
+   }
+  },
+  "sync_problem": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "No se pudo consultar la sincronización."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Couldn’t check sync status."
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Não foi possível verificar a sincronização."
+     }
+    }
+   }
+  },
+  "sync_queued": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Guardado en el dispositivo, se sincronizará automáticamente."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Saved on device, will sync automatically."
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Salvo no dispositivo, será sincronizado automaticamente."
+     }
+    }
+   }
+  },
+  "sync_title": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sincronización de la cuenta"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Account sync"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sincronização da conta"
+     }
+    }
+   }
+  },
+  "sync_up_to_date": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Todo está sincronizado."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Everything is synced."
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tudo está sincronizado."
+     }
+    }
+   }
+  },
+  "tab_history": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Historial"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "History"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Histórico"
+     }
+    }
+   }
+  },
+  "tab_home": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Inicio"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Home"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Início"
+     }
+    }
+   }
+  },
+  "tab_library": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ejercicios"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Exercises"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Exercícios"
+     }
+    }
+   }
+  },
+  "tab_plans": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Plan"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Plan"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Plano"
+     }
+    }
+   }
+  },
+  "tab_settings": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ajustes"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Settings"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ajustes"
+     }
+    }
+   }
+  },
+  "terms_1": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "1. Aligna da feedback de técnica, no diagnósticos."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "1. Aligna gives technique feedback, not diagnoses."
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "1. O Aligna dá feedback de técnica, não diagnósticos."
+     }
+    }
+   }
+  },
+  "terms_2": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "2. Tus sesiones (incluido dolor/esfuerzo), plan semanal y preferencias de modo, descanso, idioma y tema se guardan primero en el dispositivo y se sincronizan con Firebase al usar una cuenta."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "2. Your sessions (including pain/effort), weekly plan, and mode, rest, language and theme settings are saved on your device first and synced to Firebase when you use an account."
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "2. Suas sessões (incluindo dor/esforço), plano semanal e preferências de modo, descanso, idioma e tema são salvos primeiro no dispositivo e sincronizados com o Firebase ao usar uma conta."
+     }
+    }
+   }
+  },
+  "terms_3": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "3. El perfil, mensajes de contacto y valoraciones también se sincronizan con Firebase."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "3. Your profile, contact messages and ratings are also synced to Firebase."
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "3. Seu perfil, mensagens de contato e avaliações também são sincronizados com o Firebase."
+     }
+    }
+   }
+  },
+  "terms_4": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "4. La cámara se procesa en el dispositivo con MediaPipe; las imágenes y el video no se envían a la nube."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "4. Camera processing runs on-device with MediaPipe; images and video are not uploaded."
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "4. O processamento da câmera é feito no dispositivo com MediaPipe; imagens e vídeos não são enviados."
+     }
+    }
+   }
+  },
+  "terms_5": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "5. Ante dolor o lesión, consulta a un profesional de la salud."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "5. In case of pain or injury, consult a health professional."
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "5. Em caso de dor ou lesão, consulte um profissional de saúde."
+     }
+    }
+   }
+  },
+  "terms_6": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "6. Licencia de uso: Aligna se entrega como proyecto académico; las animaciones de ejercicios son propias de Aligna."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "6. License: Aligna is delivered as an academic project; the exercise animations are Aligna's own."
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "6. Licença de uso: o Aligna é entregue como projeto acadêmico; as animações dos exercícios são próprias do Aligna."
+     }
+    }
+   }
+  },
+  "terms_title": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Términos"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Terms"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Termos"
+     }
+    }
+   }
+  },
+  "theme_dark": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Oscuro"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Dark"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Escuro"
+     }
+    }
+   }
+  },
+  "theme_light": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Claro"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Light"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Claro"
+     }
+    }
+   }
+  },
+  "theme_system": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Automático (sistema)"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Automatic (system)"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Automático (sistema)"
+     }
+    }
+   }
+  },
+  "voice_first": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "¡Primera repetición! Sigue así"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "First rep! Keep going"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Primeira repetição! Continue assim"
+     }
+    }
+   }
+  },
+  "voice_go": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "¡Se acabó el descanso, a entrenar!"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Rest is over, let's go!"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Descanso terminado, vamos treinar!"
+     }
+    }
+   }
+  },
+  "voice_milestone": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "¡Bien! Llevas %d repeticiones"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nice! %d reps done"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Muito bem! %d repetições"
+     }
+    }
+   }
+  },
+  "voice_nd": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Voz N/D"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Voice N/A"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Voz N/D"
+     }
+    }
+   }
+  },
+  "voice_rest": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tiempo de descanso. Relaja el cuerpo."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Rest time. Relax your body."
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Hora de descansar. Relaxe o corpo."
+     }
+    }
+   }
+  },
+  "voice_welcome": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sesión iniciada. Colócate frente a la cámara."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Session started. Face the camera."
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sessão iniciada. Fique em frente à câmera."
+     }
+    }
+   }
+  }
+ },
+ "version": "1.0"
+}

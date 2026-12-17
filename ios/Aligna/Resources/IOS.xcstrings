@@ -1,0 +1,282 @@
+{
+ "sourceLanguage": "en",
+ "strings": {
+  "key_points": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Puntos clave"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Key points"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Pontos-chave"
+     }
+    }
+   }
+  },
+  "common_errors": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Errores comunes"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Common mistakes"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Erros comuns"
+     }
+    }
+   }
+  },
+  "camera_pending": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "La cámara con IA llega en la siguiente fase."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "The AI camera arrives in the next phase."
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "A câmera com IA chega na próxima fase."
+     }
+    }
+   }
+  },
+  "save": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Guardar"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Save"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Salvar"
+     }
+    }
+   }
+  },
+  "no_sessions": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aún no hay sesiones"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "No sessions yet"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ainda não há sessões"
+     }
+    }
+   }
+  },
+  "days": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Días"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Days"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Dias"
+     }
+    }
+   }
+  },
+  "sign_out": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Cerrar sesión"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sign out"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sair"
+     }
+    }
+   }
+  },
+  "pose_spike": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Prueba de pose"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Pose test"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Teste de pose"
+     }
+    }
+   }
+  },
+  "pick_photo": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Elegir foto"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Choose photo"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Escolher foto"
+     }
+    }
+   }
+  },
+  "pending": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Pendiente en iOS"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Coming to iOS"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Pendente no iOS"
+     }
+    }
+   }
+  },
+  "password_mismatch": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Las contraseñas no coinciden"
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Passwords do not match"
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "As senhas não coincidem"
+     }
+    }
+   }
+  },
+  "verification_resent": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Correo enviado de nuevo."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Email sent again."
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "E-mail reenviado."
+     }
+    }
+   }
+  }
+ },
+ "version": "1.0"
+}
