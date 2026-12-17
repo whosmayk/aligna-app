@@ -42,6 +42,10 @@ struct RuleIssue: Hashable {
     var argument: Int? = nil
 }
 
+extension RuleIssue {
+    var localized: String { argument.map { L(textKey, $0) } ?? L(textKey) }
+}
+
 struct Evaluation {
     let status: Status
     let issues: [RuleIssue]
