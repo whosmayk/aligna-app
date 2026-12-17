@@ -108,6 +108,12 @@
     <string name="profile_name_error">Invalid name or already taken</string>
     <string name="terms_title">Terms</string>
     <string name="settings_language">Language / Idioma / Idioma</string>
+    <string name="pose_quality_title">Pose quality</string>
+    <string name="pose_quality_fast">Fast</string>
+    <string name="pose_quality_balanced">Balanced</string>
+    <string name="pose_quality_max">Maximum</string>
+    <string name="pose_quality_hint">Maximum uses the heavy model (~30 MB, downloaded once). If the phone is slow, the app drops to a lighter one automatically.</string>
+    <string name="pose_quality_fallback">Low performance: switched to a lighter pose model.</string>
     <string name="settings_theme">Theme</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>

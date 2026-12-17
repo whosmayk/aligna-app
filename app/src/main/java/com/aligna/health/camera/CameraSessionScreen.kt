@@ -201,22 +201,43 @@ fun CameraSessionScreen(
         coach.say(ctx.getString(R.string.voice_go), key = "go", minIntervalMs = 0)
     }
 
-    // Cargar modelo MediaPipe
+    // Cargar modelo MediaPipe (calidad elegida en Ajustes; respaldo a uno más ligero si falla la red)
+    var activeQuality by remember { mutableStateOf<PoseQuality?>(null) }
     LaunchedEffect(hasPermission, degraded) {
         if (hasPermission && !degraded) {
             scope.launch(Dispatchers.IO) {
-                val file = modelManager.ensureModel()
-                if (file == null) {
+                val loaded = modelManager.ensureModel()
+                if (loaded == null) {
                     launch(Dispatchers.Main) { modelState = modelManager.state.value }
                     return@launch
                 }
                 launch(Dispatchers.Main) {
                     modelState = ModelState.Ready
-                    helper.init(ctx, file, useGpu = false)
+                    helper.benchTag = loaded.quality.spec.fileName
+                    helper.init(ctx, loaded.file, useGpu = false)
+                    activeQuality = loaded.quality
                 }
             }
         } else {
             helper.close()
+        }
+    }
+    // Respaldo automático: si los FPS se mantienen bajos, baja un nivel y recuerda el tope.
+    val fps by helper.fps.collectAsState()
+    val adaptive = remember { AdaptiveQualityController(PoseQuality.DEFAULT) }
+    LaunchedEffect(activeQuality) { activeQuality?.let { adaptive.reset(it) } }
+    LaunchedEffect(fps) {
+        val lighter = adaptive.onFpsSample(fps) ?: return@LaunchedEffect
+        scope.launch(Dispatchers.IO) {
+            val loaded = modelManager.downgradeTo(lighter) ?: return@launch
+            launch(Dispatchers.Main) {
+                helper.logBenchmark()
+                helper.bench.clear()
+                helper.benchTag = loaded.quality.spec.fileName
+                helper.init(ctx, loaded.file, useGpu = false)
+                activeQuality = loaded.quality
+                android.widget.Toast.makeText(ctx, ctx.getString(R.string.pose_quality_fallback), android.widget.Toast.LENGTH_LONG).show()
+            }
         }
     }
     DisposableEffect(Unit) {
@@ -395,15 +416,22 @@ private fun SessionViewer(
     modifier: Modifier = Modifier
 ) {
     val tokens = alignaTokens
+    // Espejar el overlay solo si la cámara enlazada es frontal (PreviewView hace lo mismo).
+    var mirrorOverlay by remember { mutableStateOf(true) }
+    var frameAspect by remember { mutableStateOf<Float?>(null) }
     Box(modifier) {
         CameraPreview(
             modifier = Modifier.fillMaxSize(),
             analyzeFrames = true,
-            onFrame = { bmp -> helper.detect(bmp) },
+            onFrame = { bmp ->
+                frameAspect = bmp.width.toFloat() / bmp.height
+                helper.detect(bmp)
+            },
+            onLensFacing = { front -> mirrorOverlay = front },
             onError = onCameraError,
             onReady = onCameraReady
         )
-        PoseOverlay(pose = pose, status = eval.status, isFrontCamera = true)
+        PoseOverlay(pose = pose, status = eval.status, isFrontCamera = mirrorOverlay, imageAspect = frameAspect)
         videoUrl?.let { url ->
             if (showMini) {
                 Surface(
@@ -573,7 +601,8 @@ private fun CameraPreview(
     analyzeFrames: Boolean,
     onFrame: (android.graphics.Bitmap) -> Unit,
     onError: () -> Unit,
-    onReady: () -> Unit
+    onReady: () -> Unit,
+    onLensFacing: (Boolean) -> Unit = {}
 ) {
     val ctx = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current
@@ -632,9 +661,10 @@ private fun CameraPreview(
                         arrayOf<UseCase>(preview)
                     }
                     provider.unbindAll()
-                    provider.bindToLifecycle(
+                    val camera = provider.bindToLifecycle(
                         lifecycle, resolveSelector(provider), *useCases
                     )
+                    onLensFacing(camera.cameraInfo.lensFacing == CameraSelector.LENS_FACING_FRONT)
                     onReady()
                 } catch (_: Exception) {
                     onError()
