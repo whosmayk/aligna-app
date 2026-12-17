@@ -16,7 +16,7 @@ final class AppModel {
     private(set) var sessions: [WorkoutSession] = []
     var plan: WeeklyPlan { didSet { planStore.save(plan) } }
 
-    init(auth: AuthService = PreviewAuthService(),
+    init(auth: AuthService = FirebaseAuthService.makeDefault(),
          sessions: SessionRepository = MemorySessionRepository(),
          plans: PlanRepository = MemoryPlanRepository()) {
         do {
@@ -26,6 +26,7 @@ final class AppModel {
             fatalError("shared/ no está en el paquete de la app: \(error)")
         }
         self.auth = auth
+        user = auth.currentUser
         sessionStore = sessions
         planStore = plans
         plan = plans.active()
@@ -40,7 +41,22 @@ final class AppModel {
 
     func signOut() {
         auth.signOut()
+        clearLocalData()
         user = nil
+    }
+
+    /// Los datos en memoria no deben pasar a la siguiente cuenta.
+    private func clearLocalData() {
+        sessionStore.clear()
+        planStore.clear()
+        sessions = []
+        plan = planStore.active()
+    }
+
+    func accountDeleted() {
+        signOut()
+        mode = nil
+        onboardingDone = false
     }
 }
 

@@ -1,6 +1,6 @@
 # Aligna iOS
 
-SwiftUI, iOS 17+ (bundle `com.aligna.health`). Abre `ios/Aligna.xcodeproj` con Xcode.
+SwiftUI, iOS 18+ (bundle `com.aligna.health`). Abre `ios/Aligna.xcodeproj` con Xcode.
 
 Capas: `Domain/` → `Data/` → `Analysis/` → `Presentation/`, como en Android.
 La carpeta `../shared/` se copia dentro de la app.
@@ -13,8 +13,14 @@ xcodebuild test -project ios/Aligna.xcodeproj -scheme Aligna -destination 'platf
 propios de iOS están en `Resources/IOS.xcstrings`.
 
 ## Todavía no hace
-Firebase (la cuenta es de vista previa), guardado en disco, cámara en vivo, voz,
+Sincronizar sesiones y planes con Firestore, guardado en disco, cámara en vivo, voz,
 recordatorios, contacto y valoración.
+
+## Firebase
+Proyecto `aligna-258c5`, el mismo de Android (correo y contraseña, con verificación).
+`Aligna/Resources/GoogleService-Info.plist` **no se versiona** (el repositorio es público):
+descárgalo de la consola de Firebase (app "Aligna iOS") y déjalo en esa carpeta.
+Sin él, las compilaciones de depuración usan una cuenta de vista previa.
 
 ## MediaPipe
 Paquete oficial por Swift Package Manager (`google-ai-edge/mediapipe` 1.4.0). El modelo heavy
