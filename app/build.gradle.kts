@@ -15,8 +15,8 @@ android {
         applicationId = "com.aligna.health"
         minSdk = 26
         targetSdk = 36
-        versionCode = 11
-        versionName = "0.12.0"
+        versionCode = 14
+        versionName = "0.15.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -37,12 +37,14 @@ android {
         }
     }
 
+    sourceSets {
+        // Datos compartidos con iOS (animaciones de ejercicios) empaquetados como assets.
+        getByName("main").assets.srcDir("../shared")
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
-    }
-    kotlinOptions {
-        jvmTarget = "17"
     }
     buildFeatures {
         compose = true
@@ -52,6 +54,12 @@ android {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
     }
 }
 
@@ -78,8 +86,6 @@ dependencies {
     implementation(libs.camerax.lifecycle)
     implementation(libs.camerax.view)
     implementation(libs.mediapipe.tasks.vision)
-    implementation(libs.media3.exoplayer)
-    implementation(libs.media3.ui)
     implementation(libs.workmanager)
     implementation(libs.lifecycle.runtime.ktx)
     implementation(libs.lifecycle.runtime.compose)
@@ -90,7 +96,7 @@ dependencies {
     implementation(libs.coroutines.play.services)
     implementation(libs.coroutines.core)
     implementation(libs.coroutines.android)
-    implementation(libs.biometric)
     implementation(libs.fragment.ktx)
     testImplementation(libs.junit)
+    testImplementation(libs.json)
 }

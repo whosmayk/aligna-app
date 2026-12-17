@@ -7,6 +7,7 @@ import androidx.room.Room
 import com.aligna.health.AlignaApp
 import com.aligna.health.data.local.AppDatabase
 import com.aligna.health.data.local.MIGRATION_3_4
+import com.aligna.health.data.local.dao.AccountDao
 import com.aligna.health.data.local.dao.EjercicioDao
 import com.aligna.health.data.local.dao.PlanDao
 import com.aligna.health.data.local.dao.SesionDao
@@ -33,6 +34,9 @@ object AppModule {
         Room.databaseBuilder(context, AppDatabase::class.java, "aligna.db")
             .addMigrations(MIGRATION_3_4)
             .build()
+
+    @Provides
+    fun provideAccountDao(db: AppDatabase): AccountDao = db.accountDao()
 
     @Provides
     fun provideSesionDao(db: AppDatabase): SesionDao = db.sesionDao()

@@ -28,7 +28,11 @@ class AccountSyncRepository @Inject constructor(
     private val prefs: PrefsRepository,
     @ApplicationContext private val context: Context
 ) {
-    private val db by lazy { FirebaseFirestore.getInstance() }
+    private val db get() = FirebaseFirestore.getInstance()
+
+    /** Cuenta que se está borrando: no se le vuelve a subir nada. */
+    @Volatile
+    var pausedUid: String? = null
 
     enum class SyncStatus { CHECKING, SYNCED, SYNCING, OFFLINE, OFFLINE_PENDING, ERROR }
 
@@ -111,20 +115,24 @@ class AccountSyncRepository @Inject constructor(
     }
 
     suspend fun sync(uid: String) {
+        if (uid == pausedUid) return
         syncSessions(uid)
         syncPlan(uid)
         syncSettings(uid)
     }
 
     fun enqueueSession(uid: String, row: SesionEntity) {
+        if (uid == pausedUid) return
         userDoc(uid).collection(SESSIONS).document(row.id).set(row.toCloud())
     }
 
     fun enqueuePlan(uid: String, row: PlanEntity) {
+        if (uid == pausedUid) return
         userDoc(uid).collection(PLANS).document(ACTIVE_PLAN).set(row.toCloud())
     }
 
     suspend fun enqueueSettings(uid: String) {
+        if (uid == pausedUid) return
         val local = prefs.accountSettings()
         userDoc(uid).collection(SETTINGS).document(CURRENT_SETTINGS).set(local.toCloud())
     }

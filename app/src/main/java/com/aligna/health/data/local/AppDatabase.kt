@@ -2,6 +2,7 @@ package com.aligna.health.data.local
 
 import androidx.room.Database
 import androidx.room.RoomDatabase
+import com.aligna.health.data.local.dao.AccountDao
 import com.aligna.health.data.local.dao.EjercicioDao
 import com.aligna.health.data.local.dao.PlanDao
 import com.aligna.health.data.local.dao.SesionDao
@@ -37,6 +38,7 @@ val MIGRATION_3_4 = object : Migration(3, 4) {
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
+    abstract fun accountDao(): AccountDao
     abstract fun ejercicioDao(): EjercicioDao
     abstract fun sesionDao(): SesionDao
     abstract fun planDao(): PlanDao

@@ -1,5 +1,6 @@
 package com.aligna.health.presentation.screens
 
+import com.aligna.health.presentation.animation.ExerciseDemo
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
@@ -76,6 +77,7 @@ fun LiveSessionScreen(
                 )
             } else if (landscape) {
                 Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    ExerciseDemo(exerciseId, displayName, modifier = Modifier.weight(1f).fillMaxHeight())
                     TimerHero(
                         seg = seg,
                         displayName = displayName,
@@ -85,7 +87,11 @@ fun LiveSessionScreen(
                     RepCard(reps = reps, onAdd = { vm.sumarRep() }, onSub = { vm.quitarRep() }, modifier = Modifier.weight(1f))
                 }
             } else {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(
+                    Modifier.verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    ExerciseDemo(exerciseId, displayName, modifier = Modifier.fillMaxWidth().height(220.dp))
                     TimerHero(
                         seg = seg,
                         displayName = displayName,
