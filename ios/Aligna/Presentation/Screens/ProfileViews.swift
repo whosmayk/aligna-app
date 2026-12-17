@@ -2,10 +2,15 @@ import SwiftUI
 
 struct ProfileView: View {
     @Environment(AppModel.self) private var model
+    @State private var sync = SyncStatusMonitor()
 
     var body: some View {
         List {
             if let user = model.user { Text(user.email) }
+            Section(L("sync_title")) {
+                Label(L(sync.status.textKey), systemImage: sync.status.symbol)
+                Text(L("sync_data_scope")).font(.footnote).foregroundStyle(.secondary)
+            }
             NavigationLink(L("settings_title"), value: Route.settings)
             NavigationLink(L("contact_title"), value: Route.contact)
             NavigationLink(L("rate_title"), value: Route.rate)
@@ -17,6 +22,10 @@ struct ProfileView: View {
                 .font(.footnote).foregroundStyle(.secondary)
         }
         .navigationTitle(L("profile_title"))
+        .task(id: model.user?.uid) {
+            if let uid = model.user?.uid, model.syncsToCloud { sync.start(uid: uid) } else { sync.stop() }
+        }
+        .onDisappear { sync.stop() }
     }
 }
 
