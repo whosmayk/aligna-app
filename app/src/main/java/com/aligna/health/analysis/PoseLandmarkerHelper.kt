@@ -24,8 +24,15 @@ class PoseLandmarkerHelper(
     private val onError: (String) -> Unit = {}
 ) {
     private var landmarker: PoseLandmarker? = null
+    // detect() corre en el hilo de cámara; init()/close() en Main. Sin este candado,
+    // cambiar de modelo cierra el landmarker en pleno detectAsync (SIGSEGV nativo).
+    private val lock = Any()
     private var lastTs = 0L
     private var lastPose: Pose? = null
+
+    /** Latencias de inferencia (detectAsync → resultado) para el arnés de benchmark. */
+    val bench = BenchmarkRecorder()
+    @Volatile var benchTag: String = "unknown"
 
     private val _fps = MutableStateFlow(0)
     val fps: StateFlow<Int> = _fps
@@ -95,13 +102,15 @@ class PoseLandmarkerHelper(
                             worldZ = worldPoint?.z()
                         )
                     }
+                    bench.add(System.currentTimeMillis() - result.timestampMs())
                     val pose = smoothPose(rawPose)
                     tickFps()
                     onPose(pose)
                 }
                 .setErrorListener { e -> onError(e.message ?: "error de inferencia") }
                 .build()
-            landmarker = PoseLandmarker.createFromOptions(context, options)
+            val created = PoseLandmarker.createFromOptions(context, options)
+            synchronized(lock) { landmarker = created }
             true
         } catch (e: UnsatisfiedLinkError) {
             onError("MediaPipe no está disponible para la arquitectura de este emulador: ${e.message}")
@@ -113,13 +122,15 @@ class PoseLandmarkerHelper(
     }
 
     fun detect(bitmap: Bitmap) {
-        val lm = landmarker ?: return
-        val now = System.currentTimeMillis()
-        if (now - lastTs < 33) return // ~30 fps máx para ahorrar batería
-        lastTs = now
-        try {
-            lm.detectAsync(BitmapImageBuilder(bitmap).build(), now)
-        } catch (_: Exception) {
+        synchronized(lock) {
+            val lm = landmarker ?: return
+            val now = System.currentTimeMillis()
+            if (now - lastTs < 33) return // ~30 fps máx para ahorrar batería
+            lastTs = now
+            try {
+                lm.detectAsync(BitmapImageBuilder(bitmap).build(), now)
+            } catch (_: Exception) {
+            }
         }
     }
 
@@ -136,9 +147,23 @@ class PoseLandmarkerHelper(
     private fun smooth(current: Float?, previous: Float?, alpha: Float): Float? =
         if (current != null && previous != null) alpha * current + (1 - alpha) * previous else current
 
+    /** Escribe en logcat (tag AlignaBench) el resumen de latencia/FPS del modelo actual. */
+    fun logBenchmark() {
+        val s = bench.summary() ?: return
+        if (s.n < 30) return
+        android.util.Log.i(
+            "AlignaBench",
+            "model=$benchTag device=${android.os.Build.MODEL} n=${s.n} mean=%.1fms p50=${s.p50Ms}ms p95=${s.p95Ms}ms max=${s.maxMs}ms fps=${_fps.value}".format(s.meanMs)
+        )
+    }
+
     fun close() {
-        try { landmarker?.close() } catch (_: Exception) { }
-        landmarker = null
+        logBenchmark()
+        bench.clear()
+        synchronized(lock) {
+            try { landmarker?.close() } catch (_: Exception) { }
+            landmarker = null
+        }
         lastPose = null
     }
 }

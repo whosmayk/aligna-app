@@ -108,6 +108,12 @@
     <string name="profile_name_error">Nombre no válido o ya en uso</string>
     <string name="terms_title">Términos</string>
     <string name="settings_language">Idioma / Language / Idioma</string>
+    <string name="pose_quality_title">Calidad de la pose</string>
+    <string name="pose_quality_fast">Rápido</string>
+    <string name="pose_quality_balanced">Equilibrado</string>
+    <string name="pose_quality_max">Máximo</string>
+    <string name="pose_quality_hint">Máximo usa el modelo heavy (~30 MB, se descarga una vez). Si el teléfono va lento, la app baja sola a uno más ligero.</string>
+    <string name="pose_quality_fallback">Rendimiento bajo: cambiamos a un modelo de pose más ligero.</string>
     <string name="settings_theme">Tema</string>
     <string name="theme_light">Claro</string>
     <string name="theme_dark">Oscuro</string>
