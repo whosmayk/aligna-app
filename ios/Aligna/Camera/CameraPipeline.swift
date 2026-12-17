@@ -14,6 +14,10 @@ final class CameraPipeline: NSObject, AVCaptureVideoDataOutputSampleBufferDelega
     let session = AVCaptureSession()
     private(set) var isFront = true
     var onFrame: ((Frame) -> Void)?
+    /// Resultados por segundo, una muestra cada segundo.
+    var onFPS: ((Int) -> Void)?
+    private var results = 0
+    private var windowStart = Date()
     private let queue = DispatchQueue(label: "aligna.camera")
     private let output = AVCaptureVideoDataOutput()
     private var detector: LivePoseDetector?
@@ -77,15 +81,30 @@ final class CameraPipeline: NSObject, AVCaptureVideoDataOutputSampleBufferDelega
         }
     }
 
+    /// Cambia a otro modelo sin cerrar la cámara.
+    func replaceModel(_ modelURL: URL) throws {
+        _ = try makeDetector(modelURL)
+    }
+
     private func makeDetector(_ modelURL: URL) throws -> LivePoseDetector {
         let detector = try LivePoseDetector(modelURL: modelURL) { [weak self] pose in
             guard let self else { return }
             queue.async {
                 self.onFrame?(Frame(pose: self.smoother.smooth(pose), aspect: self.aspect))
+                self.tickFPS()
             }
         }
         queue.sync { self.detector = detector }
         return detector
+    }
+
+    private func tickFPS() {
+        results += 1
+        let elapsed = Date().timeIntervalSince(windowStart)
+        guard elapsed >= 1 else { return }
+        onFPS?(results)
+        results = 0
+        windowStart = Date()
     }
 
     private func rotate(capture: CGFloat, preview: CGFloat) {

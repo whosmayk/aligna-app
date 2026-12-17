@@ -11,6 +11,11 @@ final class CameraSessionModel {
     var evaluation: Evaluation?
     var reps = 0
     var voiceOn = true
+    /// Aviso temporal cuando la app baja sola a un modelo más ligero.
+    var fallbackNotice = false
+    private let qualityPrefs = PoseQualityPrefs()
+    private var adaptive = AdaptiveQualityController(initial: .default)
+    private var downgrading = false
     let voice = VoiceCoach()
     let pipeline = CameraPipeline()
     let preview: AVCaptureVideoPreviewLayer
@@ -38,13 +43,51 @@ final class CameraSessionModel {
         pipeline.onFrame = { [weak self] frame in
             Task { @MainActor in self?.apply(frame) }
         }
+        pipeline.onFPS = { [weak self] fps in
+            Task { @MainActor in self?.sampleFPS(fps) }
+        }
+        let quality = qualityPrefs.effective
+        adaptive.reset(quality)
         do {
-            let model = try await PoseModelStore().ensure(.heavy)
+            let model = try await ensureModel(quality)
             // La pantalla pudo cerrarse durante la descarga.
             guard !Task.isCancelled else { return }
-            state = try pipeline.start(modelURL: model, preview: preview) ? .running : .cameraError
+            state = try pipeline.start(modelURL: model.url, preview: preview) ? .running : .cameraError
+            if model.quality != quality { adaptive.reset(model.quality) }
         } catch {
             state = .aiError
+        }
+    }
+
+    /// El modelo pedido; sin red, el más ligero que ya esté descargado y validado.
+    private func ensureModel(_ quality: PoseQuality) async throws -> (url: URL, quality: PoseQuality) {
+        let store = PoseModelStore()
+        do {
+            return (try await store.ensure(quality.spec), quality)
+        } catch {
+            var lighter = quality.lighter
+            while let candidate = lighter {
+                if let url = store.cached(candidate.spec) { return (url, candidate) }
+                lighter = candidate.lighter
+            }
+            throw error
+        }
+    }
+
+    /// Si los FPS se mantienen bajos, baja un nivel y recuerda el tope.
+    private func sampleFPS(_ fps: Int) {
+        guard state == .running, !downgrading, let lighter = adaptive.onFpsSample(fps) else { return }
+        downgrading = true
+        Task {
+            defer { downgrading = false }
+            guard let url = try? await PoseModelStore().ensure(lighter.spec) else { return }
+            let pipeline = pipeline
+            let swapped = await Task.detached { (try? pipeline.replaceModel(url)) != nil }.value
+            guard swapped else { return }
+            qualityPrefs.cap = lighter
+            fallbackNotice = true
+            try? await Task.sleep(for: .seconds(4))
+            fallbackNotice = false
         }
     }
 
@@ -176,6 +219,12 @@ struct CameraSessionView: View {
             PoseOverlay(pose: camera.pose, color: color, mirrored: camera.pipeline.isFront,
                         imageAspect: camera.aspect)
             if camera.state == .loading { ProgressView().tint(.white).controlSize(.large) }
+            if camera.fallbackNotice {
+                Text(L("pose_quality_fallback"))
+                    .font(.footnote).foregroundStyle(.white)
+                    .padding(8).background(.black.opacity(0.72), in: .rect(cornerRadius: 8))
+                    .padding(.top, 12).frame(maxHeight: .infinity, alignment: .top)
+            }
         }
         .clipped()
         .overlay(alignment: .topTrailing) {
