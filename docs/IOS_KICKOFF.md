@@ -1,5 +1,7 @@
 # Aligna iOS — Documento de arranque
 
+> **Estado al 2026-12-16 (`main` 0.15.0):** ya están mergeados el modelo heavy con selector (#1), la actualización de librerías (#2), «Eliminar cuenta» en Android (#4) y las 14 animaciones en `shared/animations/` (#5), que reemplazan a los videos. Donde este documento hable de videos `.webm`, del modelo *lite*, de que no existe «Eliminar cuenta» o de PRs abiertos, describe el estado anterior (`adf9f76`). Las preguntas de la sección 5 sobre animaciones quedaron resueltas (figura con cuerpo).
+
 > Solo documentación. No hay código iOS todavía. Base: `main` @ `adf9f76` (app 0.12.0, versionCode 11).
 > Complementa el plan de alto nivel («Plan de desarrollo de Aligna para iOS (y modelo heavy)»), que cubre inventario, arquitectura y `shared/`; aquí se baja a nivel de arranque.
 >
