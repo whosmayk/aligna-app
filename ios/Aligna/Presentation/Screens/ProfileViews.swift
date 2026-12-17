@@ -22,6 +22,7 @@ struct ProfileView: View {
 
 struct SettingsView: View {
     @Environment(AppModel.self) private var model
+    @State private var quality = PoseQualityPrefs().selected
 
     var body: some View {
         @Bindable var model = model
@@ -30,12 +31,20 @@ struct SettingsView: View {
                 Text(L("mode_rehab")).tag(TrainingMode?.some(.rehab))
                 Text(L("mode_training")).tag(TrainingMode?.some(.training))
             }
+            Section(L("pose_quality_title")) {
+                Picker(L("pose_quality_title"), selection: $quality) {
+                    ForEach(PoseQuality.allCases, id: \.self) { Text(L($0.titleKey)).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                Text(L("pose_quality_hint")).font(.footnote).foregroundStyle(.secondary)
+            }
             Section(L("settings_medical")) { Text(L("medical_disclaimer")) }
             #if DEBUG
             NavigationLink(I("pose_spike"), value: Route.poseSpike)
             #endif
         }
         .navigationTitle(L("settings_title"))
+        .onChange(of: quality) { PoseQualityPrefs().selected = quality }
     }
 }
 
