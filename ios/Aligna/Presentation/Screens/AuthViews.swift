@@ -29,7 +29,7 @@ private struct EmailField: View {
 /// Botón de envío que no admite un segundo toque mientras trabaja y muestra el error.
 private struct SubmitButton: View {
     let title: String
-    let action: () async throws -> Void
+    let action: @MainActor () async throws -> Void
     @State private var busy = false
     @State private var error: String?
 
@@ -54,7 +54,7 @@ private struct SubmitButton: View {
 }
 
 /// Entra en la app o muestra la pantalla de verificación.
-private func apply(_ outcome: AuthOutcome, _ model: AppModel, _ pending: inout String?) {
+@MainActor private func apply(_ outcome: AuthOutcome, _ model: AppModel, _ pending: inout String?) {
     switch outcome {
     case .signedIn(let user): model.user = user
     case .verificationRequired(let email): pending = email
@@ -192,8 +192,7 @@ struct DeleteAccountView: View {
                     deleting = true
                     defer { deleting = false }
                     do {
-                        try await model.auth.deleteAccount(password: password)
-                        model.accountDeleted()
+                        try await model.deleteAccount(password: password)
                     } catch { self.error = deletionMessage(error) }
                 }
             }

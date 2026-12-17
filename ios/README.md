@@ -13,8 +13,14 @@ xcodebuild test -project ios/Aligna.xcodeproj -scheme Aligna -destination 'platf
 propios de iOS están en `Resources/IOS.xcstrings`.
 
 ## Todavía no hace
-Sincronizar sesiones y planes con Firestore, guardado en disco, voz, descanso,
+Voz, descanso,
 recordatorios, contacto y valoración.
+
+## Datos
+SwiftData guarda sesiones y plan por cuenta (`SessionRow`, `PlanRow`); cambiar de usuario no mezcla datos.
+`FirestoreAccountSync` usa el esquema de Android (`usuarios/{uid}/sesiones`, `planes/activo`, `preferencias/actuales`):
+sube lo local, baja lo remoto y en plan y preferencias gana el `updatedAt` más reciente. De las preferencias solo toca
+`mode` y `updatedAt`, para no pisar idioma ni tema de Android. Las reglas de mezcla están en `SyncMerge` con pruebas.
 
 ## Firebase
 Proyecto `aligna-258c5`, el mismo de Android (correo y contraseña, con verificación).

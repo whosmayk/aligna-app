@@ -2,61 +2,133 @@ import Observation
 import SwiftUI
 
 /// Estado y dependencias de la app (inyección simple por Environment).
-@Observable
+@MainActor @Observable
 final class AppModel {
     let catalog: Catalog
     let engine: RuleEngine
     let auth: AuthService
     private let sessionStore: SessionRepository
     private let planStore: PlanRepository
+    private let cloud: AccountSync
+    private var restoring = false
 
-    var user: AuthUser?
+    var user: AuthUser? {
+        didSet { if user?.uid != oldValue?.uid { userChanged() } }
+    }
     var onboardingDone: Bool { didSet { UserDefaults.standard.set(onboardingDone, forKey: "onboarding") } }
-    var mode: TrainingMode? { didSet { UserDefaults.standard.set(mode?.rawValue, forKey: "mode") } }
+    var mode: TrainingMode? {
+        didSet {
+            guard !restoring, mode != oldValue else { return }
+            UserDefaults.standard.set(mode?.rawValue, forKey: "mode")
+            modeUpdatedAt = Millis.now()
+            if let uid = user?.uid { cloud.push(settings: settings, uid: uid) }
+        }
+    }
     private(set) var sessions: [WorkoutSession] = []
-    var plan: WeeklyPlan { didSet { planStore.save(plan) } }
+    var plan = WeeklyPlan() {
+        didSet {
+            guard !restoring, plan != oldValue, let uid = user?.uid else { return }
+            plan.updatedAt = Millis.now()
+            planStore.save(plan, owner: uid)
+            cloud.push(plan: plan, uid: uid)
+        }
+    }
 
-    init(auth: AuthService = FirebaseAuthService.makeDefault(),
-         sessions: SessionRepository = MemorySessionRepository(),
-         plans: PlanRepository = MemoryPlanRepository()) {
+    private var modeUpdatedAt: Int64 {
+        get { Int64(UserDefaults.standard.double(forKey: "modeUpdatedAt")) }
+        set { UserDefaults.standard.set(Double(newValue), forKey: "modeUpdatedAt") }
+    }
+    private var settings: AccountSettings { AccountSettings(mode: mode, updatedAt: modeUpdatedAt) }
+
+    init(auth: AuthService? = nil,
+         sessions: SessionRepository? = nil,
+         plans: PlanRepository? = nil,
+         cloud: AccountSync? = nil) {
         do {
             catalog = try SharedContent.decode(Catalog.self, "catalog/exercises.json")
             engine = RuleEngine(rules: try SharedContent.decode(RuleSet.self, "rules/rules.json"))
         } catch {
             fatalError("shared/ no está en el paquete de la app: \(error)")
         }
+        let container = LocalStore.makeContainer()
+        let auth = auth ?? FirebaseAuthService.makeDefault()
         self.auth = auth
-        user = auth.currentUser
-        sessionStore = sessions
-        planStore = plans
-        plan = plans.active()
+        sessionStore = sessions ?? SwiftDataSessionRepository(container: container)
+        planStore = plans ?? SwiftDataPlanRepository(container: container)
+        self.cloud = cloud ?? (auth is FirebaseAuthService ? FirestoreAccountSync() : NoAccountSync())
         onboardingDone = UserDefaults.standard.bool(forKey: "onboarding")
         mode = UserDefaults.standard.string(forKey: "mode").flatMap(TrainingMode.init)
+        user = auth.currentUser
+        userChanged()
     }
 
     func record(_ session: WorkoutSession) {
-        sessionStore.add(session)
-        sessions = sessionStore.all()
+        guard let uid = user?.uid else { return }
+        sessionStore.upsert([session], owner: uid)
+        sessions = sessionStore.all(owner: uid)
+        cloud.push(session: session, uid: uid)
     }
 
     func signOut() {
         auth.signOut()
-        clearLocalData()
         user = nil
     }
 
-    /// Los datos en memoria no deben pasar a la siguiente cuenta.
-    private func clearLocalData() {
-        sessionStore.clear()
-        planStore.clear()
-        sessions = []
-        plan = planStore.active()
-    }
-
-    func accountDeleted() {
-        signOut()
+    /// Detiene la subida de datos, borra la cuenta y deja el teléfono sin sus datos.
+    func deleteAccount(password: String) async throws {
+        guard let uid = user?.uid else { throw AuthError.invalid }
+        cloud.pause(uid: uid)
+        do {
+            try await auth.deleteAccount(password: password)
+        } catch {
+            cloud.pause(uid: nil)
+            throw error
+        }
+        sessionStore.deleteAll(owner: uid)
+        planStore.deleteAll(owner: uid)
+        UserDefaults.standard.removeObject(forKey: "modeUpdatedAt")
+        cloud.pause(uid: nil)
+        user = nil
         mode = nil
         onboardingDone = false
+    }
+
+    /// Carga lo guardado de la cuenta y sincroniza en segundo plano.
+    private func userChanged() {
+        restoring = true
+        defer { restoring = false }
+        guard let uid = user?.uid else {
+            sessions = []
+            plan = WeeklyPlan()
+            return
+        }
+        sessions = sessionStore.all(owner: uid)
+        plan = planStore.active(owner: uid) ?? WeeklyPlan()
+        Task { await syncNow(uid) }
+    }
+
+    private func syncNow(_ uid: String) async {
+        let local = planStore.active(owner: uid)
+        guard let pull = try? await cloud.sync(uid: uid, sessions: sessionStore.all(owner: uid),
+                                               plan: local, settings: settings),
+              user?.uid == uid else { return }
+        restoring = true
+        defer { restoring = false }
+        if !pull.sessions.isEmpty {
+            sessionStore.upsert(pull.sessions, owner: uid)
+            sessions = sessionStore.all(owner: uid)
+        }
+        if let remote = pull.plan {
+            planStore.save(remote, owner: uid)
+            plan = remote
+        }
+        if let remote = pull.settings {
+            modeUpdatedAt = remote.updatedAt
+            if remote.mode != mode {
+                mode = remote.mode
+                UserDefaults.standard.set(mode?.rawValue, forKey: "mode")
+            }
+        }
     }
 }
 
