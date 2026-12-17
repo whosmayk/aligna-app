@@ -232,6 +232,21 @@ def rep_cases(rules):
     return cases
 
 
+def xcstrings(texts):
+    """Localizable.xcstrings para iOS: mismos textos, con marcadores de Apple."""
+    spec = re.compile(r"%(\d+\$)?[sd]")
+
+    def apple(value):
+        if spec.search(value):
+            return re.sub(r"%(\d+\$)?s", lambda m: "%" + (m[1] or "") + "@", value)
+        return value.replace("%%", "%")
+
+    table = {key: {"extractionState": "manual", "localizations": {
+        lang: {"stringUnit": {"state": "translated", "value": apple(texts[lang][key])}} for lang in LANGS}}
+        for key in sorted(texts["es"])}
+    return {"sourceLanguage": "en", "strings": table, "version": "1.0"}
+
+
 def outputs():
     rules = json.loads((SHARED / "rules/rules.json").read_text())
     texts = strings()
@@ -255,6 +270,7 @@ def outputs():
     files = {SHARED / "catalog/exercises.json": pretty(cat),
              SHARED / "golden/rules.json": compact(rule_cases(rules)),
              SHARED / "golden/reps.json": compact(rep_cases(rules))}
+    files[ROOT / "ios/Aligna/Resources/Localizable.xcstrings"] = pretty(xcstrings(texts))
     for lang, table in texts.items():
         files[SHARED / f"i18n/{lang}.json"] = pretty(table)
     return files
