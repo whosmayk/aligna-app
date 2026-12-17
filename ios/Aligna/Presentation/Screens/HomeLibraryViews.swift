@@ -5,6 +5,10 @@ struct HomeView: View {
 
     var body: some View {
         List {
+            Section(L("home_streak")) {
+                let streak = SessionStats.streak(model.sessions)
+                Text("\(streak) \(L("racha_label"))").font(.title2.bold())
+            }
             Section(L("home_active_plan")) {
                 if model.plan.exerciseIds.isEmpty {
                     Text(L("home_no_training_days"))
