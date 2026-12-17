@@ -264,4 +264,20 @@
     <string name="mode_short_training">Treino</string>
     <string name="home_continue_plan">Continuar plano</string>
     <string name="home_create_plan">Criar meu plano</string>
+    <string name="delete_account_title">Excluir conta</string>
+    <string name="delete_account_warning">Esta ação é permanente</string>
+    <string name="delete_account_details">Sua conta será excluída, junto com suas sessões, planos, preferências, perfil, avaliação e mensagens de contato, na nuvem e neste telefone. Não será possível recuperá-los.</string>
+    <string name="delete_account_password_hint">Para confirmar que é você, digite a senha de %1$s.</string>
+    <string name="delete_account_password_label">Senha</string>
+    <string name="delete_account_reset_sent">Enviamos um e-mail para redefinir sua senha. Altere-a e volte aqui.</string>
+    <string name="delete_account_confirm_title">Excluir sua conta?</string>
+    <string name="delete_account_confirm_body">Não será possível desfazer nem recuperar seus dados.</string>
+    <string name="delete_account_confirm_action">Excluir definitivamente</string>
+    <string name="delete_account_deleting">Excluindo sua conta…</string>
+    <string name="delete_account_done">Sua conta foi excluída</string>
+    <string name="delete_account_error_password">Senha incorreta.</string>
+    <string name="delete_account_error_network">Sem conexão. Conecte-se à internet e tente novamente.</string>
+    <string name="delete_account_error_attempts">Muitas tentativas. Aguarde alguns minutos.</string>
+    <string name="delete_account_error_unknown">Não foi possível excluir a conta. Tente novamente.</string>
+    <string name="delete_account_error_partial">Os dados na nuvem foram apagados, mas a conta continua ativa. Tente novamente para concluir.</string>
 </resources>

@@ -265,4 +265,20 @@
     <string name="mode_short_training">Entreno</string>
     <string name="home_continue_plan">Continuar plan</string>
     <string name="home_create_plan">Crear mi plan</string>
+    <string name="delete_account_title">Eliminar cuenta</string>
+    <string name="delete_account_warning">Esta acción es permanente</string>
+    <string name="delete_account_details">Se borrarán tu cuenta y, en la nube y en este teléfono, tus sesiones, planes, preferencias, perfil, valoración y mensajes de contacto. No se pueden recuperar.</string>
+    <string name="delete_account_password_hint">Para confirmar que eres tú, escribe la contraseña de %1$s.</string>
+    <string name="delete_account_password_label">Contraseña</string>
+    <string name="delete_account_reset_sent">Te enviamos un correo para restablecer tu contraseña. Cámbiala y vuelve aquí.</string>
+    <string name="delete_account_confirm_title">¿Eliminar tu cuenta?</string>
+    <string name="delete_account_confirm_body">No podrás deshacerlo ni recuperar tus datos.</string>
+    <string name="delete_account_confirm_action">Eliminar definitivamente</string>
+    <string name="delete_account_deleting">Eliminando tu cuenta…</string>
+    <string name="delete_account_done">Tu cuenta se eliminó</string>
+    <string name="delete_account_error_password">Contraseña incorrecta.</string>
+    <string name="delete_account_error_network">Sin conexión. Conéctate a internet y vuelve a intentarlo.</string>
+    <string name="delete_account_error_attempts">Demasiados intentos. Espera unos minutos.</string>
+    <string name="delete_account_error_unknown">No se pudo eliminar la cuenta. Vuelve a intentarlo.</string>
+    <string name="delete_account_error_partial">Se borraron datos en la nube, pero la cuenta sigue activa. Vuelve a intentarlo para terminar.</string>
 </resources>
