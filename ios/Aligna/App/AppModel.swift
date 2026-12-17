@@ -10,6 +10,9 @@ final class AppModel {
     private let sessionStore: SessionRepository
     private let planStore: PlanRepository
     private let cloud: AccountSync
+    /// Mensajes de contacto y valoración de la cuenta.
+    var feedback: CloudFeedback { cloud is FirestoreAccountSync ? FirestoreFeedback() : localFeedback }
+    private let localFeedback = LocalFeedback()
     /// `false` con la nube simulada (vista previa sin Firebase).
     var syncsToCloud: Bool { cloud is FirestoreAccountSync }
     private var restoring = false
