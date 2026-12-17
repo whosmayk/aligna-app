@@ -15,8 +15,8 @@ android {
         applicationId = "com.aligna.health"
         minSdk = 26
         targetSdk = 36
-        versionCode = 13
-        versionName = "0.14.0"
+        versionCode = 14
+        versionName = "0.15.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -35,6 +35,11 @@ android {
         debug {
             // Sin applicationIdSuffix: debug y release comparten package (exigido por google-services.json)
         }
+    }
+
+    sourceSets {
+        // Datos compartidos con iOS (animaciones de ejercicios) empaquetados como assets.
+        getByName("main").assets.srcDir("../shared")
     }
 
     compileOptions {
@@ -81,8 +86,6 @@ dependencies {
     implementation(libs.camerax.lifecycle)
     implementation(libs.camerax.view)
     implementation(libs.mediapipe.tasks.vision)
-    implementation(libs.media3.exoplayer)
-    implementation(libs.media3.ui)
     implementation(libs.workmanager)
     implementation(libs.lifecycle.runtime.ktx)
     implementation(libs.lifecycle.runtime.compose)
@@ -95,4 +98,5 @@ dependencies {
     implementation(libs.coroutines.android)
     implementation(libs.fragment.ktx)
     testImplementation(libs.junit)
+    testImplementation(libs.json)
 }

@@ -22,7 +22,7 @@ import com.aligna.health.presentation.components.GlassCard
 import com.aligna.health.presentation.components.NeonBadge
 import com.aligna.health.presentation.components.SectionLabel
 import com.aligna.health.presentation.components.SegmentedControl
-import com.aligna.health.presentation.player.VideoPlayer
+import com.aligna.health.presentation.animation.ExerciseDemo
 import com.aligna.health.presentation.theme.alignaTokens
 import com.aligna.health.presentation.vm.DetailViewModel
 
@@ -43,16 +43,13 @@ fun ExerciseDetailScreen(
         return
     }
     Column(Modifier.fillMaxSize()) {
-        // Landscape: video a la izquierda, contenido a la derecha.
+        // Landscape: demostración a la izquierda, contenido a la derecha.
         BoxWithConstraints(Modifier.weight(1f)) {
             val landscape = this.maxWidth > this.maxHeight
             if (landscape) {
                 Row(Modifier.fillMaxSize().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                     GlassCard(modifier = Modifier.weight(1f)) {
-                        VideoPlayer(
-                            e.videoUrl,
-                            modifier = Modifier.fillMaxWidth().weight(1f).padding(8.dp).clip(MaterialTheme.shapes.small)
-                        )
+                        ExerciseDemo(e.id, e.nombre, modifier = Modifier.fillMaxWidth().weight(1f))
                     }
                     Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
                         DetailInfo(e = e, restSecs = restSecs, onRestSecs = { vm.setRestSecs(it) })
@@ -64,10 +61,7 @@ fun ExerciseDetailScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     GlassCard {
-                        VideoPlayer(
-                            e.videoUrl,
-                            modifier = Modifier.fillMaxWidth().height(220.dp).padding(8.dp).clip(MaterialTheme.shapes.small)
-                        )
+                        ExerciseDemo(e.id, e.nombre, modifier = Modifier.fillMaxWidth().height(260.dp))
                     }
                     DetailInfo(e = e, restSecs = restSecs, onRestSecs = { vm.setRestSecs(it) })
                 }
