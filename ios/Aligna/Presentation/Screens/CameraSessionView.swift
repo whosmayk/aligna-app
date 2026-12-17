@@ -10,9 +10,12 @@ final class CameraSessionModel {
     var aspect: CGFloat = 0.75
     var evaluation: Evaluation?
     var reps = 0
+    var voiceOn = true
+    let voice = VoiceCoach()
     let pipeline = CameraPipeline()
     let preview: AVCaptureVideoPreviewLayer
     private var tracker: SessionTracker?
+    private var previousCodes: Set<String> = []
 
     init() {
         preview = AVCaptureVideoPreviewLayer(session: pipeline.session)
@@ -30,6 +33,8 @@ final class CameraSessionModel {
             state = .denied
             return
         }
+        voice.start()
+        voice.say(L("voice_welcome"), key: "welcome", minInterval: 0)
         pipeline.onFrame = { [weak self] frame in
             Task { @MainActor in self?.apply(frame) }
         }
@@ -45,13 +50,43 @@ final class CameraSessionModel {
 
     func stop() {
         pipeline.stop()
+        voice.stop()
+    }
+
+    func setVoice(_ on: Bool) {
+        voiceOn = on
+        voice.enabled = on
     }
 
     private func apply(_ frame: CameraPipeline.Frame) {
         pose = frame.pose
         aspect = frame.aspect
-        evaluation = tracker?.update(frame.pose)
+        let evaluation = tracker?.update(frame.pose)
+        self.evaluation = evaluation
+        let previousReps = reps
         reps = tracker?.reps ?? 0
+        if let evaluation { speak(evaluation) }
+        if reps != previousReps { speakMilestone() }
+    }
+
+    /// Un aviso grave primero; si no, solo los avisos nuevos.
+    private func speak(_ evaluation: Evaluation) {
+        let codes = Set(evaluation.issues.map(\.code))
+        let fresh = evaluation.issues.filter { $0.status == .warn && !previousCodes.contains($0.code) }
+        previousCodes = codes
+        if let bad = evaluation.issues.first(where: { $0.status == .bad }) {
+            voice.say(bad.localized, key: bad.code, minInterval: 4)
+        } else if let warn = fresh.first {
+            voice.say(warn.localized, key: warn.code, minInterval: 6)
+        }
+    }
+
+    private func speakMilestone() {
+        if reps == 1 {
+            voice.say(L("voice_first"), key: "first", minInterval: 0)
+        } else if reps > 0 && reps % 5 == 0 {
+            voice.say(L("voice_milestone", reps), key: "hit\(reps)", minInterval: 0)
+        }
     }
 }
 
@@ -178,6 +213,9 @@ struct CameraSessionView: View {
                 Button(L("action_finish")) { path.append(.summary(exerciseId, camera.reps)) }
                     .buttonStyle(.borderedProminent)
             }
+            Toggle(camera.voice.engineOK ? L("chip_voice") : L("voice_nd"),
+                   isOn: Binding(get: { camera.voiceOn && camera.voice.engineOK }, set: { camera.setVoice($0) }))
+                .disabled(!camera.voice.engineOK)
             Toggle(L("chip_demo"), isOn: $showDemo)
             if let count = camera.evaluation?.issues.count, count > 1 {
                 Text(L("issues_count", count)).font(.footnote).foregroundStyle(.secondary)
@@ -187,8 +225,7 @@ struct CameraSessionView: View {
     }
 
     private func feedback(_ evaluation: Evaluation) -> String {
-        guard let issue = evaluation.issues.first else { return L("banner_ok") }
-        return issue.argument.map { L(issue.textKey, $0) } ?? L(issue.textKey)
+        evaluation.issues.first?.localized ?? L("banner_ok")
     }
 
     private func unavailable(_ title: String, _ text: String,
