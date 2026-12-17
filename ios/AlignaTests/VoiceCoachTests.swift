@@ -30,6 +30,17 @@ final class VoiceCoachTests: XCTestCase {
         XCTAssertEqual(spoken, ["a", "c"])
     }
 
+    func testCancelStopsSpeechAndAllowsNextMessageAtOnce() {
+        var cancelled = 0
+        let coach = VoiceCoach(now: { self.clock }, speaker: { text, _ in self.spoken.append(text) },
+                               canceler: { cancelled += 1 })
+        coach.say("corrección", key: "a", minInterval: 0)
+        coach.cancel()
+        coach.say("descanso", key: "rest", minInterval: 0, flush: true)
+        XCTAssertEqual(cancelled, 1)
+        XCTAssertEqual(spoken, ["corrección", "descanso"])
+    }
+
     func testDisabledSaysNothing() {
         let coach = coach()
         coach.enabled = false

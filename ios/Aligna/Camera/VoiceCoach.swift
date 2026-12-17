@@ -5,6 +5,7 @@ import AVFoundation
 @MainActor
 final class VoiceCoach {
     private let speaker: (String, Bool) -> Void
+    private var canceler: () -> Void = {}
     private let now: () -> Date
     private var lastSpoken: [String: Date] = [:]
     private var lastAny = Date.distantPast
@@ -23,6 +24,7 @@ final class VoiceCoach {
         self.synthesizer = synthesizer
         engineOK = voice != nil
         now = Date.init
+        canceler = { synthesizer.stopSpeaking(at: .immediate) }
         speaker = { text, flush in
             guard let voice else { return }
             if flush { synthesizer.stopSpeaking(at: .immediate) }
@@ -33,8 +35,10 @@ final class VoiceCoach {
     }
 
     /// Para pruebas: sin audio y con reloj propio.
-    init(now: @escaping () -> Date, speaker: @escaping (String, Bool) -> Void) {
+    init(now: @escaping () -> Date, speaker: @escaping (String, Bool) -> Void,
+         canceler: @escaping () -> Void = {}) {
         synthesizer = nil
+        self.canceler = canceler
         engineOK = true
         self.now = now
         self.speaker = speaker
@@ -54,6 +58,12 @@ final class VoiceCoach {
         // Baja la música de otras apps mientras habla en lugar de cortarla.
         try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
         try? AVAudioSession.sharedInstance().setActive(true)
+    }
+
+    /// Calla lo que esté hablando y descarta lo pendiente (p. ej. al empezar el descanso).
+    func cancel() {
+        canceler()
+        lastAny = .distantPast
     }
 
     func stop() {

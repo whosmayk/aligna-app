@@ -104,7 +104,10 @@ final class CameraSessionModel {
 
     func startRest() {
         rest = RestTimer(seconds: RestPrefs.seconds)
-        voice.say(L("voice_rest"), key: "rest", minInterval: 0)
+        // Corta las correcciones en curso antes de avisar del descanso.
+        voice.cancel()
+        previousCodes = []
+        voice.say(L("voice_rest"), key: "rest", minInterval: 0, flush: true)
     }
 
     func tickRest() {
@@ -115,6 +118,7 @@ final class CameraSessionModel {
 
     func endRest() {
         rest = nil
+        previousCodes = []
         voice.say(L("voice_go"), key: "go", minInterval: 0)
     }
 
@@ -178,6 +182,7 @@ struct CameraSessionView: View {
     @Environment(\.openURL) private var openURL
     @State private var camera = CameraSessionModel()
     @State private var seconds = 0
+    @Environment(\.scenePhase) private var scenePhase
     @State private var showDemo = true
 
     private var color: Color {
@@ -224,6 +229,7 @@ struct CameraSessionView: View {
                 if camera.rest == nil { seconds += 1 } else { camera.tickRest() }
             }
         }
+        .onChange(of: scenePhase) { if scenePhase != .active { camera.voice.cancel() } }
         .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
         .onDisappear {
             UIApplication.shared.isIdleTimerDisabled = false
