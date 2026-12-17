@@ -47,29 +47,6 @@
     }
    }
   },
-  "camera_pending": {
-   "extractionState": "manual",
-   "localizations": {
-    "es": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "La cámara con IA llega en la siguiente fase."
-     }
-    },
-    "en": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "The AI camera arrives in the next phase."
-     }
-    },
-    "pt": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "A câmera com IA chega na próxima fase."
-     }
-    }
-   }
-  },
   "save": {
    "extractionState": "manual",
    "localizations": {

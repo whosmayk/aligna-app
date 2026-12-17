@@ -69,6 +69,8 @@ extension Array where Element == PosePoint {
 struct RuleEngine {
     let rules: RuleSet
 
+    var unsupported: Evaluation { single("unsupported") }
+
     private func single(_ key: String) -> Evaluation {
         let c = rules.codes[key]!
         return Evaluation(status: c.status, issues: [RuleIssue(code: c.code, status: c.status, textKey: c.text)])

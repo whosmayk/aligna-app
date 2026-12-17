@@ -1,0 +1,29 @@
+{
+ "sourceLanguage": "en",
+ "version": "1.0",
+ "strings": {
+  "NSCameraUsageDescription": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aligna usa la cámara para corregir tu postura. El video se procesa en tu teléfono y no se guarda ni se envía."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aligna uses the camera to correct your posture. Video is processed on your phone and is never saved or sent."
+     }
+    },
+    "pt": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "O Aligna usa a câmera para corrigir sua postura. O vídeo é processado no seu celular e não é salvo nem enviado."
+     }
+    }
+   }
+  }
+ }
+}
